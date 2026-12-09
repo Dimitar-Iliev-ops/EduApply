@@ -2,8 +2,8 @@
   <PropertyGroup><UserSecretsId>eduapply-stage1-local-settings</UserSecretsId></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EduApply.Services/EduApply.Services.csproj" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="8.0.31" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.31">
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
