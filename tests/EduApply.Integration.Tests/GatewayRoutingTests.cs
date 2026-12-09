@@ -43,11 +43,12 @@ public sealed class GatewayRoutingTests
         await using var host = Host(upstream.Address);
         using var client = host.CreateClient();
         client.DefaultRequestHeaders.Authorization = new("Bearer", "untrusted-test-token");
-        foreach (var path in new[] { "/api/v1/admission/me/profile", "/api/v1/admission/reviews", "/api/v1/admission/admin/stages", "/api/v1/identity/commission-members", "/api/v1/ranking/runs" })
+        foreach (var path in new[] { "/api/v1/admission/me/profile", "/api/v1/admission/reviews", "/api/v1/admission/admin/stages", "/api/v1/admission/campaigns/1/applications", "/api/v1/identity/commission-members", "/api/v1/ranking/runs" })
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(path)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync("/api/v1/admission/classes", null)).StatusCode);
         foreach (var path in new[] { "/internal/v1/ranking-inputs", "/INTERNAL/v1/identities/1" })
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(path)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/catalog/admin")).StatusCode);
     }
 
     [Fact]
