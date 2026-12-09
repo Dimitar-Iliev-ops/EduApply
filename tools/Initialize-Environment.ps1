@@ -2,7 +2,10 @@
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path $PSScriptRoot -Parent
 $taskEnvironment = Join-Path $taskRoot '.env'
-if (Test-Path -LiteralPath $taskEnvironment) { throw 'An existing .env was preserved. Edit it locally if configuration changes are required.' }
+if (Test-Path -LiteralPath $taskEnvironment) {
+    Write-Output 'Existing local .env preserved. Edit it privately if configuration changes are required.'
+    return
+}
 git -C $taskRoot check-ignore --quiet .env
 if ($LASTEXITCODE -ne 0) { throw '.env must be ignored before generating credentials.' }
 $taskLines = @('# Local development credentials. Do not commit or paste this file.')
