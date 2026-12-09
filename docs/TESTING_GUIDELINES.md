@@ -1,0 +1,64 @@
+# EduApply testing guidelines
+
+## Evidence and completion
+
+Validate behavior at the level where it can fail. Every phase records exact commands, date/environment, results, limitations, relevant artifacts and commit references in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md). Separate newly executed checks from historical evidence and planned tests. A build proves compilation, a process health response proves liveness, and neither proves admission workflows. Never invent passing tests or coverage; no numeric coverage threshold has been approved.
+
+For documentation-only changes, check required files, links, consistency, phase coverage, diff/whitespace and staged-file scope. New application tests are not required for Phase 00. The baseline builds recorded here are regression evidence, not proof of target functionality. Use synthetic data; never commit credentials, private candidate documents, database files or generated dependencies/test artifacts containing personal data.
+
+## Backend: xUnit
+
+- Unit-test business transitions, required comments, permissions/ownership decisions, period boundaries using controlled time, preference validation, formula schemas and decimal strategies.
+- Integration-test API contracts/statuses/ProblemDetails, authentication/authorization, local transactions, concurrency tokens, unique constraints, EF migrations, typed REST clients and partial failures. Use isolated Microsoft SQL Server test databases for relational behavior; EF InMemory/SQLite cannot establish SQL Server migration/precision/concurrency correctness.
+- Verify public registration creates exactly one account/Candidate/profile, rejects role escalation and rolls back on provisioning failure. Verify invalid/expired/wrong-audience tokens, refresh rotation/revocation/reuse and legacy role compatibility. Exercise direct service endpoints so gateway filtering does not conceal missing service authorization.
+- Exercise cross-candidate ID access, private download paths, unsafe uploads, stale review/reorder changes and configuration validation. Do not use real personal documents as fixtures.
+- Architecture checks must verify project references follow API → BLL → DAL, no cycles/cross-service references, and API responses do not serialize EF entities.
+
+## Scoring and ranking: mandatory cases
+
+Use hand-calculated decimal fixtures and meaningful strategy differences. Test zero/max values, invalid coefficients/keys, missing components, precision/rounding boundaries and immutable formula version replay.
+
+For applicant-proposing deferred acceptance, verify:
+
+1. Draft/Submitted/Returned/unapproved applications are excluded, even if they have high scores.
+2. Class-specific scores differ and preference order is honored; no global single-score sorting shortcut.
+3. Full classes displace a worse provisional holder, who then proposes to a later preference.
+4. No candidate receives multiple seats; no class exceeds capacity; matches reference only valid submitted preferences; exhausted applicants remain unmatched.
+5. Every comparator level, including the immutable lower registration number, breaks ties exactly as the recorded policy specifies.
+6. Termination and determinism under input/proposal order permutations, identical snapshot replay, and absence of blocking candidate/class pairs under strict preferences/comparators.
+7. Empty inputs, unfilled classes, invalid snapshots and inconsistent/changed Admission versions are handled explicitly.
+8. Repeated/concurrent run commands, interrupted execution and publication of failed/incomplete runs follow the documented policy.
+9. Execution alone exposes no candidate results; authorized publication does; historical snapshots/results survive later source edits and reruns.
+10. Multi-stage eligibility, capacity carry-over and publication privacy follow decided rules, not assumptions.
+
+A minimal displacement fixture: classes X and Y each have one seat; A prefers X then Y, B prefers X; X scores B above A. Even if A proposes first, the final result is B→X and A→Y. Add a fixture where X and Y use different strategy/formula scores to detect global sorting. This is a planned fixture, not evidence that tests already exist.
+
+## Frontend: Vitest and React Testing Library
+
+Test user-visible behavior: Bulgarian labels and validation, form submission/error mapping, loading/empty/failure/retry states, modal focus and confirmations, role navigation, server-confirmed toasts, safe token-expiry handling and cache invalidation after mutations. Use API mocks for isolated tests but clearly distinguish them from integrated evidence. Test dnd-kit keyboard interactions and explicit move controls, including saved contiguous priorities. Avoid implementation-mirroring snapshots with no behavioral assertions.
+
+## End-to-end: Playwright
+
+Run the real gateway/service/SQL stack with synthetic test accounts. Cover public registration/login → candidate draft/documents/exams/preferences → submission → commission return with comment → correction/resubmission → approval → administrator run → separate publication → candidate results. Verify unauthorized role and cross-candidate access, stale edits, expiry/refresh, failed API feedback and private downloads.
+
+Check mobile, tablet and desktop layouts (representative widths 360/768/1440), Cyrillic wrapping, browser zoom, reduced motion, keyboard navigation, focus restoration, label/error association, non-color status and accessible table/dialog behavior. Cover Chromium and the supported additional browser engines selected in Phase 10; record the actual matrix and limitations. Screenshots are evidence for visual checks, not a replacement for workflow assertions.
+
+## Infrastructure and migrations
+
+From an isolated test environment, verify Compose configuration, build/start, SQL-backed readiness, gateway routing, migrations on empty and upgraded databases, persistence after container recreation and recovery after dependency restart. Verify peer services/gateway cannot reach another service's private database network and runtime credentials cannot access peer databases. Distinguish network isolation and credential isolation tests.
+
+Never run destructive cleanup against a developer's existing database or use `docker compose down -v` on their persistent data as a routine test. Temporary database/container resources must be explicitly identified as disposable, and resolved paths/resources checked before cleanup. Confirm upload volumes remain private and secrets/document content are absent from logs and tracked files.
+
+## Commands and current baseline
+
+Commands verified during Phase 00 (2026-12-09):
+
+```powershell
+dotnet build EduApply.sln --no-restore
+npm --prefix frontend run build
+git diff --check
+```
+
+The .NET build passed with zero warnings/errors; frontend TypeScript/Vite build passed. Existing restored dependencies were used; no clean restore, runtime/database smoke checks or new business suites were run. `tools/verify_stage1.py` is an existing local HTTPS/Identity smoke tool with local User Secrets prerequisites; its historical passing results in [Verification.md](Verification.md) were not rerun in Phase 00. Do not display its secret inputs.
+
+Future phase commands must be added when actual projects/scripts exist. Expected tools are `dotnet test`, Vitest/React Testing Library and Playwright, but none has an implemented test suite/script in this baseline. Do not report hypothetical commands as successful. Use reproducible restore (`dotnet restore`, `npm ci`) when dependency changes or clean-environment verification requires it, and perform the runtime/package support checks from ADR-008.

@@ -1,5 +1,11 @@
 # EduApply
 
+## Stage 2 engineering baseline
+
+Stage 2 submission deadline: **December 18, 2026** (Europe/Sofia). Before implementing any phase, read [AGENTS.md](AGENTS.md) and its linked engineering documents. Start with [project requirements](docs/PROJECT_REQUIREMENTS.md), [development plan](docs/DEVELOPMENT_PLAN.md), and [implementation progress](docs/IMPLEMENTATION_PROGRESS.md).
+
+The Stage 2 documents define the target Identity/Admission/Ranking services, YARP gateway, React frontend and three owned SQL Server databases. The Bulgarian Stage 1 and starter documentation below describes the preserved baseline, not completed Stage 2 functionality. Phase 00 establishes documentation only; the .NET version and application code remain unchanged. The runtime support constraint and required upgrade planning are recorded in [ADR-008](docs/ARCHITECTURE_DECISIONS.md#adr-008--runtime-preservation-and-support-conflict).
+
 Дипломен проект на Димитър Иванов Илиев: **Система за онлайн кандидатстване и класиране при прием в училище**.
 
 Първоначален обхват: етап 1, срок **16.11.2026**. Приложението е скелет с Identity, многослойна структура и MS SQL Server база. Наличните модули за заявления, желания, проверка, класиране и записване са начални защитени страници.

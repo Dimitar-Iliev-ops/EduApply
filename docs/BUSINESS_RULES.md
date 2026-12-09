@@ -1,0 +1,77 @@
+# EduApply business rules
+
+These rules define the Stage 2 target. They are project-specific requirements, not a claim of compliance with official Bulgarian admission legislation. Observed gaps and proposed choices remain visible in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md).
+
+## Roles, registration, and access
+
+Exactly three primary roles exist: **Candidate**, **CommissionMember**, **Administrator**. A public registration request cannot select a role, create a commission account, or grant administrative access. Successful registration atomically creates the Identity account, Candidate membership, and corresponding minimal CandidateProfile in Identity's database. Admission owns application details linked by immutable subject/profile IDs. Failed registration must not report success or leave an activated account without its required role/profile.
+
+Candidate operations are restricted to the authenticated candidate's own records. Commission members review submitted records within their authorized campaign scope, if campaign assignment is introduced. Administrators manage campaign configuration, commission accounts and rankings. Administrative status does not automatically grant unrelated candidate/reviewer actions. Use explicit authorization policies for any additional permitted operation. UI visibility is never the enforcement boundary.
+
+Legacy Applicant and Committee roles map to Candidate and CommissionMember through a migration with regression tests; Administrator keeps its name. Do not create two competing permanent role vocabularies or invalidate existing accounts silently.
+
+## Campaigns and applications
+
+- Administrators manage campaigns/stages, schools/programs/classes, subjects, capacities, formulas and commission accounts. Validate references, uniqueness and allowed ranges server-side. Published history must not change when configuration changes.
+- Preserve the existing invariant of at most one application per candidate per campaign, enforced in BLL and by a database unique constraint. This extends the baseline to multiple schools through campaign classes, not duplicate applications for each school.
+- Candidate drafts contain required personal data, exam results, documents and ordered class preferences. Preferences must refer to valid classes in the same campaign, have no duplicates and have contiguous priorities starting at 1. Reordering is atomic and protected against concurrent edits.
+- Assign a unique immutable application registration number once, no later than first successful submission. Its scope and allocation mechanism must be decided before Phase 06 completion. Corrections/resubmissions must retain the number; it must deterministically break ties within each ranking input set. Do not substitute a mutable display position.
+- Submission requires complete valid data, required accepted document uploads and at least one valid preference, during the permitted campaign/stage period. Backend time is authoritative. Store timestamps in UTC and display Europe/Sofia.
+- Draft/Returned are editable by the owner according to the stage's permitted correction window. Submitted/Approved application content is locked against candidate mutation. Editing a returned application does not reapprove it: the candidate must resubmit and the commission must review again.
+- Do not silently allow post-deadline corrections. The exact window boundary convention, any separate correction deadline, required document types, exam/grade ranges and missing-value handling must be recorded before the corresponding workflow is marked complete.
+
+Required workflow:
+
+| From | Action and actor | To | Preconditions |
+| --- | --- | --- | --- |
+| No application | Create, Candidate | Draft | Own profile and valid campaign; no duplicate |
+| Draft | Submit, Candidate | Submitted | Complete valid input and open submission period |
+| Submitted | Return, CommissionMember | Returned | Mandatory nonblank reason, recorded reviewer/time |
+| Returned | Correct and resubmit, Candidate | Submitted | Valid corrected data and permitted correction period |
+| Submitted | Approve, CommissionMember | Approved | Required data/documents verified; recorded reviewer/time |
+
+The baseline also has Rejected/document/enrollment enum values. Their existence is not evidence of implemented transitions. Do not invent a rejection, withdrawal, approval-reversal, or next-stage process; decide compatibility and any required transitions in Phase 01 and later ADRs. Review decisions must use concurrency checks and maintain an audit history instead of overwriting all previous comments.
+
+## Documents and review
+
+Validate upload size, allowed content types/signatures and safe filenames; generate storage keys and enforce authorized retrieval. Do not trust the extension or client MIME type alone. Keep files private, outside public static directories and Git. Define replacement/version behavior so review cannot approve an obsolete document version. Never expose another candidate's documents through guessable IDs or storage paths.
+
+Commission members must inspect submitted applications and their documents, then approve or return them. Returns always carry a meaningful comment visible to the candidate. Unresolved required document problems prevent approval. Review status and the application version must be consistent. Only **Approved** applications from the authoritative frozen input set can participate in ranking.
+
+## Configurable scoring and Strategy Pattern
+
+Each class selects a versioned formula consisting of an allowlisted strategy key and validated declarative parameters. Different classes may use different formulas. Use a genuine strategy interface and separate concrete strategy implementations in Ranking BLL, selected through DI/resolution by the key. An interface around a single large conditional algorithm does not satisfy this requirement. Phase 08 must demonstrate at least two meaningful strategies with different calculation behavior and tests.
+
+Admission validates the supported formula schema; Ranking revalidates and computes using decimal arithmetic and documented precision/rounding. Never use eval, dynamic scripts, arbitrary C#/SQL expressions, or administrator-provided executable code. Reject unknown strategies, missing required components and invalid coefficients instead of silently assigning a default score. Define score ranges, grade normalization, maximum precision, rounding mode and comparison timing before ranking is accepted.
+
+## Ranking algorithm
+
+Use **applicant-proposing deferred acceptance**, with a strict class-specific comparator. A global candidate sort by a single score is forbidden because each class can calculate a different score.
+
+1. Obtain and persist a consistent versioned input snapshot of eligible Approved applications, their ordered preferences and academic components, class capacities, formula versions, and the approved equal-score policy.
+2. Start with every eligible applicant unmatched and every class holding an empty provisional set. Each unmatched applicant proposes to the next untried class on their preference list.
+3. That class considers its current holders plus the new proposal, compares them using its own calculated scores and the deterministic comparator, and retains up to its capacity.
+4. A rejected or displaced applicant proposes to the next untried preference. Repeat until nobody unmatched has an untried preference. Each applicant proposes to each listed class at most once.
+5. Persist final matches and unmatched outcomes against the immutable run/snapshot. A candidate has at most one match, capacities are never exceeded, and no preference outside the submitted list can be assigned.
+
+Provisional holdings are internal algorithm state, not published admissions. Validate termination, deterministic replay, capacity limits, eligibility and absence of blocking candidate/class pairs under the selected comparator. Processing order must not alter the final assignment when the preferences/comparators are strict.
+
+### Proposed equal-score policy
+
+No existing approved detailed comparator was found in the repository. [Research.md](Research.md) proposes an extra exam criterion followed by a stable identifier but explicitly leaves the details unresolved. The following is the **proposed project-specific policy**, pending recorded approval before production ranking:
+
+1. Higher calculated score for the class.
+2. Higher Mathematics exam score.
+3. Higher Bulgarian Language exam score.
+4. Higher configured admission grade component.
+5. Lower immutable application registration number.
+
+Use this lexicographic order, not a weighted combination of tie-breakers. Define which grade component each class uses and how its scale/missing values are validated before approval. Full mathematical equality uses the recorded decimal precision/rounding policy, not a floating-point epsilon. Do not implement lotteries or undocumented fallback rules. If a previously approved policy is discovered, preserve it, record the evidence and reconcile the proposal in an ADR before changing behavior. Approval applies to this policy decision, not to routine implementation work elsewhere.
+
+## Execution, publication, and history
+
+Administrator-triggered execution creates a new run with input snapshot/version, formula/strategy and comparator versions, timestamps, actor, status, and results. A failed/incomplete run cannot be published. Concurrent or repeated commands require defined idempotency/concurrency behavior. New runs never overwrite historical runs or mutate their input snapshots.
+
+Publication is a separate authorized operation against a completed validated run. Candidate result queries must return only published results and enforce ownership. Publication visibility of aggregate or public lists must be decided explicitly; never disclose candidate personal data by default. Record who published which run and when. If a later run supersedes publication, retain all prior results/publication history and identify the current version unambiguously.
+
+Eligibility carry-over, reserved seats, enrollment effects, withdrawals and movement between stages are unresolved baseline questions. Do not subtract capacities or change eligibility using invented rules. Decide and test the stage policy before multi-stage ranking is accepted.
