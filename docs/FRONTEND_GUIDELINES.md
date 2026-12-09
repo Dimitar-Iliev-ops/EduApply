@@ -2,7 +2,7 @@
 
 ## Identity, language, and quality
 
-Frontend quality is a major acceptance priority. Deliver a professional educational SaaS platform with coherent workflows and careful typography, spacing and feedback. Preserve **EduApply**, author attribution and existing branding. The React demo already uses green/teal accents, neutral green backgrounds and clean white panels in `frontend/src/index.css`; the MVC baseline uses teal/navy text in `src/EduApply.Web/wwwroot/css/site.css`. Carry these recognizable cues into shared tokens. Do not apply a new navy/blue identity merely because it was offered as a fallback for projects without branding.
+Frontend quality is a major acceptance priority. Deliver a professional educational SaaS platform with coherent workflows and careful typography, spacing and feedback. Preserve **EduApply**, author attribution and existing branding. The React demo already uses green/teal accents, neutral green backgrounds and clean white panels in `src/frontend/src/index.css`; the MVC baseline uses teal/navy text in `src/EduApply.Web/wwwroot/css/site.css`. Carry these recognizable cues into shared tokens. Do not apply a new navy/blue identity merely because it was offered as a fallback for projects without branding.
 
 All user-facing screens, form errors, toasts, empty states and accessibility labels are Bulgarian; use `lang="bg"` and Bulgarian locale formatting. Source code, API contracts, technical documentation and commits remain English. Persist dates in UTC and display Europe/Sofia explicitly, including DST. Explain timezone/deadlines where ambiguity matters; never interpret an unqualified local timestamp using the server timezone.
 

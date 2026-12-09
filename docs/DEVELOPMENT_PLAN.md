@@ -34,7 +34,7 @@ Audit prerequisites: enable a working Linux Docker daemon and verify its resourc
 
 ## Phase 04 — Identity and authentication
 
-Prerequisite: Phase 03. Acceptance: Identity, JWT issuance/validation and refresh rotation/revocation/reuse handling work; public registration creates Candidate/profile atomically and cannot escalate roles; legacy roles/accounts are migrated safely; commission accounts are administrator-managed. Internal REST authentication and typed HttpClient credential handling are verified. Record browser token transport and CSRF/CORS choices. Test valid/invalid tokens, expiry, logout, role denial, registration rollback and refresh replay. No Candidate/CommissionMember workflow is assumed implemented merely by login success.
+Prerequisite: Phase 03. Acceptance: Identity, JWT issuance/validation and refresh rotation/revocation/reuse handling work; public registration completes Candidate membership and recoverable Admission profile provisioning before success/activation and cannot escalate roles; legacy roles/accounts are migrated safely; commission accounts are administrator-managed. Internal REST authentication and typed HttpClient credential handling are verified. Record browser token transport and CSRF/CORS choices. Test valid/invalid tokens, expiry, logout, role denial, registration rollback and refresh replay. No Candidate/CommissionMember workflow is assumed implemented merely by login success.
 
 ## Phase 05 — Administration backend
 

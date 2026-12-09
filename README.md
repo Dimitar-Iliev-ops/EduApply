@@ -4,7 +4,35 @@
 
 Stage 2 submission deadline: **December 18, 2026** (Europe/Sofia). Before implementing any phase, read [AGENTS.md](AGENTS.md) and its linked engineering documents. Start with [project requirements](docs/PROJECT_REQUIREMENTS.md), [development plan](docs/DEVELOPMENT_PLAN.md), and [implementation progress](docs/IMPLEMENTATION_PROGRESS.md).
 
-The Stage 2 documents define the target Identity/Admission/Ranking services, YARP gateway, React frontend and three owned SQL Server databases. The Bulgarian Stage 1 and starter documentation below describes the preserved baseline, not completed Stage 2 functionality. Phase 00 establishes documentation only; the .NET version and application code remain unchanged. The runtime support constraint and required upgrade planning are recorded in [ADR-008](docs/ARCHITECTURE_DECISIONS.md#adr-008--runtime-preservation-and-support-conflict).
+The Stage 2 documents define the target Identity/Admission/Ranking services, YARP gateway, React frontend and three owned SQL Server databases. The Bulgarian Stage 1 and starter documentation below describes the preserved baseline, not completed Stage 2 functionality. Phase 02 adds the service layers, typed contracts and tests while preserving the original MVC application. The runtime support constraint and required upgrade planning are recorded in [ADR-008](docs/ARCHITECTURE_DECISIONS.md#adr-008--runtime-preservation-and-support-conflict).
+
+## Current Phase 02 startup
+
+Use SDK **10.0.405**, Node 24 and the existing npm lockfile. A repository-local SDK can be selected in PowerShell with `. ./tools/Use-LocalDotNet.ps1`; otherwise install the version in global.json. The ignored local SDK is not committed.
+
+```powershell
+. ./tools/Use-LocalDotNet.ps1
+dotnet restore EduApply.sln
+dotnet tool restore
+dotnet build EduApply.sln --no-restore
+dotnet test EduApply.sln --no-build --no-restore
+npm --prefix src/frontend ci
+npm --prefix src/frontend run build
+```
+
+Run each service in a separate terminal with the local launch profile:
+
+```powershell
+dotnet run --project src/services/Identity/EduApply.Identity.API --launch-profile local
+dotnet run --project src/services/Admission/EduApply.Admission.API --launch-profile local
+dotnet run --project src/services/Ranking/EduApply.Ranking.API --launch-profile local
+dotnet run --project src/gateway/EduApply.Gateway --launch-profile local
+npm --prefix src/frontend run dev
+```
+
+Ports: Identity 5211, Admission 5201, Ranking 5203, gateway 5210, React 5173. APIs provide `/health/live`, `/health/ready` and Development `/openapi/v1.json`. New SQL readiness and gateway routing readiness intentionally return 503 until Phase 03 configures their dependencies. No new database is initialized automatically. Demo catalog aliases are preserved; registration/JWT, admission workflows and ranking remain later phases. The gateway has no forwarding routes yet and rejects internal paths.
+
+The preserved MVC application still uses its existing LocalDB/User Secrets configuration. With that original fixture available, `python tools/verify_phase2.py` runs actual service/frontend hosts and Stage 1 smoke checks without seed/schema/application writes. See [service contracts](docs/SERVICE_CONTRACTS.md), [architecture](docs/ARCHITECTURE.md) and [progress](docs/IMPLEMENTATION_PROGRESS.md) for boundaries and evidence.
 
 Дипломен проект на Димитър Иванов Илиев: **Система за онлайн кандидатстване и класиране при прием в училище**.
 
@@ -12,7 +40,7 @@ The Stage 2 documents define the target Identity/Admission/Ranking services, YAR
 
 ## React и микросървиси
 
-Добавена е начална структура с три самостоятелни .NET API услуги и React + TypeScript интерфейс във `frontend/`. Каталогът показва примерни данни. За стартиране и описание на незавършените модули вижте [началната микросървисна структура](docs/Microservices-starter.md).
+Добавена е начална структура с три самостоятелни .NET API услуги и React + TypeScript интерфейс във `src/frontend/`. Каталогът показва примерни данни. За стартиране и описание на незавършените модули вижте [началната микросървисна структура](docs/Microservices-starter.md).
 
 ## Документация
 
@@ -24,7 +52,7 @@ The Stage 2 documents define the target Identity/Admission/Ranking services, YAR
 
 ## Технологии и структура
 
-.NET 8, ASP.NET Core MVC/Razor, Identity, EF Core Code First и MS SQL Server. SDK версията е зададена в `global.json`. Изисква се SDK 8.0.425 или по-нова корекция от същата feature лента.
+.NET 10, ASP.NET Core MVC/Razor, Identity, EF Core Code First и MS SQL Server. SDK версията е зададена в `global.json`. Изисква се SDK 10.0.405 или по-нова корекция от същата feature лента.
 
 ```text
 src/EduApply.Web       Контролери, изгледи, Identity UI, стартиране
@@ -37,7 +65,7 @@ tools/                Помощни инструменти за локална 
 
 ## Стартиране с Windows и SQL Server LocalDB
 
-Необходими са .NET 8 SDK и SQL Server Express LocalDB. Наличието на .NET SDK не инсталира SQL Server. Изпълнете от основната папка:
+Необходими са .NET 10 SDK и SQL Server Express LocalDB. Наличието на .NET SDK не инсталира SQL Server. Изпълнете от основната папка:
 
 ```powershell
 dotnet restore EduApply.sln

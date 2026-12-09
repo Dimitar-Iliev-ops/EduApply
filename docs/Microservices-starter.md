@@ -1,4 +1,6 @@
-# Начална микросървисна структура
+# Начална микросървисна структура (historical starter)
+
+Phase 02 supersedes the startup paths below: the old starter projects were replaced, React moved to `src/frontend`, and Admission preserves the catalog/application health aliases. Use the current [README](../README.md#current-phase-02-startup) and [service contracts](SERVICE_CONTRACTS.md). The following describes the earlier starter, not current commands.
 
 EduApply запазва съществуващото MVC приложение с Identity, SQL Server и миграциите му. Новият React интерфейс и трите .NET 8 услуги се стартират отделно и могат да се разглеждат без SQL Server. Демото показва само публични примерни данни.
 
@@ -29,7 +31,7 @@ dotnet run --project src/Microservices/EduApply.Ranking.Api --launch-profile loc
 npm --prefix frontend run dev
 ```
 
-Отворете [React демото](http://127.0.0.1:5173/). Ако спрете каталога, страницата показва съобщение и бутон за повторен опит. Останалите API услуги отговарят независимо. В [API примерите](../src/Microservices/starter.http) има заявки за директна проверка.
+Отворете [React демото](http://127.0.0.1:5173/). Ако спрете каталога, страницата показва съобщение и бутон за повторен опит. Останалите API услуги отговарят независимо. В [API примерите](../src/services/services.http) има заявки за директна проверка.
 
 За проверка на TypeScript и създаване на пакет изпълнете `npm --prefix frontend run build`. Локалното препращане на API заявките е настройка на Vite за разработка. За публикуване на пакета е нужно отделно маршрутизиране на същите API пътища.
 

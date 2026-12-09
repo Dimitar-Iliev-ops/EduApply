@@ -16,7 +16,7 @@ Each business service has separate API/BLL/DAL projects with API → BLL → DAL
 
 ## ADR-003 — Atomic public registration and role vocabulary
 
-Status: Accepted target design, 2026-12-09. Basis: mandatory Candidate registration/profile invariant and single-owner databases.
+Status: Superseded for profile ownership/atomicity by ADR-012 in Phase 02, 2026-12-09. The following preserves the original Phase 00 rationale; canonical role requirements remain active.
 
 Identity owns a minimal CandidateProfile keyed to its user; account, Candidate membership and profile are created in a local transaction. Admission owns application-specific data linked by immutable IDs. This avoids distributed account/profile transactions and requires no messaging. Public registration has no role-selection contract. Primary roles are Candidate, CommissionMember and Administrator; migrate Applicant/Committee with tested compatibility rather than treating them as permanent extra roles. Consequences: profile details and migration mapping must be designed in Phases 01/04, and registration rollback must be tested.
 
@@ -102,3 +102,18 @@ Identity import must preserve hashes/IDs/memberships, handle unprovisioned regis
 Status: Accepted preservation/ownership plan, 2026-12-09; optional Stage 2 workflow delivery requires an explicit scope/rule decision before Phase 09. Basis: Introduction.md goal 7, legacy Enrollment/Notification entities and placeholder pages.
 
 Do not delete enrollment/notification goals or their data merely because the newer Phase 00 feature list focuses on application/ranking. Admission owns enrollment, using published Ranking result IDs by value through authenticated REST if that extension is implemented. Preserve existing notification rows with recipient subject IDs; future notices stay with their owning domain, composed by the frontend if needed. No fourth service/database, central notification broker, email sender or fake unread-count UI is implied. Ranking retains authoritative publication/results; Admission does not duplicate its algorithm/publication policy. Phase 09 must record stage eligibility/reservation/capacity/concurrency rules and obtain any required business scope decision before promising enrollment behavior; pending scope is visible in traceability and the plan.
+
+
+## ADR-012 — Phase 02 profile boundary, conventions and limited shared code
+
+Status: Implemented architecture/contracts; registration workflow remains Phase 04. Date: 2026-12-09. Basis: explicit Phase 02 ownership instructions supersede the Phase 00 Identity-owned CandidateProfile decision.
+
+Identity owns accounts/roles/authentication/basic identity; Admission owns CandidateAdmissionProfile with unique IdentitySubjectId stored by value, plus admission records. Identity's typed provisioning client calls Admission's reserved authenticated PUT contract. Successful registration must await complete provisioning before activation/success; partial failures require durable inactive state/idempotent reconciliation, not a fictional distributed atomic transaction. Implement/test that workflow in Phase 04; no provisioning endpoint is exposed now. Existing Applicant data remains in the legacy database until the protected import phase.
+
+API → BLL → DAL is enforced by architecture tests with no reverse/cross-service references. The user permits API→DAL only for necessary composition; the current implementation needs no such exception because BLL forwards DAL registration. Shared ServiceDefaults contains only HTTP/configuration/transport/pagination technical conventions, no EF access or business types. Each consumer owns its BLL contracts; corresponding producer/contract tests are required when endpoints are implemented.
+
+Use /api/v1 and /internal/v1 paths; preserve legacy demo aliases through the same Admission implementation. Internal typed clients require configured HTTPS origins/scoped bearer credentials, finite timeouts/cancellation, redacted headers, no redirects/cookies and no automatic retries. Authentication issuance/scopes/rotation are Phase 04, not a completed security implementation. Gateway blocks /internal and has no forwarding routes until Phase 03. Health distinguishes process liveness from absent database/routing readiness; readiness 503 is intentional.
+
+The public React tree moves intact to src/frontend; only its Applications proxy target changes to Admission. Old starter hosts are removed after actual compatibility verification. The original MVC host, source database, migration history and academic materials stay available, with grouped legacy models split by file. No duplicate active demo catalog or target persistence shortcut is introduced.
+
+Runtime selection in ADR-008 is now implemented and verified: local ignored SDK 10.0.405, net10.0, runtime 10.0.16, EF/Identity/dotnet-ef 10.0.16. Restore/build, original Identity logins/role gates and migration-model consistency passed. Test packages resolved from NuGet: xUnit 2.9.3, runner 4.0.2, Microsoft.NET.Test.Sdk 18.13.0; integration host package 10.0.16. No vulnerability advisory was reported for solution dependencies by configured sources at verification time. Compose, new database migrations/imports, JWT workflows, strategies and ranking are later phases.

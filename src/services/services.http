@@ -6,7 +6,7 @@ Accept: application/json
 GET http://127.0.0.1:5201/api/catalog/health
 
 ### Състояние на заявленията
-GET http://127.0.0.1:5202/api/applications/health
+GET http://127.0.0.1:5201/api/applications/health
 
 ### Състояние на класирането
 GET http://127.0.0.1:5203/api/ranking/health

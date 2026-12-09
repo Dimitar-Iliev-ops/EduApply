@@ -22,7 +22,7 @@ Every row records status, actual features, evidence, decisions, unresolved issue
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 — Project initialization | Complete | AGENTS.md and eight engineering documents; README navigation; preliminary baseline inventory | Both baseline builds, documentation validator, manual consistency review and staged Git checks passed; documentation committed | ADR-001–009; tie policy proposed, version set pending | No Phase 00 blockers; implementation constraints below carry into Phase 01 | `6960bdf` — `docs: establish stage two engineering requirements`; completion record: `docs: record phase zero validation and completion` |
 | 01 — Repository analysis | Complete | Verified source/dependency/route/data/UI inventory; audit and full traceability; owner/internal API map; safe extraction/import/rollback plan; supported-version selection | Restores/builds, configured and strict TS, SQL/migration checks, Stage 1 smoke and API/Vite checks passed; 115 requirement mappings/document checks and staged scope passed; no target test suites; Docker failures classified | ADR-008/010/011; inherited ADR-001–009 | No audit blocker; future environment/business gates recorded below | `a7b3076` — `docs: audit stage one implementation and define migration plan`; completion record: `docs: record verified phase one completion` |
-| 02 — Multi-service and three-layer architecture | In progress | Supported SDK/runtime/EF upgrade; service layers/contracts in progress | net10.0 restore/build and legacy migration model consistency passed; remaining checks pending | ADR-008; Phase 02 profile boundary supersedes ADR-003 | Service scaffolding, tests and runtime verification | Runtime step: `build: upgrade to supported dotnet ten baseline` |
+| 02 — Multi-service and three-layer architecture | Complete | Nine service layers, shared HTTP conventions, typed internal contracts, gateway scaffold, moved frontend, migrated demo aliases, split legacy models and four test projects | Restore/build: 19 projects, 0 warnings/errors; 14 tests; real hosts/legacy smoke/frontend build/model consistency passed | ADR-008/012; profile ownership updated to explicit Phase 02 request | No Phase 02 blocker; new SQL/routing/auth/domain workflows remain later phases | 7c15e0d, 59e6b2f, d99ccf0, 1bfc257, 7818859, 24ad87c, 1606148; completion: `docs: record phase two architecture and verification` |
 | 03 — Databases, Docker Compose and API Gateway | Not started | None; legacy migration remains baseline only | Not run | ADR-002/007 | Owned schemas, migration setup, YARP, isolation/persistence/readiness | None |
 | 04 — Identity and authentication | Not started | None; legacy cookie Identity remains baseline | Not run | ADR-003/004 | Canonical roles/profiles, JWT/refresh, token transport, migration | None |
 | 05 — Administration backend | Not started | None; legacy page is a placeholder | Not run | ADR-001/005 | Validated CRUD, periods, formulas, commission management | None |
@@ -114,3 +114,47 @@ The user explicitly requested timely GitHub updates with commits and inspection/
 - `git diff --check origin/main...HEAD` passed. No force-push, remote history rewrite, database deletion, deployment or PR merge was performed. Phase 01 commits are a7b3076/78d6ab2. This synchronization record is committed under `docs: record GitHub audit synchronization`; its final hash is resolved from Git history.
 
 Phase 02 is ready for an explicit next instruction, subject to the recorded SDK/resource/policy gates. This follow-up does not change any implementation phase status.
+
+
+## Phase 02 implementation and verified acceptance (2026-12-09)
+
+User explicitly requested Phase 02 from the attached scope. Initial revision 50e0f84, clean working tree. No user changes were discarded. Phase 03 is Not started. The profile ownership instruction supersedes ADR-003: Admission owns candidate admission profiles, Identity owns basic account identity. Recoverable authenticated provisioning before activation/success is designed, not implemented as a cross-database atomic transaction (ADR-012).
+
+### Created and migrated functionality
+
+- Identity, Admission and Ranking each have independently executable API, BLL and DAL projects under src/services; all nine are in the existing EduApply.sln. API → BLL → DAL; no API directly references DAL and no service references a peer project/context. Shared ServiceDefaults has only technical HTTP/config/transport/pagination, no business entities or EF access.
+- Preserved original four MVC projects and database/migration history. Split all legacy entity/enum/role and view-model types into named files without changing namespace/type/schema. Target DALs own their contexts and SQL configuration; no source/peer database is used by new services.
+- Migrated the existing in-memory demo catalog to Admission DAL reader → BLL mapping/pagination → thin API controller. Legacy array endpoint/health aliases and Bulgarian demo labels are retained. The new v1 catalog route has validated overflow-safe pagination. Removed old standalone starter projects after compatibility verification, with no second active demo implementation.
+- Moved React unchanged to src/frontend, retaining its lockfile/branding/components. Applications health proxy now targets Admission (5201); Ranking is 5203. Identity defaults to 5211, gateway 5210. No frontend foundation/business UI work was performed.
+- Added YARP scaffold with health/OpenAPI and private-path guard, no forwarding routes. New API liveness is 200; SQL/routing readiness is intentionally 503 until Phase 03. No target schema/migration/seed/import was run. Internal business server endpoints remain absent/404 until authenticated implementations exist.
+- Added compiled typed contracts/clients for profile provisioning, identity lookup, frozen admission/formula retrieval/snapshot command, score preview and published results. Consumer-local BLL DTOs, HTTPS/scoped credential configuration checks, finite 1–60 second timeout, cancellation, correlation, no redirects/cookies and no automatic retries. Token issuance/scopes/rotation and producer idempotency remain future acceptance gates, not completed security claims.
+
+### Backend and test evidence
+
+All commands ran with SDK 10.0.405 selected by `. ./tools/Use-LocalDotNet.ps1` (ignored local SDK) and net10.0/Microsoft dependencies 10.0.16. The official SDK archive installed successfully; restore/build/runtime verify it. No global SDK installation was overwritten.
+
+| Command/check | Verified result |
+| --- | --- |
+| `dotnet restore EduApply.sln` | Exit 0; final solution has 19 projects |
+| `dotnet tool restore` | Exit 0; dotnet-ef 10.0.16 restored |
+| `dotnet build EduApply.sln --no-restore` | Exit 0; 0 warnings, 0 errors |
+| `dotnet test EduApply.sln --no-build --no-restore --verbosity minimal` | Exit 0; Identity 1, Admission 4, Ranking 2, Integration 7 = 14 passing, 0 failed/skipped |
+| Architecture test | Exact layer references, no peer/circular references, no shared project references, no DbContext use in controllers |
+| HTTP/config/transport tests | All hosts start; 200 liveness/503 absent-dependency readiness; private routes 404; Development OpenAPI; alias/v1 pagination; ValidationProblemDetails/correlation; rejected insecure/uncredentialed internal clients; snapshot ID/no POST retry/cancellation |
+| `dotnet ef migrations has-pending-model-changes --no-build --project src/EduApply.Data --startup-project src/EduApply.Web` | Exit 0 after Microsoft package upgrade; no pending legacy model changes; source migrations untouched |
+| `dotnet list EduApply.sln package --include-transitive --vulnerable` | Exit 0; no package vulnerabilities reported by configured sources for all 19 projects; not a security certification |
+
+An initial integration run caught PageRequest model-binding prefix interference (page=2 bound as defaults). Renamed the action parameter to avoid the query prefix collision, then rebuilt/reran the complete suite successfully. No failed test was hidden or waived.
+
+### Runtime and frontend evidence
+
+- `npm --prefix src/frontend run build`: exit 0; TypeScript and Vite 8.3.8 pass with the preserved lockfile/UI.
+- `python tools/verify_phase2.py`: exit 0. Real Web, three API hosts, YARP scaffold and Vite started; liveness 200, absent new SQL/routing readiness 503, internal URLs 404, Development OpenAPI 200; all four frontend health/catalog proxies returned expected payloads. The original Stage 1 smoke checks all passed on .NET 10: SQL campaign reads, unknown campaign 404, anonymous redirects, legacy role logins/allow-deny/cookie flags/logout antiforgery.
+- Existing fixture credentials are consumed only by the smoke tool and not printed. No source schema/seed/application writes were invoked; Identity login bookkeeping may change. Audit-created processes stopped in finally; logs remain ignored in .local/phase02. No positive target SQL/container readiness or browser visual/E2E business verification is claimed.
+- Docker daemon/container/resource limitations from Phase 01 remain for Phase 03. .env variants/private-upload ignore rules and deployment SQL credentials/networks must be completed before creating those resources. Profile registration recovery, JWT, domain CRUD, scoring/Strategy and ranking/publication remain Phases 04–09.
+
+### Documentation and commits
+
+ARCH, ADR-012, requirements/business/frontend/testing/plan documents and traceability now distinguish current architecture from the historical audit. SERVICE_CONTRACTS.md defines actual transport and future server semantics; README has current startup paths. Final inline validation passed across 19 documentation/instruction files for UTF-8, local links/anchors, Markdown tables, 115 unique requirement IDs and unchanged future phase statuses. Moved UI/lock content (except the intended Vite target) and source migration files match revision 50e0f84; reference graph and named-file structure are verified. Final staged scope/whitespace checks accompany the completion commit. No source database, original migration, branding, lockfile or user secret was deleted/replaced.
+
+Validated local steps: 7c15e0d runtime; 59e6b2f HTTP defaults; d99ccf0 Identity; 1bfc257 Admission; 7818859 Ranking; 24ad87c legacy file separation; 1606148 solution/host/test/frontend integration. The completion record uses its exact commit subject rather than fabricating its own hash. GitHub synchronization follows the user's existing authorization; no force-push or PR merge is implied. Stop after Phase 02.

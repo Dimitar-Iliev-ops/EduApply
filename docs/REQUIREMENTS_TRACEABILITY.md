@@ -1,6 +1,6 @@
 # EduApply Stage 2 requirements traceability
 
-Source: user-supplied Phase 00 and Phase 01 requirements, plus preserved academic goals. No additional teacher marking sheet was available; this matrix does not invent one. Baseline: Phase 01 audit of 2026-12-09; evidence and exact command outcomes are in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). Planned functionality is not credited as implemented.
+Source: user-supplied Phase 00 and Phase 01 requirements, plus preserved academic goals. No additional teacher marking sheet was available; this matrix does not invent one. Baseline: Phase 01 audit of 2026-12-09, with current Phase 02 updates noted in the relevant rows; evidence and exact command outcomes are in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). Planned functionality is not credited as implemented.
 
 Status vocabulary: **Implemented and verified** (current scoped evidence), **Implemented but unverified** (code exists without the relevant runtime evidence), **Partially implemented** (some required pieces exist), **Missing** (no implementation), **Requires refactoring** (existing implementation must change structurally or behaviorally). A test plan in this table is future work unless the evidence column says otherwise. A verified narrow rule does not imply the complete platform is verified.
 
@@ -10,13 +10,13 @@ Document keys: REQ = [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md); ARCH = 
 
 | ID | Supplied requirement | Status and observed evidence | Planned backend / infrastructure | Planned frontend | Verification / documentation / phase |
 | --- | --- | --- | --- | --- | --- |
-| A01 | Identity Service | Requires refactoring: Identity is in MVC/combined DB | Identity API/BLL/DAL, owned DB | Identity client | Project graph, login/profile tests; ARCH/ADR-003; 02–04 |
-| A02 | Admission Service | Requires refactoring: catalog and health-only Applications starter | Consolidate catalog/configuration/applications/reviews | Unified Admission client | Catalog compatibility and workflow tests; ARCH; 02–07 |
-| A03 | Ranking Service | Partially implemented: health-only starter runs | Owned scoring/run/publication service | Run/result client | Algorithm/run tests; BR/ARCH; 02,08–09 |
-| A04 | YARP gateway | Missing | YARP service and explicit routes/auth policies | Gateway base URL | Routing/direct-service-auth checks; ARCH; 03–04 |
-| A05 | API → BLL → DAL; three separate projects per business service; no cycles | Requires refactoring: legacy four-layer structure only | Nine service projects; one-way references | — | Reference graph/build checks; ARCH/ADR-002; 02 |
-| A06 | Three independent SQL Server databases and ownership; no peer DB access | Requires refactoring: one combined context/database | Separate contexts/migrations/credentials/networks | Owner-specific API contracts | SQL, credential/network isolation tests; ARCH; 03 |
-| A07 | Authenticated internal REST and typed HttpClient | Missing | Scoped service credentials, typed clients/timeouts/idempotency | No direct internal calls | Auth/failure/contract tests; ARCH/ADR-004; 04–09 |
+| A01 | Identity Service | Partially implemented: independent API/BLL/DAL and Identity-only context tested; authentication remains legacy | Identity accounts/authentication in Phase 04 | Identity client | Project graph, login/profile tests; ARCH/ADR-003; 02–04 |
+| A02 | Admission Service | Partially implemented: independent layers and migrated demo catalog verified; workflows missing | Continue owned Admission domain/workflows | Unified Admission client | Catalog compatibility and workflow tests; ARCH; 02–07 |
+| A03 | Ranking Service | Partially implemented: independent API/BLL/DAL, health and typed Admission client verified | Scoring/run/publication implementation remains 08–09 | Run/result client | Algorithm/run tests; BR/ARCH; 02,08–09 |
+| A04 | YARP gateway | Partially implemented: YARP host and internal-path exclusion tested; no proxy routes | Configure and verify explicit gateway routing in 03 | Gateway base URL | Routing/direct-service-auth checks; ARCH; 03–04 |
+| A05 | API → BLL → DAL; three separate projects per business service; no cycles | Implemented and verified: nine layer projects, exact references and cycle checks pass | Maintain strict per-service reference graph | — | Reference graph/build checks; ARCH/ADR-002; 02 |
+| A06 | Three independent SQL Server databases and ownership; no peer DB access | Partially implemented: three owned contexts/SQL configuration; deployed schemas/isolation pending | Create isolated databases/migrations/credentials in 03 | Owner-specific API contracts | SQL, credential/network isolation tests; ARCH; 03 |
+| A07 | Authenticated internal REST and typed HttpClient | Partially implemented: typed clients/HTTPS credential validation/timeouts/cancellation/no retries tested; producer authentication pending | Implement scoped auth and internal endpoints in 04–09 | No direct internal calls | Auth/failure/contract tests; ARCH/ADR-004; 04–09 |
 | A08 | No Kafka/messaging without justified approval | Implemented and verified: none referenced in source/dependencies | Retain REST; record any approved exception | — | Dependency inspection/ADR gate; AGENTS/ADR-004; all |
 | T01 | C# and ASP.NET Core Web API | Partially implemented: .NET MVC plus running minimal API starters | Retain language; complete real APIs | Typed consumer | Current build/runtime baseline; OpenAPI/API tests; ARCH; 02–09 |
 | T02 | EF Core Code First | Implemented and verified: InitialCreate applied, no model drift | Preserve source; new owned migration sets | — | Current EF checks; empty/upgrade DB tests; AUDIT/ARCH; 03 |
@@ -26,9 +26,9 @@ Document keys: REQ = [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md); ARCH = 
 | T06 | Role-based authorization | Requires refactoring: legacy role gates verified | Candidate/CommissionMember/Administrator policies | Matching navigation/guards | Role matrix/direct access; BR; 04–14 |
 | T07 | Dependency injection | Implemented and verified: context/Identity/campaign service run | Register BLL/DAL/strategies/typed clients | — | Startup/resolution tests; ARCH; 02–09 |
 | T08 | Async/await | Partially implemented: async EF campaign reads/seed | Async DB/network operations with cancellation throughout | Async query/mutation state | I/O/failure review/tests; ARCH; 02–14 |
-| T09 | Swagger/OpenAPI | Missing | Document actual endpoints/contracts/errors/auth | Derive typed API integration as appropriate | Contract/schema checks; ARCH; 02–09 |
-| T10 | xUnit | Missing: dotnet test executes no tests | Business, API, SQL integration and architecture suites | — | Real discovered/executed tests; TEST; 02–14 |
-| T11 | Compatible supported versions; preserve .NET unless necessary upgrade | Requires refactoring: net8.0 is unsupported; baseline builds | Approved .NET 10 tuple, aligned EF/Identity/tools | Retain working lockfile, check peers for additions | Metadata verified; upgrade build/regression pending; ADR-008; 02–03,10 |
+| T09 | Swagger/OpenAPI | Partially implemented: Development OpenAPI documents verified for all new hosts | Extend OpenAPI as real business operations are added | Derive typed API integration as appropriate | Contract/schema checks; ARCH; 02–09 |
+| T10 | xUnit | Implemented and verified: four xUnit projects execute 14 passing tests | Expand business/SQL suites with later workflows | — | Real discovered/executed tests; TEST; 02–14 |
+| T11 | Compatible supported versions; preserve .NET unless necessary upgrade | Implemented and verified for current code: net10.0, SDK 10.0.405, Microsoft packages/tool 10.0.16; build/model/smoke pass | Maintain supported aligned patches; containers verified in 03 | Retain working lockfile, check peers for additions | Metadata verified; upgrade build/regression pending; ADR-008; 02–03,10 |
 
 ## Frontend technology
 
@@ -57,7 +57,7 @@ Document keys: REQ = [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md); ARCH = 
 | I01 | Docker and Docker Compose | Missing: no files; daemon separately unavailable | Images/Compose and migration jobs | Frontend build/hosting route | config/build/start evidence; AUDIT/ARCH; 03 |
 | I02 | Environment variables | Partially implemented: ASP.NET configuration provider/launch env; no deployment template | Validated per-service variables/placeholders | Public gateway configuration only | Missing/invalid config tests; ARCH; 03 |
 | I03 | Persistent volumes | Missing | SQL and private Admission files | Authorized file API only | Container recreation/data survival; ARCH; 03,06 |
-| I04 | Health checks | Partially implemented: process-only API health verified | Liveness and SQL-backed readiness | Truthful status handling | Dependency failure/recovery tests; ARCH; 03 |
+| I04 | Health checks | Partially implemented: liveness 200 and dependency readiness 503 verified without new databases | Verify SQL/routing readiness with real dependencies in 03 | Truthful status handling | Dependency failure/recovery tests; ARCH; 03 |
 | I05 | Isolated database networks | Missing | Three private SQL pairs; no gateway/peer DB access | — | Network and credentials isolation; ARCH/ADR-007; 03 |
 
 ## Business workflows and ranking
@@ -65,7 +65,7 @@ Document keys: REQ = [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md); ARCH = 
 | ID | Supplied requirement | Status and observed evidence | Planned backend / infrastructure | Planned frontend | Verification / documentation / phase |
 | --- | --- | --- | --- | --- | --- |
 | B01 | Exactly Candidate, CommissionMember, Administrator | Requires refactoring: Applicant/Committee/Administrator verified | Migrate role names/memberships; no extra business role | Canonical role navigation | Legacy/migrated permission matrix; BR/ADR-003; 04 |
-| B02 | Public registration assigns Candidate and profile | Partially implemented: standard account registration page only; no role/profile override | Atomic user/role/CandidateProfile registration | Bulgarian registration/status/errors | Rollback/escalation/duplicate tests; BR; 04,10 |
+| B02 | Public registration assigns Candidate and profile | Partially implemented: profile now Admission-owned; typed provisioning contract/unique subject boundary only; no registration workflow | Recoverable provisioning before activation/success in 04 | Bulgarian registration/status/errors | Rollback/escalation/duplicate tests; BR; 04,10 |
 | B03 | Candidate completes application | Partially implemented: Application model and placeholder | Own draft CRUD/completeness validation | Data/overview steps | Ownership/required data/E2E; BR; 06,11 |
 | B04 | Candidate enters exam results | Partially implemented: ExamResult model/range constraints only | Validated results/subject/grade data | Exam form | Range/duplicates/missing-data tests; BR; 06,11 |
 | B05 | Candidate uploads documents | Partially implemented: metadata model only | Private upload/download/version/validation | Upload/viewer/status | Hostile upload/IDOR/version tests; BR; 06,11 |
@@ -96,13 +96,13 @@ Document keys: REQ = [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md); ARCH = 
 
 | ID | Supplied requirement | Status and observed evidence | Planned backend / infrastructure | Planned frontend | Verification / documentation / phase |
 | --- | --- | --- | --- | --- | --- |
-| E01 | Separate entity/DTO/request/response/interface/implementation files | Requires refactoring: grouped entities/PageModels/inline API records | Split types during extraction | Split contracts/components as appropriate | File/architecture review; AGENTS/ARCH; 02 onward |
-| E02 | Thin controllers; BLL business logic; DAL EF models/context/config/migrations | Requires refactoring: thin MVC already, EF queries in Services | Per-service layer placement | — | Graph and code review; ARCH; 02 |
+| E01 | Separate entity/DTO/request/response/interface/implementation files | Implemented and verified for migrated/new models: separate entity/DTO/request/response/interface/service files | Maintain one appropriately named model/interface/implementation per file | Split contracts/components as appropriate | File/architecture review; AGENTS/ARCH; 02 onward |
+| E02 | Thin controllers; BLL business logic; DAL EF models/context/config/migrations | Implemented and verified for new services: API/BLL/DAL boundaries and thin controller graph tested | Complete actual domain services in later phases | — | Graph and code review; ARCH; 02 |
 | E03 | Never expose EF entities in public responses | Implemented and verified for current reads: view models/internal API DTOs | Maintain explicit response mapping | Consume DTOs only | Serialization/contract tests; ARCH; all API phases |
 | E04 | Strong types; no unnecessary abstractions/generic repositories | Partially implemented: typed models/services, unvalidated JSON cast | Purposeful contracts/interfaces only | Runtime validation alongside TS | Build/schema/review; ARCH/UI; 02–13 |
 | E05 | Asynchronous database/network I/O | Partially implemented: EF reads/seed and fetch only | Async persistence/typed REST | Cancellable query/mutation calls | Cancellation/failure tests; ARCH/UI; 02–14 |
 | E06 | Validate all backend inputs | Partially implemented: Identity validation and SQL constraints only | Request plus business validation | Matching helpful client errors | Negative/boundary tests; BR/TEST; 04–09 |
-| E07 | Consistent ProblemDetails | Missing: MVC errors and generic fetch error | Safe API error middleware/contracts | Bulgarian field/global mapping | Status/error-contract tests; ARCH/UI; 02 onward |
+| E07 | Consistent ProblemDetails | Implemented and verified for new APIs: safe ProblemDetails, validation and correlation responses tested | Extend typed business error mapping when workflows exist | Bulgarian field/global mapping | Status/error-contract tests; ARCH/UI; 02 onward |
 | E08 | Backend role and ownership enforcement | Partially implemented: legacy role gates, no owned workflow | Explicit role/resource policies | Guards and permission feedback | Cross-user/role/direct-service tests; BR; 04–14 |
 | E09 | UTC storage and Europe/Sofia display | Requires refactoring: UTC-named fields, MVC displays UTC | Preserve explicit UTC semantics | Sofia/DST formatting and clear deadlines | DST/window tests; BR/UI; 05–13 |
 | E10 | Decimal scores | Partially implemented: decimal columns, no calculator | Decimal strategies and documented rounding | Display server-calculated scores | Exact precision/rounding tests; BR; 08–09 |
@@ -153,7 +153,11 @@ Document keys: REQ = [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md); ARCH = 
 | P03 | Requirements classification and backend/frontend/test/doc mapping | Implemented and verified as this matrix | Owner and phase per requirement | Route inventory | Matrix completeness/links; this file; 01 |
 | P04 | Safe reusable-code/entity/data migration and internal APIs; no shared DB | Implemented and verified as plan only | Owner table, staged import/rollback | Contract-preserving gateway transition | Migration rehearsal gates; ARCH/ADR-010; 01 plan,02–04 execution |
 | P05 | Frontend branding/component/accessibility/responsive and complete page/route inventory | Implemented and verified as inventory; browser visual verification unperformed | Owner/API links | All target role routes and missing patterns | AUDIT inventory; UI; 01 plan,10–14 execution |
-| P06 | Update four planning files/create audit+traceability; documentation commit; stop before Phase 02 | Implemented and verified: audit commit a7b3076 and documentation validation passed; Phase 02 remains Not started | No application migration | No UI implementation | Required-file/diff/status checks; PROGRESS; 01 |
+| P06 | Update four planning files/create audit+traceability; documentation commit; stop before Phase 02 | Implemented and verified: Phase 01 audit completed before explicit Phase 02 request | Phase 02 is now separately implemented; no audit-scope migration was hidden | No UI implementation | Required-file/diff/status checks; PROGRESS; 01 |
 | L01 | Preserve academic enrollment-by-stage and notifications goals | Partially implemented: models/placeholders only | Admission owns enrollment; owner-local notices; explicit scope/rule gate | Conditional planned routes, no fake actions | Compatibility/decision and later workflow tests; ADR-011/PLAN; 01 decision,09/11–14 if required |
 
 The legacy-extension row preserves earlier academic intent without claiming that every optional delivery decision has stakeholder approval. The equal-score approval, stage rules and other open decisions remain explicit acceptance gates in ADR, not requirements silently removed from this matrix.
+
+## Phase 02 acceptance overlay
+
+The Phase 01 audit remains a historical inventory. Current evidence: 19 solution projects, nine service layers, four executed test projects (14 tests), .NET 10 build/model/legacy-login regression, migrated demo/alias and frontend compatibility checks. Details and exact commands are recorded in IMPLEMENTATION_PROGRESS.md; protocol semantics and unimplemented producer operations are in [SERVICE_CONTRACTS.md](SERVICE_CONTRACTS.md). No JWT/application/review/scoring/ranking/publication requirement is credited as complete merely because its contracts compile. Candidate profile ownership follows the explicit Phase 02 request/ADR-012, superseding Identity-local atomic profile creation. Business-role migration and registration recovery remain Phase 04.

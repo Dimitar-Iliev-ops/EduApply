@@ -1,6 +1,6 @@
 # EduApply architecture
 
-## Observed baseline (2026-12-09)
+## Phase 01 baseline (historical, before Phase 02)
 
 Phase 01 verification, exact commands, endpoint/dependency/frontend inventories and limitations are in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) maps every supplied requirement to implementation, frontend, tests and documentation. Current SQL/Identity/API smoke results confirm Stage 1 works; they do not establish target workflow completion.
 
@@ -20,6 +20,25 @@ The legacy Web project references Services; Services references Data and Models.
 
 The historical schema combines identity, admission, ranking, enrollment, and notifications in one database. It cannot be reused as a shared database for the new services. Historical setup and verification are in [Concept.md](Concept.md), [Verification.md](Verification.md), and [Microservices-starter.md](Microservices-starter.md).
 
+## Phase 02 implementation (2026-12-09)
+
+The solution now contains 19 projects: nine service layer projects, four preserved legacy projects, one gateway, one technical defaults library and four xUnit test projects. All target APIs and the legacy host target net10.0; SDK 10.0.405 and Microsoft EF/Identity packages/tool 10.0.16 are validated. Existing migrations and database were not altered.
+
+| Current executable | Default local port | Implemented behavior |
+| --- | --- | --- |
+| src/services/Identity/EduApply.Identity.API | 5211 | Independent startup, health and Development OpenAPI; account/auth business workflows remain Phase 04 |
+| src/services/Admission/EduApply.Admission.API | 5201 | Migrated demo catalog via thin controller → BLL mapping/pagination → DAL demo reader; compatibility health/catalog aliases |
+| src/services/Ranking/EduApply.Ranking.API | 5203 | Independent startup, health and OpenAPI; scoring/ranking/publication remain Phases 08–09 |
+| src/gateway/EduApply.Gateway | 5210 | YARP scaffold and internal-path exclusion; no proxy routes or healthy routing-readiness claim before Phase 03 |
+| src/EduApply.Web | 7143 HTTPS | Preserved database-backed MVC campaign reads and cookie Identity, verified after runtime upgrade |
+| src/frontend | 5173 | Same React demo/branding; Vite points catalog/application aliases at Admission and ranking at Ranking |
+
+Old standalone Catalog/Applications/Ranking starter projects were removed after replacement HTTP compatibility tests passed; the demo list now has one active implementation. The legacy MVC read path still serves its different SQL-backed baseline until a verified data cutover. Legacy grouped entity and view-model types were split into individual files without changing type identities/schema. Source InitialCreate files remain byte-for-byte unchanged.
+
+New DALs each register their own DbContext/provider/configuration/readiness. Identity has account identity tables, Admission has its candidate profile boundary, and Ranking has a context ready for later owned run/snapshot entities. No target migrations, schema creation, database import or service credentials are fabricated. Missing configured SQL yields readiness 503 while liveness/catalog/OpenAPI can start. Do not connect target services to the legacy combined database as a shortcut.
+
+[Service contracts and conventions](SERVICE_CONTRACTS.md) specify compiled consumer-local DTOs/typed clients, timeout/auth/configuration validation, cancellation, no automatic retries, correlation, errors and pagination. Internal server operations are not mapped yet. Four test projects validate graph isolation/no cycles, Identity model ownership, catalog/pagination, HTTP errors/health, transport configuration and snapshot-command behavior. `tools/verify_phase2.py` additionally runs real hosts and the existing Stage 1 smoke tool. Full evidence/commits are in progress.
+
 ## Required target (not implemented in Phase 00)
 
 ```mermaid
@@ -38,13 +57,13 @@ The diagram shows logical boundaries, not existing deployment. Identity issues c
 
 | Owner | Authoritative data and behavior |
 | --- | --- |
-| Identity | ASP.NET Core Identity accounts/roles, credentials, refresh-token records, technical service credentials as required, minimal account-linked CandidateProfile, administrator-managed commission accounts |
-| Admission | Campaigns, stages, schools, programs, classes, capacities, subject definitions, versioned formula configuration, application personal-data snapshots, exam results, document metadata/private storage access, ordered preferences, reviews and immutable registration numbers |
+| Identity | ASP.NET Core Identity accounts/roles, credentials, refresh-token records, technical service credentials as required, basic account identity information, administrator-managed commission accounts |
+| Admission | Candidate admission profiles, campaigns, stages, schools, programs, classes, capacities, subject definitions, versioned formula configuration, application personal-data snapshots, exam results, document metadata/private storage access, ordered preferences, reviews and immutable registration numbers |
 | Ranking | Strategy implementations, class-specific score computation, ranking input snapshots, run metadata, allocations/unmatched outcomes, publication records, historical results |
 | YARP gateway | Public routing, forwarding of authorized requests, correlation and ingress policies; no business database, ranking algorithm, or duplicated business logic |
 | React frontend | Bulgarian role-specific workflows; authenticated API client and accessible presentation; no authoritative scoring, role, period, or ownership decisions |
 
-Minimal candidate profile provisioning belongs to Identity so account, Candidate role membership, and profile creation can commit in one local transaction. Admission owns application-specific personal and academic data, referring to the immutable Identity subject/profile identifier by value. No cross-database FK or direct profile-table query is allowed (ADR-003).
+Phase 02 explicitly assigns candidate admission profiles to Admission, superseding ADR-003's earlier Identity-owned profile design. Identity owns account identity; Admission's CandidateAdmissionProfile stores IdentitySubjectId by value, with no cross-database FK. Registration will use recoverable authenticated provisioning before success/account activation (ADR-012 and SERVICE_CONTRACTS.md); it is not implemented in Phase 02.
 
 Formula configuration belongs to Admission; scoring strategy code and execution belong to Ranking BLL. Admission accepts only supported strategy keys and validated parameters using a versioned supported-strategy contract; how that schema is distributed is finalized in Phase 08 without cross-service persistence references. Ranking revalidates every snapshot and pins the formula/strategy versions for reproducibility.
 
@@ -52,20 +71,20 @@ Enrollment/notifications exist only as legacy models/placeholders. Phase 01 pres
 
 ## Project layout and dependency rules
 
-Planned naming (final moves are performed in Phase 02):
+Current service paths (legacy MVC projects also remain in the solution):
 
 ```text
-src/Services/Identity/EduApply.Identity.Api
-src/Services/Identity/EduApply.Identity.BLL
-src/Services/Identity/EduApply.Identity.DAL
-src/Services/Admission/EduApply.Admission.Api
-src/Services/Admission/EduApply.Admission.BLL
-src/Services/Admission/EduApply.Admission.DAL
-src/Services/Ranking/EduApply.Ranking.Api
-src/Services/Ranking/EduApply.Ranking.BLL
-src/Services/Ranking/EduApply.Ranking.DAL
-src/Gateway/EduApply.Gateway
-frontend/
+src/services/Identity/EduApply.Identity.API
+src/services/Identity/EduApply.Identity.BLL
+src/services/Identity/EduApply.Identity.DAL
+src/services/Admission/EduApply.Admission.API
+src/services/Admission/EduApply.Admission.BLL
+src/services/Admission/EduApply.Admission.DAL
+src/services/Ranking/EduApply.Ranking.API
+src/services/Ranking/EduApply.Ranking.BLL
+src/services/Ranking/EduApply.Ranking.DAL
+src/gateway/EduApply.Gateway
+src/frontend/
 tests/
 ```
 
@@ -104,7 +123,7 @@ All target entities below are planned unless identified as legacy. These are ser
 | Legacy entity / target addition | Target owner/database | Operations and cross-service references |
 | --- | --- | --- |
 | ApplicationUser and standard users/roles/claims/logins/tokens/user-role tables | Identity | Registration, login, role membership, account/commission management; preserve subject IDs and credentials |
-| Applicant → CandidateProfile | Identity | Minimal user-linked profile, FullName/profile ID; create atomically at registration; Admission stores subject/profile IDs by value |
+| Applicant → CandidateAdmissionProfile | Admission | Own profile/FullName, unique immutable IdentitySubjectId by value; provision through idempotent REST; no Identity entity navigation |
 | RefreshToken (new) | Identity | Hash/rotate/revoke/reuse detection; never import legacy cookies as refresh tokens |
 | Campaign | Admission | Public reads and administrator CRUD; Ranking copies campaign ID/config into snapshots |
 | AdmissionStage | Admission | Periods and stage configuration; Ranking snapshots stage/version/eligibility |
@@ -130,7 +149,7 @@ Paths below are proposed contract families, not existing endpoints or final requ
 
 | Caller → owner | Proposed API family | Contract/policy and phase |
 | --- | --- | --- |
-| Browser via gateway → Identity | `/api/identity/register`, `/login`, `/refresh`, `/logout`, `/me`, `/me/profile` | Public registration/login; protected profile/session; atomic Candidate provisioning; 04/10 |
+| Browser via gateway → Identity | `/api/identity/register`, `/login`, `/refresh`, `/logout`, `/me`, `/me/profile` | Public registration/login; protected profile/session; recoverable Candidate provisioning; 04/10 |
 | Browser via gateway → Identity | `/api/identity/commission-members` | Administrator-only account management; Admission never writes Identity tables; 04–05/13 |
 | Browser via gateway → Admission | `/api/admission/campaigns`, `/schools`, `/programs`, `/classes` | Public safe catalog reads; authenticated administrator mutations; explicit endpoint policies; 05/10/13 |
 | Browser via gateway → Admission | `/api/admission/admin/stages`, `/exam-subjects`, `/formulas` | Administrator configuration/version/schema validation; actual route grouping finalized in OpenAPI; 05/08/13 |
@@ -139,7 +158,7 @@ Paths below are proposed contract families, not existing endpoints or final requ
 | Browser via gateway → Ranking | `/api/ranking/runs`, run detail and `/publication` | Administrator-only run/inspect/publish; never combine run with publish; 09/13 |
 | Browser via gateway → Ranking | `/api/ranking/me/results` | Candidate ownership and published-only history; 09/11 |
 | Ranking typed Admission client → Admission | `/internal/ranking-inputs` create/get by immutable snapshot ID | Scoped technical credential; consistent approved-only data, class configuration/capacity, component/formula versions/hash; retry-safe request ID; 06–09 |
-| Admission typed Identity client → Identity, only when needed | `/internal/candidate-profiles/{subjectId}` | Minimal existence/status/profile contract; not a per-query user-table substitute; 04/06 |
+| Admission typed Identity client → Identity, only when needed | `/internal/v1/identities/{subjectId}` | Minimal existence/status/profile contract; not a per-query user-table substitute; 04/06 |
 | Admission typed Ranking client → Ranking, only for retained enrollment extension | `/internal/published-results/{resultId}` | Scoped lookup of published eligible result/version; stage contract must prevent reservation races; decide before implementation; 09 |
 | Any technical client → Identity | Token/credential issuance contract | Service-scoped credentials distinct from business roles/browser tokens; no runtime DB dependency; 04 |
 
@@ -148,7 +167,7 @@ Current `/api/catalog/*` and `/api/applications/health` remain compatible during
 ## Safe extraction and data preservation sequence
 
 1. **Freeze the baseline contract, not production data yet:** retain original projects, InitialCreate/designer/snapshot, seed/setup tool and Stage 1 smoke tool. Capture source revision/schema/counts. Phase 01 found only demo rows locally; inspect each actual deployment again before migration. No database was deleted, copied or upgraded by this audit.
-2. **Phase 02 additive scaffolding:** create nine new service projects with the required graph and split model files; keep legacy Web runnable. Port campaign DTO/query behavior and constraints into Admission, create Identity-owned models/profile and Ranking-owned snapshots. No new service may connect to the legacy combined database as its runtime store. Align SDK/runtime/package versions per ADR-008 and run the existing baseline regressions before removing anything.
+2. **Phase 02 additive scaffolding:** create nine new service projects with the required graph and split model files; keep legacy Web runnable. Port campaign DTO/query behavior and constraints into Admission, create Identity-owned account models, Admission-owned profiles and Ranking-owned snapshot models as needed. No new service may connect to the legacy combined database as its runtime store. Align SDK/runtime/package versions per ADR-008 and run the existing baseline regressions before removing anything.
 3. **Phase 03 independent schema creation:** new names/connections and separate service EF migrations create three empty target databases. The original migration remains for source reproducibility and is never repurposed as three unrelated target histories. Rehearse on isolated disposable targets; runtime accounts do not migrate schemas. Create safe ignore/private storage rules before files/secrets exist.
 4. **Before data movement, backup and rehearse:** identify source/target owners and deployment; take an encrypted source backup and prove restore on the matching/newer SQL version. Keep source read-only during a defined final export/cutover window. The inspected source is SQL Server 17.x; selected container baseline is SQL Server 2022 (16.x), so **do not attempt physical backup restore to that older engine**. Use an explicit logical export/import with compatibility tests. Source backup is for recovery on its compatible engine.
 5. **Offline owner-specific import, not shared runtime access:** a temporary maintenance export reads source data into protected versioned files; each owner's importer validates and writes only its target using its own EF context/transactions. These tools are not business services and receive no permanent peer-DB credentials. Preserve Identity subject IDs, password hashes, security/concurrency stamps, external logins/claims and role memberships. Preserve profile/domain IDs where practical, otherwise keep a durable checked mapping manifest. No secrets/PII/export files in Git or logs. No manual SQL schema initializer replaces EF migrations.

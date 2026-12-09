@@ -30,7 +30,7 @@ Detailed responsibilities and migration constraints are in [ARCHITECTURE.md](ARC
 - Frontend: React, TypeScript strict mode, Vite, React Router, Tailwind CSS, shadcn/ui, Lucide React, TanStack Query, React Hook Form, Zod, dnd-kit, Recharts where appropriate, Vitest, React Testing Library, and Playwright.
 - Infrastructure: Docker/Compose and the isolation, persistence, configuration, and health requirements above.
 
-Use compatible, supported stable dependencies. Preserve lockfiles and verify engine requirements, peer dependencies, runtime support, security advisories, builds, and tests when changing packages. Do not select versions solely because they are newest. Preserve the current .NET version unless an upgrade is necessary and justified in an ADR. The current .NET 8 support conflict and planned resolution are recorded in ADR-008; Phase 00 changes no dependency versions. The complete frontend target stack is required across the frontend phases, not installed speculatively during documentation work.
+Use compatible, supported stable dependencies. Preserve lockfiles and verify engine requirements, peer dependencies, runtime support, security advisories, builds, and tests when changing packages. Do not select versions solely because they are newest. Preserve the current .NET version unless an upgrade is necessary and justified in an ADR. The current .NET 8 support conflict and planned resolution are recorded in ADR-008; Phase 02 implements the justified net10.0/SDK 10.0.405/EF 10.0.16 upgrade. The complete frontend target stack is required across the frontend phases, not installed speculatively during documentation work.
 
 ## Functional requirements
 
