@@ -9,7 +9,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api/catalog': 'http://127.0.0.1:5201',
-      '/api/applications': 'http://127.0.0.1:5202',
+      '/api/applications': 'http://127.0.0.1:5201',
       '/api/ranking': 'http://127.0.0.1:5203',
     },
   },
