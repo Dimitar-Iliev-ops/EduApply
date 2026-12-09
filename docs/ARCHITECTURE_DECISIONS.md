@@ -48,7 +48,7 @@ Use one SQL Server container per business service, a persistent volume per SQL c
 
 ## ADR-008 — Runtime preservation and support conflict
 
-Status: Existing runtime preserved through Phase 01; supported-runtime migration required; metadata-compatible version set selected below for Phase 02. Date: 2026-12-09.
+Status: Phase 02 runtime upgrade implemented and verified (ADR-012). The following preserves the Phase 01 version-selection evidence and migration rationale. Date: 2026-12-09.
 
 Observed: Directory.Build.props targets net8.0, global.json pins SDK 8.0.425, Identity/EF dependencies and dotnet-ef are 8.0.31. Local SDKs include 8.0.425 and 10.0.401. Both baseline .NET and frontend builds passed during Phase 00.
 
