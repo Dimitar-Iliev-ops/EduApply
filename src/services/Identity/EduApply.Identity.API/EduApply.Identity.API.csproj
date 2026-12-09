@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../EduApply.Identity.BLL/EduApply.Identity.BLL.csproj" />
+    <ProjectReference Include="../../../shared/EduApply.ServiceDefaults/EduApply.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>
