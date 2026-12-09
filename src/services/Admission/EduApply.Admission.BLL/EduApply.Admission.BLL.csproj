@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../EduApply.Admission.DAL/EduApply.Admission.DAL.csproj" />
+    <ProjectReference Include="../../../shared/EduApply.ServiceDefaults/EduApply.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>
