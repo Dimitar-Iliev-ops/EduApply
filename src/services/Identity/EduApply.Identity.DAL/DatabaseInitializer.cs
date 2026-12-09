@@ -44,7 +44,7 @@ public static class DatabaseInitializer
                 await using var target = new SqlConnection(admin.ConnectionString);
                 await target.OpenAsync(cancellationToken);
                 await using var permissions = target.CreateCommand();
-                permissions.CommandText = "DECLARE @sql nvarchar(max)=N''; IF USER_ID(@login) IS NULL SET @sql=N'CREATE USER '+QUOTENAME(@login)+N' FOR LOGIN '+QUOTENAME(@login)+N';'; SET @sql+=N'ALTER ROLE db_datareader ADD MEMBER '+QUOTENAME(@login)+N'; ALTER ROLE db_datawriter ADD MEMBER '+QUOTENAME(@login)+N'; DENY INSERT, UPDATE, DELETE ON OBJECT::dbo.__EFMigrationsHistory TO '+QUOTENAME(@login)+N';'; EXEC sys.sp_executesql @sql;";
+                permissions.CommandText = "DECLARE @sql nvarchar(max); IF USER_ID(@login) IS NULL BEGIN SET @sql=N'CREATE USER '+QUOTENAME(@login)+N' FOR LOGIN '+QUOTENAME(@login)+N';'; EXEC sys.sp_executesql @sql; END; IF IS_ROLEMEMBER('db_datareader', @login) <> 1 BEGIN SET @sql=N'ALTER ROLE db_datareader ADD MEMBER '+QUOTENAME(@login)+N';'; EXEC sys.sp_executesql @sql; END; IF IS_ROLEMEMBER('db_datawriter', @login) <> 1 BEGIN SET @sql=N'ALTER ROLE db_datawriter ADD MEMBER '+QUOTENAME(@login)+N';'; EXEC sys.sp_executesql @sql; END; SET @sql=N'DENY INSERT, UPDATE, DELETE ON OBJECT::dbo.__EFMigrationsHistory TO '+QUOTENAME(@login)+N';'; EXEC sys.sp_executesql @sql;";
                 permissions.Parameters.AddWithValue("@login", runtime.UserID);
                 await permissions.ExecuteNonQueryAsync(cancellationToken);
             }
