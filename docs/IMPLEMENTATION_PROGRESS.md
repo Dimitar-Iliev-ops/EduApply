@@ -20,7 +20,7 @@ Every row records status, actual features, evidence, decisions, unresolved issue
 
 | Phase | Status | Implemented features | Testing evidence | Decisions | Unresolved issues | Relevant commits |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 — Project initialization | In progress | AGENTS.md and eight engineering documents; README navigation; preliminary baseline inventory | Both baseline builds and documentation validator passed; staged Git check/local commit pending | ADR-001–009; tie policy proposed, version set pending | Complete staged review and local commit, then record completion | Planned local commit: `docs: establish stage two engineering requirements` |
+| 00 — Project initialization | Complete | AGENTS.md and eight engineering documents; README navigation; preliminary baseline inventory | Both baseline builds, documentation validator, manual consistency review and staged Git checks passed; documentation committed | ADR-001–009; tie policy proposed, version set pending | No Phase 00 blockers; implementation constraints below carry into Phase 01 | `6960bdf` — `docs: establish stage two engineering requirements`; completion record: `docs: record phase zero validation and completion` |
 | 01 — Repository analysis | Not started | None in this phase; Phase 00 inspection is input only | Not run | ADR-001/008 migration constraints | Detailed inventory, compatibility/scope decisions, schedule risk | None |
 | 02 — Multi-service and three-layer architecture | Not started | None; baseline projects are not target layers | Not run | ADR-001/002/008 | Service extraction, reference graph, supported-runtime upgrade | None |
 | 03 — Databases, Docker Compose and API Gateway | Not started | None; legacy migration remains baseline only | Not run | ADR-002/007 | Owned schemas, migration setup, YARP, isolation/persistence/readiness | None |
@@ -50,9 +50,12 @@ Executed 2026-12-09 using the current working tree and existing restored depende
 | Runtime lifecycle verification | Microsoft sources checked; .NET 8 support ended 2026-11-10; ADR-008 records justified upgrade work |
 | Inline Python documentation validator (`python -` with a PowerShell here-string) | Passed: nine required files, all local Markdown links/anchors, balanced code fences, 16 phase plans/register rows, AGENTS reading links and core requirement coverage; manual consistency review also completed |
 | `git diff --check` | Passed; Git reported only automatic LF/CRLF normalization notices |
-| Intended staged-file scope and final Git status | Pending staged review/local commit; only the nine required files and README are intended |
+| `git diff --cached --check` and exact staged-file comparison | Passed; only the nine required files and README were staged; no application, dependency or schema changes |
+| Local documentation commit and `git status --short` | `6960bdf` created successfully with the requested subject; working tree clean immediately afterward; this completion-only update is committed separately |
 
 No clean restore, database migration, live Identity smoke, API browser journey, container startup, test coverage measurement or target business-suite execution was performed in Phase 00. No application, dependency, schema, seed, runtime pin or user-secret changes were made.
+
+Phase 00 acceptance is satisfied. Phase 01 is ready to start with the baseline and unresolved constraints below; it remains Not started. No remote push was performed. The completion record uses its commit subject because a commit cannot contain its own final hash; resolve it from Git history when needed.
 
 ## Unresolved constraints and assumptions
 
