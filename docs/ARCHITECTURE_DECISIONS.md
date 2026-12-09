@@ -48,13 +48,19 @@ Use one SQL Server container per business service, a persistent volume per SQL c
 
 ## ADR-008 — Runtime preservation and support conflict
 
-Status: Existing runtime preserved in Phase 00; supported-runtime migration required, exact SDK/package set pending Phase 01 compatibility verification. Date: 2026-12-09.
+Status: Existing runtime preserved through Phase 01; supported-runtime migration required; metadata-compatible version set selected below for Phase 02. Date: 2026-12-09.
 
 Observed: Directory.Build.props targets net8.0, global.json pins SDK 8.0.425, Identity/EF dependencies and dotnet-ef are 8.0.31. Local SDKs include 8.0.425 and 10.0.401. Both baseline .NET and frontend builds passed during Phase 00.
 
 Microsoft states that .NET 8 reached end of support on **2026-11-10**, before the Stage 2 deadline. Sources checked 2026-12-09: [Microsoft end-of-support announcement](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/) and [official support policy](https://dotnet.microsoft.com/en-us/platform/support/policy). .NET 10 is listed as an active LTS release by the support policy.
 
 Decision: make no runtime/package edits in this documentation phase. The supported-dependency requirement justifies a necessary upgrade rather than treating unsupported .NET 8 as the final supported platform. Use .NET 10 LTS as the migration candidate; Phase 01 verifies compatibility and records the exact supported SDK/runtime/EF/Identity/YARP/container versions, and Phase 02 implements and validates the upgrade. Preserve regression behavior and migration compatibility. Do not claim that installing another SDK upgrades projects pinned by global.json.
+
+Phase 01 outcome: select net10.0, **SDK 10.0.405**, **ASP.NET Core/.NET runtime 10.0.16**, and **10.0.16** for EF.SqlServer/Design, Identity.EntityFrameworkCore/UI, JwtBearer, Microsoft.AspNetCore.OpenApi and dotnet-ef wherever used. Use **Yarp.ReverseProxy 2.3.0**. The official download/support pages list that SDK/runtime as current .NET 10 LTS; NuGet flat-container nuspec requests verified package availability and net10.0 dependency groups; [YARP guidance](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/getting-started?view=aspnetcore-10.0) supports .NET 8 or later. Sources checked 2026-12-09: [download page](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), [EF.SqlServer package](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.SqlServer/10.0.16), [NuGet metadata API](https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.sqlserver/10.0.16/microsoft.entityframeworkcore.sqlserver.nuspec).
+
+Selected container tags, confirmed present through MCR tags/list on the audit date: `mcr.microsoft.com/dotnet/sdk:10.0.405-noble`, `mcr.microsoft.com/dotnet/aspnet:10.0.16-noble`, `mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04`. Registry evidence: [SDK tags](https://mcr.microsoft.com/v2/dotnet/sdk/tags/list), [ASP.NET tags](https://mcr.microsoft.com/v2/dotnet/aspnet/tags/list), [SQL Server tags](https://mcr.microsoft.com/v2/mssql/server/tags/list). Phase 03 must resolve/pin deployment digests, verify selected SQL patch/support and actual pull/start against available resources; tag presence alone is not a security or runtime verification. Recheck supported patches when implementation begins rather than freezing a stale advisory state.
+
+The host currently has SDK 10.0.401/runtime 10.0.12, not the selected patched pair. Phase 02 must provision the selected SDK safely, update global.json/Directory.Build.props/package references/tool manifest together, review [EF 9](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-9.0/breaking-changes) and [EF 10 breaking changes](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/breaking-changes), and run build/Identity/query/migration regressions. Metadata compatibility is verified; upgraded compilation, password compatibility, SQL 2022 imports and containers remain unverified. Phase 01 installs no SDK or backend package and changes no runtime pins. Keep current frontend resolutions after clean npm ci/build/strict diagnostic; select exact versions for new frontend libraries against peer/engine requirements in Phase 10.
 
 ## ADR-009 — Preserve branding and language boundaries
 
@@ -68,8 +74,8 @@ Track outcomes here and in the relevant phase before accepting dependent feature
 
 | Question | Resolve by | Required evidence |
 | --- | --- | --- |
-| Exact supported runtime/package versions and migration plan | Phase 01, implement Phase 02 | Lifecycle/compatibility sources, build and legacy regression plan |
-| Legacy data/roles/routes, enrollment and notification scope | Phase 01 | Repository inventory, approved scope and migration map |
+| Selected runtime/package/image tuple and preservation plan | Phase 01 selection complete; implement/verify 02–04 | ADR-008 metadata and ARCH migration sequence; upgraded runtime tests still required |
+| Legacy role/data/route preservation and extension ownership | Phase 01 plan complete; confirm optional delivery scope before 09 | ADR-010/011; no deletion or stakeholder scope approval inferred |
 | Submission/correction time boundaries and required data/document policy | Phases 05–06 | Explicit rules with boundary/negative tests |
 | Registration-number scope and atomic allocation | Phase 06 | Stable unique numbering and concurrency/resubmission tests |
 | Browser token transport, refresh storage and CSRF/CORS | Phase 04 | Threat-informed design and authentication tests |
@@ -80,3 +86,19 @@ Track outcomes here and in the relevant phase before accepting dependent feature
 | Private storage limits/types/retention and audit scope | Before relevant upload/history acceptance | Documented controls and access/version tests |
 
 Add new decisions only when needed. Do not invent stakeholder approval, legal authority, or completed implementation.
+
+## ADR-010 — Additive extraction, offline import and tested cutover
+
+Status: Accepted engineering migration plan, 2026-12-09; implementation/rehearsal pending. Basis: verified legacy schema/SQL version and preservation requirements.
+
+Retain the original Web/Services/Data/Models, InitialCreate history and source database through additive scaffolding and regression testing. Create three new owned migration sets/databases. Transfer any actual deployment data with protected logical export and owner-specific offline import, stable subject/domain IDs or explicit mappings, role/profile reconciliation and count/value/file verification. Runtime services never read the old combined store or peer databases. The local source is 17.x and the planned SQL 2022 target is 16.x; a physical backup cannot be used as a downgrade-import shortcut. Preserve source backup on a compatible engine for recovery.
+
+Source for the backup limitation, checked 2026-12-09: [Microsoft backup/restore troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/backup-restore/backup-restore-operations). A schema/data logical migration must be rehearsed; selecting an older supported SQL engine does not establish that an arbitrary existing deployment is downgrade-compatible.
+
+Identity import must preserve hashes/IDs/memberships, handle unprovisioned registered users explicitly and test logins before cutover; no password reset or cookie-to-JWT conversion is assumed. Legacy ranking rows with no input/publication evidence remain labeled legacy history, not invented snapshots. Rollback after target writes requires pause/reconciliation rather than reverting to stale source. ARCH contains the ordered gates. No export/import or database mutation is performed during Phase 01.
+
+## ADR-011 — Preserve academic extensions without implicit service growth
+
+Status: Accepted preservation/ownership plan, 2026-12-09; optional Stage 2 workflow delivery requires an explicit scope/rule decision before Phase 09. Basis: Introduction.md goal 7, legacy Enrollment/Notification entities and placeholder pages.
+
+Do not delete enrollment/notification goals or their data merely because the newer Phase 00 feature list focuses on application/ranking. Admission owns enrollment, using published Ranking result IDs by value through authenticated REST if that extension is implemented. Preserve existing notification rows with recipient subject IDs; future notices stay with their owning domain, composed by the frontend if needed. No fourth service/database, central notification broker, email sender or fake unread-count UI is implied. Ranking retains authoritative publication/results; Admission does not duplicate its algorithm/publication policy. Phase 09 must record stage eligibility/reservation/capacity/concurrency rules and obtain any required business scope decision before promising enrollment behavior; pending scope is visible in traceability and the plan.

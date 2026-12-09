@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-09 (Europe/Sofia). Stage 2 submission deadline: **2026-12-18**. This file records facts and outstanding work, not planned features as completed functionality.
 
-## Baseline and inspection
+## Phase 00 baseline and inspection (historical)
 
 - Initial Git branch: `microservices-starter`; HEAD: `d895092` (`Add React frontend and starter admission microservices`). The working tree was clean before Phase 00. No pre-existing AGENTS.md was found in the repository or inspected parent directories.
 - Stage 1 is completed as documented in [Stage-1-checklist.md](Stage-1-checklist.md) and [Verification.md](Verification.md). Their 2026-11-03 checks are historical evidence, not rerun results.
@@ -21,7 +21,7 @@ Every row records status, actual features, evidence, decisions, unresolved issue
 | Phase | Status | Implemented features | Testing evidence | Decisions | Unresolved issues | Relevant commits |
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 — Project initialization | Complete | AGENTS.md and eight engineering documents; README navigation; preliminary baseline inventory | Both baseline builds, documentation validator, manual consistency review and staged Git checks passed; documentation committed | ADR-001–009; tie policy proposed, version set pending | No Phase 00 blockers; implementation constraints below carry into Phase 01 | `6960bdf` — `docs: establish stage two engineering requirements`; completion record: `docs: record phase zero validation and completion` |
-| 01 — Repository analysis | Not started | None in this phase; Phase 00 inspection is input only | Not run | ADR-001/008 migration constraints | Detailed inventory, compatibility/scope decisions, schedule risk | None |
+| 01 — Repository analysis | In progress | Verified source/dependency/route/data/UI inventory; audit and full traceability; owner/internal API map; safe extraction/import/rollback plan; supported-version selection | Restores/builds, configured and strict TS, SQL/migration checks, Stage 1 smoke and API/Vite checks passed; 115 requirement mappings/document checks passed; no target test suites; Docker failures classified | ADR-008/010/011; inherited ADR-001–009 | Final staged review/local commit; future environment/business gates recorded below | Planned commit: `docs: audit stage one implementation and define migration plan` |
 | 02 — Multi-service and three-layer architecture | Not started | None; baseline projects are not target layers | Not run | ADR-001/002/008 | Service extraction, reference graph, supported-runtime upgrade | None |
 | 03 — Databases, Docker Compose and API Gateway | Not started | None; legacy migration remains baseline only | Not run | ADR-002/007 | Owned schemas, migration setup, YARP, isolation/persistence/readiness | None |
 | 04 — Identity and authentication | Not started | None; legacy cookie Identity remains baseline | Not run | ADR-003/004 | Canonical roles/profiles, JWT/refresh, token transport, migration | None |
@@ -59,14 +59,44 @@ Phase 00 acceptance is satisfied. Phase 01 is ready to start with the baseline a
 
 ## Unresolved constraints and assumptions
 
-1. **Runtime support:** preserve net8.0 in this documentation phase, but it is unsupported by the deadline; Phase 01 must validate an exact supported version set and Phase 02 must implement the justified upgrade (ADR-008).
-2. **Migration:** Catalog and Applications starters converge into Admission; legacy combined data/Identity roles/routes require an explicit plan and regression tests. No data migration or replacement claim is made now.
+1. **Runtime support:** net8.0 remains unchanged and is unsupported by the deadline. Phase 01 selected the metadata-compatible .NET 10 tuple in ADR-008; Phase 02 must install the selected SDK and prove upgraded compilation/Identity/EF regressions.
+2. **Migration:** Catalog/Applications converge into Admission. ARCH and ADR-010 now define entity ownership, role/profile reconciliation and offline import/cutover/rollback. No data migration or replacement was performed. Reinspect actual deployment data before import; local demo counts do not justify deletion.
 3. **Policy:** no approved detailed tie-break rule was found; Mathematics/Bulgarian/grade/registration order remains proposed. Grade definition/scale, decimal precision/rounding and missing components remain unresolved.
 4. **Workflow:** decide correction windows and exact time boundaries, registration-number scope/allocation, required documents/ranges and stage carry-over/enrollment effects before accepting dependent workflows.
 5. **Security/storage:** token transport, private upload limits/retention, publication visibility, service credentials and consistent snapshot/idempotency details need implementation-phase decisions/tests.
-6. **Legacy scope:** enrollment and notifications are existing models/placeholders; preserve them and decide required Stage 2 behavior in Phase 01 without silently expanding service count.
+6. **Legacy scope:** Phase 01 preserves academic enrollment/notification goals and assigns owner boundaries (ADR-011). Operational extension delivery/stage rules still need an explicit scope decision before Phase 09; no extra service/database or implicit email implementation.
 7. **Branding/language:** existing green/teal identity is present, so preserve it. Historical Bulgarian academic/setup content remains; new engineering documents are English.
-8. **Schedule/environment:** deadline is 2026-12-18; time of day unspecified. Remaining phases are substantial. Detailed estimates/resource and SQL/Docker runtime validation belong to Phase 01; CLI/build success does not establish runtime readiness.
+8. **Schedule/environment:** deadline is 2026-12-18; time unspecified; nine calendar days remain at audit. Schedule risk is high for fourteen substantial phases. LocalDB/legacy runtime are verified; Docker daemon is unavailable, Compose files are missing and only 2.39 GiB memory was free at sampling. Phase 02 scaffolding can proceed separately from Phase 03 container acceptance.
+
+## Phase 01 evidence and disposition
+
+Starting revision `54e7afb` (Phase 00 completion); initial working tree clean. Read AGENTS and all permanent/historical project documentation; inspected solution/project references, every controller/starter endpoint, business service, entity/configuration/model/migration structure, frontend/code/styles/configuration, tools and Git history. Full evidence, exact command outcomes, endpoints, routes, resources and limitations: [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). Requirement-to-backend/frontend/test/document mapping: [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
+
+### Backend, tests and database
+
+- `dotnet restore EduApply.sln`, `dotnet tool restore`, `dotnet build EduApply.sln --no-restore`: exit 0; seven projects built with 0 warnings/errors; EF tool 8.0.31 restored.
+- `dotnet test EduApply.sln --no-build --no-restore --verbosity normal`: exit 0, **no test projects or executed tests**. Existing smoke test result is recorded separately below.
+- `dotnet list EduApply.sln package --include-transitive --vulnerable`: exit 0; no package vulnerabilities reported by configured sources, not a supported-runtime/security certification.
+- EF `migrations list --no-build --no-connect` found InitialCreate with expected applied-status warning; connected `migrations list --no-build` confirmed it is applied; `migrations has-pending-model-changes --no-build` reported no changes (all using Data project/Web startup, exit 0).
+- Existing LocalDB read-only counts: 3 users/roles/memberships, 1 candidate profile/campaign/stage/formula, 2 classes; zero applications/exams/preferences/documents/rankings/enrollments/notices. Source engine 17.0.4025.3. No personal row contents or secrets printed; connection auto-started existing LocalDB.
+
+### Frontend and runtime
+
+- `npm --prefix frontend ci`: exit 0; 25 packages added/26 audited, no reported vulnerabilities; lockfile unchanged. `npm --prefix frontend run build`: exit 0, Vite 8.3.8.
+- `node frontend/node_modules/typescript/bin/tsc -b frontend/tsconfig.json --pretty false` and `node frontend/node_modules/typescript/bin/tsc -p frontend/tsconfig.app.json --strict --pretty false`: exit 0. Strict setting remains absent; diagnostic success does not change it.
+- `npm --prefix frontend run` lists only dev/build/preview. No Vitest/RTL/Playwright suite exists; none was claimed run.
+- Audit-owned Web/three APIs/Vite ran locally: Web home, direct healths, frontend and all four Vite catalog/health proxies returned HTTP 200 with expected payloads.
+- `python tools/verify_stage1.py`: exit 0, all existing HTTPS/Identity/campaign/role/cookie/antiforgery smoke checks passed. Test consumed fixture credentials without displaying them. No registration/seed/schema/application write ran; Identity login bookkeeping may change. Audit-started processes were stopped; ignored logs only.
+- Frontend accessibility/responsiveness review was static plus HTTP runtime; no browser screenshots/assistive-technology or target role E2E verification is claimed.
+
+### Infrastructure, decisions and documentation
+
+- `docker compose version`: exit 0 (5.5.1). `docker compose config --quiet`: exit 1, missing configuration (implementation gap). `docker info --format '{{.ServerVersion}}'`: exit 1, daemon pipe unavailable (environment blocker). No container validation could run.
+- Selected .NET 10 SDK/runtime/EF/Identity/YARP/container metadata in ADR-008 was verified against Microsoft/NuGet/MCR sources. No SDK/package/runtime/architecture migration was performed. SQL 17.x source → 16.x target requires logical import, not backup downgrade.
+- Environment sample: 15.81 GiB physical/2.39 GiB free memory; 32.01 GiB free disk. Free/allocated Docker resources must be verified before running the three-SQL topology.
+- .env.local/private-upload path ignore probes exposed gaps; no sensitive file was created or tracked. Correct these before Phase 03 resources/uploads. Preserve existing .gitignore during documentation-only work.
+- Audit/traceability, ARCH/PLAN/ADRs and AGENTS reading links updated. Inline Python validation passed across 17 Markdown instruction/document files: all local links/anchors, balanced fences/encoding/table shapes, 115 unique classified requirements and all 16 phase plans/register entries. Manual requirements/owner/migration consistency review and `git diff --check` passed. Source/frontend/dependency/config/tooling diff against 54e7afb is empty. Final staged-scope check/local commit pending. Phase 02 remains Not started and is not authorized by completion of this audit.
+- User additionally requested GitHub synchronization and PR inspection/fixes after Phase 01. This authorizes the subsequent remote follow-up; it is recorded separately from audit acceptance and does not authorize full Phase 02 implementation.
 
 ## Required entry for every phase update
 

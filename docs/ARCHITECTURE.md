@@ -2,6 +2,8 @@
 
 ## Observed baseline (2026-12-09)
 
+Phase 01 verification, exact commands, endpoint/dependency/frontend inventories and limitations are in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) maps every supplied requirement to implementation, frontend, tests and documentation. Current SQL/Identity/API smoke results confirm Stage 1 works; they do not establish target workflow completion.
+
 | Location | Observed responsibility and limitations |
 | --- | --- |
 | `EduApply.sln`, `Directory.Build.props`, `global.json` | Seven projects, net8.0, nullable enabled, warnings as errors; SDK pinned to 8.0.425 with latestPatch |
@@ -46,7 +48,7 @@ Minimal candidate profile provisioning belongs to Identity so account, Candidate
 
 Formula configuration belongs to Admission; scoring strategy code and execution belong to Ranking BLL. Admission accepts only supported strategy keys and validated parameters using a versioned supported-strategy contract; how that schema is distributed is finalized in Phase 08 without cross-service persistence references. Ranking revalidates every snapshot and pins the formula/strategy versions for reproducibility.
 
-Enrollment/notifications exist only as legacy models/placeholders. Their preservation/migration and any Stage 2 workflow scope must be decided in Phase 01. Do not introduce a fourth business service or database implicitly.
+Enrollment/notifications exist only as legacy models/placeholders. Phase 01 preserves these academic goals under ADR-011: Admission owns enrollment and admission notices, Identity owns account notices, and Ranking owns result/publication events. Actual optional workflow delivery remains gated on explicit stage/scope decisions before Phase 09. No fourth business service/database or messaging is introduced.
 
 ## Project layout and dependency rules
 
@@ -94,3 +96,65 @@ Use subject and domain IDs by value across services, never shared EF entities or
 JWT signature, issuer, audience and lifetime validation, refresh-token rotation/revocation/reuse handling, role checks and resource ownership are enforced server-side. Choose and document browser token transport in Phase 04; persistent browser storage for refresh tokens is not an assumed default. Protect cookie-based mutations against CSRF when applicable, restrict CORS, and enforce HTTPS for deployed communication. Service credentials must not become browser credentials.
 
 Use decimal throughout score computation, explicit EF precision, validated declarative formulas, UTC timestamps, and Europe/Sofia user-facing dates. Audit review, configuration, ranking and publication changes without logging credentials or document contents. Preserve historical snapshots even if source configuration changes. Exact precision/rounding, stage carry-over, publication visibility, and retention decisions remain tracked in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md).
+
+## Phase 01 entity and operation ownership map
+
+All target entities below are planned unless identified as legacy. These are service-owned tables, not a shared schema. An external ID is a value validated through an authenticated contract or immutable snapshot, never a cross-database FK.
+
+| Legacy entity / target addition | Target owner/database | Operations and cross-service references |
+| --- | --- | --- |
+| ApplicationUser and standard users/roles/claims/logins/tokens/user-role tables | Identity | Registration, login, role membership, account/commission management; preserve subject IDs and credentials |
+| Applicant → CandidateProfile | Identity | Minimal user-linked profile, FullName/profile ID; create atomically at registration; Admission stores subject/profile IDs by value |
+| RefreshToken (new) | Identity | Hash/rotate/revoke/reuse detection; never import legacy cookies as refresh tokens |
+| Campaign | Admission | Public reads and administrator CRUD; Ranking copies campaign ID/config into snapshots |
+| AdmissionStage | Admission | Periods and stage configuration; Ranking snapshots stage/version/eligibility |
+| School / Program (new) | Admission | Administrator CRUD and public catalog; class relationships are local FKs |
+| SchoolClass | Admission | Class, program/campaign, capacity, formula assignment; Ranking copies ID/capacity/configuration |
+| ExamSubject (new) | Admission | Subject/scales/required components; replace free text with mapped subjects, retaining original data for audit |
+| ScoreFormula → versioned FormulaDefinition/FormulaVersion | Admission | Store allowlisted key and declarative schema parameters; Ranking alone implements score calculation |
+| Application | Admission | Own draft/submit/correct/status, subject/profile IDs, immutable registration number; no Identity entity navigation |
+| Preference | Admission | Add/remove/atomic contiguous reorder; application/class FKs remain local; Ranking copies order |
+| ExamResult / grade components (new detail) | Admission | Candidate entry and commission verification; Ranking uses frozen academic components |
+| ApplicationDocument / DocumentVersion (new) | Admission | Metadata/private files, validated upload/download/replacement/review; no file content sent to Ranking |
+| ReviewDecision/AuditEntry (new) | Admission | Immutable review history and concurrency; reviewer Identity subject ID by value |
+| RankingResult → allocation/result; RankingRun/InputSnapshot/Publication (new) | Ranking | Strategy scores, execution, unmatched outcomes, history and publication; source IDs/config are immutable copied values |
+| Enrollment | Admission | Preserve records/status; any future confirm/withdraw/expire uses Ranking published-result reference by value and explicit stage rules |
+| Notification | Owner by domain | Preserve old rows in an archived/imported Admission notice stream with recipient subject ID; future account notices in Identity, admission notices in Admission; result information from Ranking; no duplicate notification orchestration |
+| Service-local audit records | Respective owner | Record actor/time/version within the owning transaction; no central shared database |
+
+Ranking's copies are historical input evidence, not competing authoritative master data. Candidate dashboard data is composed by the frontend from authorized owner endpoints, not by joining databases. The same rule applies to any admin aggregate. Strategies must not be reimplemented in Admission or TypeScript.
+
+## Planned API and communication map
+
+Paths below are proposed contract families, not existing endpoints or final request schemas. Document them in OpenAPI when implemented. No browser route exposes `/internal/*` through the public gateway.
+
+| Caller → owner | Proposed API family | Contract/policy and phase |
+| --- | --- | --- |
+| Browser via gateway → Identity | `/api/identity/register`, `/login`, `/refresh`, `/logout`, `/me`, `/me/profile` | Public registration/login; protected profile/session; atomic Candidate provisioning; 04/10 |
+| Browser via gateway → Identity | `/api/identity/commission-members` | Administrator-only account management; Admission never writes Identity tables; 04–05/13 |
+| Browser via gateway → Admission | `/api/admission/campaigns`, `/schools`, `/programs`, `/classes` | Public safe catalog reads; authenticated administrator mutations; explicit endpoint policies; 05/10/13 |
+| Browser via gateway → Admission | `/api/admission/admin/stages`, `/exam-subjects`, `/formulas` | Administrator configuration/version/schema validation; actual route grouping finalized in OpenAPI; 05/08/13 |
+| Browser via gateway → Admission | `/api/admission/me/applications` with exam/document/preference/submit subresources | Candidate ownership, concurrency, periods and validation; 06/11 |
+| Browser via gateway → Admission | `/api/admission/reviews` and decision/document subresources | CommissionMember review authorization and immutable decisions; 07/12 |
+| Browser via gateway → Ranking | `/api/ranking/runs`, run detail and `/publication` | Administrator-only run/inspect/publish; never combine run with publish; 09/13 |
+| Browser via gateway → Ranking | `/api/ranking/me/results` | Candidate ownership and published-only history; 09/11 |
+| Ranking typed Admission client → Admission | `/internal/ranking-inputs` create/get by immutable snapshot ID | Scoped technical credential; consistent approved-only data, class configuration/capacity, component/formula versions/hash; retry-safe request ID; 06–09 |
+| Admission typed Identity client → Identity, only when needed | `/internal/candidate-profiles/{subjectId}` | Minimal existence/status/profile contract; not a per-query user-table substitute; 04/06 |
+| Admission typed Ranking client → Ranking, only for retained enrollment extension | `/internal/published-results/{resultId}` | Scoped lookup of published eligible result/version; stage contract must prevent reservation races; decide before implementation; 09 |
+| Any technical client → Identity | Token/credential issuance contract | Service-scoped credentials distinct from business roles/browser tokens; no runtime DB dependency; 04 |
+
+Current `/api/catalog/*` and `/api/applications/health` remain compatible during transition through temporary routing adapters documented in Phase 02/03. Do not expose demo IDs such as `demo-2027` as numeric database IDs. Retire direct proxies/starters only after the new catalog payload and gateway are verified; explicit IsDemo labeling remains until real data is used.
+
+## Safe extraction and data preservation sequence
+
+1. **Freeze the baseline contract, not production data yet:** retain original projects, InitialCreate/designer/snapshot, seed/setup tool and Stage 1 smoke tool. Capture source revision/schema/counts. Phase 01 found only demo rows locally; inspect each actual deployment again before migration. No database was deleted, copied or upgraded by this audit.
+2. **Phase 02 additive scaffolding:** create nine new service projects with the required graph and split model files; keep legacy Web runnable. Port campaign DTO/query behavior and constraints into Admission, create Identity-owned models/profile and Ranking-owned snapshots. No new service may connect to the legacy combined database as its runtime store. Align SDK/runtime/package versions per ADR-008 and run the existing baseline regressions before removing anything.
+3. **Phase 03 independent schema creation:** new names/connections and separate service EF migrations create three empty target databases. The original migration remains for source reproducibility and is never repurposed as three unrelated target histories. Rehearse on isolated disposable targets; runtime accounts do not migrate schemas. Create safe ignore/private storage rules before files/secrets exist.
+4. **Before data movement, backup and rehearse:** identify source/target owners and deployment; take an encrypted source backup and prove restore on the matching/newer SQL version. Keep source read-only during a defined final export/cutover window. The inspected source is SQL Server 17.x; selected container baseline is SQL Server 2022 (16.x), so **do not attempt physical backup restore to that older engine**. Use an explicit logical export/import with compatibility tests. Source backup is for recovery on its compatible engine.
+5. **Offline owner-specific import, not shared runtime access:** a temporary maintenance export reads source data into protected versioned files; each owner's importer validates and writes only its target using its own EF context/transactions. These tools are not business services and receive no permanent peer-DB credentials. Preserve Identity subject IDs, password hashes, security/concurrency stamps, external logins/claims and role memberships. Preserve profile/domain IDs where practical, otherwise keep a durable checked mapping manifest. No secrets/PII/export files in Git or logs. No manual SQL schema initializer replaces EF migrations.
+6. **Role/profile reconciliation in Phase 04:** map Applicant→Candidate and Committee→CommissionMember, merging compatible preexisting canonical roles safely. Preserve Administrator. Reconcile every existing user, including users who registered without a profile/role; do not convert commission/admin-only users into candidates accidentally. Reject duplicate/orphan/conflicting records for explicit repair. Existing users must pass password-hash compatibility/login tests; do not reset passwords or assume existing cookies become JWTs. Require a clear re-login cutover and retain the legacy host for rollback.
+7. **Import domain/history without inventing evidence:** Admission imports catalog/applications/preferences/results/documents/reviews/enrollment/notices and profile IDs; Ranking imports legacy result rows only as explicitly labeled legacy history with source IDs. Do not fabricate unavailable input snapshots or publication dates for old rows; preserve unknown status and prevent accidental publication. Copy and checksum private document files if any exist; no local workflow rows were present during this audit. Preserve enum meanings, decimals and UTC intent; regenerate target rowversion concurrency tokens. Import does not run demo seed over user data.
+8. **Reconcile and cut over:** compare per-table counts, keys/relationships, role/profile links, decimal/date values and file checksums; verify import restart/idempotency and error reports. Run login/role and catalog regressions plus new ownership/transaction tests. Switch gateway/frontend configuration only after the required replacement flow passes. Prevent split writes to old/new stores. Archive import manifest and source backup privately; retain old projects/database/migrations until retention/removal is separately authorized.
+9. **Rollback:** before new writes, revert routing/configuration to the intact source if gates fail. After accepting target writes, never point users back to stale source data: pause writes, preserve target backups and reconcile/reverse-import through a separately validated plan. No destructive reset, default database recreation or dual-write shortcut.
+
+Phase 02 readiness is for additive architecture work only. Image availability/metadata does not prove an upgraded build or running containers. Docker daemon/resource remediation is required before Phase 03 runtime acceptance; remaining business policies gate their dependent workflows. See the audit and plan for exact evidence and risks.

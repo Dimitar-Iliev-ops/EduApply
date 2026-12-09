@@ -18,13 +18,19 @@ Scope: preliminary inspection, the nine permanent instruction/engineering files,
 
 Prerequisite: Phase 00. Acceptance: reproducible inventory of project/dependency references, endpoints, data schema/migrations, security, UI and tests; baseline build/run evidence where environment permits; documented gaps and migration map. Resolve the runtime lifecycle plan (ADR-008), legacy role/data compatibility, enrollment/notification scope and schedule risk. Establish the remaining business decisions with evidence/owners. Preserve existing approved policy if discovered. Do not mark the phase complete with unexplained build or environment failures.
 
+Phase 01 deliverables: [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md), [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md), expanded entity/operation/internal API map and protected data migration/cutover sequence in ARCHITECTURE.md, and ADR-008/010/011. Environment failures and absent test suites are recorded honestly; an audit can finish while future runtime acceptance remains blocked. Optional enrollment/notification delivery and unresolved business policies remain explicit later gates, not silently approved or dropped. Do not start Phase 02 automatically after the audit commit.
+
 ## Phase 02 — Multi-service and three-layer architecture
 
 Prerequisite: Phase 01. Acceptance: Identity, Admission and Ranking each have separate API/BLL/DAL projects; dependency graph is API → BLL → DAL with no cycles or cross-service references. Thin endpoints/controllers and separated model files establish the conventions. Catalog/Applications responsibilities transition into Admission with documented API compatibility. Legacy functionality remains verified or replaced equivalently before retirement. Complete any justified runtime upgrade with aligned SDK/EF/tooling and regression evidence. Solution builds and architecture dependency checks pass.
 
+Execution sequence: provision/verify the selected supported SDK tuple from ADR-008; scaffold additively; split entities/DTOs; move owned model/query behavior and BLL registration; keep original projects/migrations runnable; establish reference-graph checks and actual xUnit discovery; rerun Stage 1 Identity/catalog smoke evidence. No source database import/deletion is required for compile-only scaffolding. Stop if credentials/data would be overwritten. SQL/container import remains a separate controlled Phase 03/04 task under ADR-010.
+
 ## Phase 03 — Databases, Docker Compose and API Gateway
 
 Prerequisite: Phase 02. Acceptance: exactly three owned SQL Server databases and service migration sets; repeatable empty-database/upgrade setup through EF migrations; YARP routes the service APIs; Compose runs the target topology with configuration variables, persistent volumes, liveness/readiness and isolated database networks. Validate gateway routing, startup failure/recovery, data persistence after container recreation and peer database isolation. No committed secrets or private uploads. Document safe startup/shutdown/migration commands. Schema grows in subsequent phases using migrations.
+
+Audit prerequisites: enable a working Linux Docker daemon and verify its resource budget (only 2.39 GiB RAM was free at the audit sample); resolve image digests/current patches; add .env-variant/private-upload/backup exclusions before creating files; rehearse three new EF histories and logical import rather than restoring 17.x LocalDB backups onto the selected 16.x SQL engine. No `down -v`, source reset or destructive database recreation is part of normal verification.
 
 ## Phase 04 — Identity and authentication
 
@@ -73,3 +79,17 @@ Prerequisites: all preceding implementation acceptance gates. Acceptance: comple
 ## Phase 15 — Chapter 2 and final delivery
 
 Prerequisite: Phase 14. Acceptance: Bulgarian **Глава 2. Проектиране и технологии** covers the actual system/layers/REST communication, all three database ER diagrams, three role-specific UML use-case diagrams, algorithm and equal-score policy, technology choices, Strategy implementation and justification, security/access control, relevant diagrams and real code examples. Diagrams/claims are checked against the delivered revision. Include reproducible setup/demo/test instructions, decisions, limitations, final evidence and clean intended Git state. Create the final local delivery commit; publishing/pushing still requires explicit authorization.
+
+## Delivery risk and implementation checkpoints (Phase 01 assessment)
+
+There are nine calendar days from the 2026-12-09 audit to the 2026-12-18 submission date; the time of day is unspecified. The remaining scope includes new workflows, service/database extraction, a justified runtime upgrade, almost all role UI, tests and Chapter 2. There is no evidence-based estimate supporting a promise that all fourteen phases fit. Treat schedule risk as high; do not mark unfinished requirements complete or drop mandatory stack/quality gates to fit the deadline.
+
+Use the following evidence checkpoints rather than speculative completion dates:
+
+1. Architecture/runtime compiles while legacy smoke stays green (02); Docker/resources and three stores/gateway are proven (03).
+2. A real Candidate can register and submit; a commission member can return/correct/approve through authorized APIs (04–07). Candidate correction completion remains open until the cross-phase test passes.
+3. Exact decimal strategies and approved comparator feed deterministic ranking with a frozen snapshot and separate publication (08–09). Decide enrollment/notice extension delivery and stage effects before this gate.
+4. The frontend foundation can begin once gateway/auth contracts stabilize; role screens use the complete route inventory in the audit and traceability IDs to avoid omissions (10–13). This is a dependency option for later work, not authorization to skip or automatically start a phase.
+5. Integrated role journeys, SQL/container/privacy/concurrency/UI checks and evidence-backed Bulgarian Chapter 2 close delivery (14–15).
+
+Unresolved choices have responsible roles: project owner confirms comparator/extension scope/stage policy; implementation engineer proposes time/document/numbering/security contracts with tests before the relevant phase gate. The audit records these gates without inventing stakeholder approval. After every implemented requirement, update its traceability classification with actual evidence and the progress register. Current-session GitHub synchronization/PR review requested by the user after Phase 01 is a separate follow-up; it does not authorize Phase 02 implementation.
