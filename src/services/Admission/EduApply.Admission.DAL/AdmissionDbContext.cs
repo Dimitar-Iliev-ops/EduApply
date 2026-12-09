@@ -7,6 +7,8 @@ public sealed class AdmissionDbContext(DbContextOptions<AdmissionDbContext> opti
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        foreach (var foreignKey in builder.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys()))
+            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
         builder.ApplyConfigurationsFromAssembly(typeof(AdmissionDbContext).Assembly);
     }
 }

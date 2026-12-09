@@ -6,7 +6,8 @@ public sealed class DatabaseReadinessCheck(IdentityDbContext db) : IHealthCheck
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
         if (db.Database.ProviderName is null) return HealthCheckResult.Unhealthy("Service database is not configured.");
-        return await db.Database.CanConnectAsync(cancellationToken)
-            ? HealthCheckResult.Healthy() : HealthCheckResult.Unhealthy("Service database is unavailable.");
+        if (!await db.Database.CanConnectAsync(cancellationToken)) return HealthCheckResult.Unhealthy("Service database is unavailable.");
+        return (await db.Database.GetPendingMigrationsAsync(cancellationToken)).Any()
+            ? HealthCheckResult.Unhealthy("Service migrations are pending.") : HealthCheckResult.Healthy();
     }
 }

@@ -6,6 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace EduApply.Admission.BLL;
 public static class DependencyInjection
 {
+    public static Task MigrateAdmissionDatabaseAsync(this IServiceProvider provider, IConfiguration configuration, CancellationToken cancellationToken) =>
+        DatabaseInitializer.InitializeAsync(configuration, cancellationToken);
+
     public static IServiceCollection AddAdmissionBusiness(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddAdmissionPersistence(configuration);

@@ -6,6 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace EduApply.Ranking.BLL;
 public static class DependencyInjection
 {
+    public static Task MigrateRankingDatabaseAsync(this IServiceProvider provider, IConfiguration configuration, CancellationToken cancellationToken) =>
+        DatabaseInitializer.InitializeAsync(configuration, cancellationToken);
+
     public static IServiceCollection AddRankingBusiness(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddRankingPersistence(configuration);

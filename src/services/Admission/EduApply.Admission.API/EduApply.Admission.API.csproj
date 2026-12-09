@@ -2,5 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="../EduApply.Admission.BLL/EduApply.Admission.BLL.csproj" />
     <ProjectReference Include="../../../shared/EduApply.ServiceDefaults/EduApply.ServiceDefaults.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16"><PrivateAssets>all</PrivateAssets></PackageReference>
   </ItemGroup>
 </Project>

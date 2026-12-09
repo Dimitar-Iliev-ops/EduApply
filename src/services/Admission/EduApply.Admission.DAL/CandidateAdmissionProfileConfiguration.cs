@@ -5,8 +5,9 @@ public sealed class CandidateAdmissionProfileConfiguration : IEntityTypeConfigur
 {
     public void Configure(EntityTypeBuilder<CandidateAdmissionProfile> builder)
     {
+        builder.Property(x => x.CreatedUtc).HasColumnType("datetimeoffset(7)").HasDefaultValueSql("SYSUTCDATETIME()");
         builder.HasIndex(x => x.IdentitySubjectId).IsUnique();
-        builder.Property(x => x.IdentitySubjectId).IsRequired();
-        builder.Property(x => x.FullName).IsRequired();
+        builder.Property(x => x.IdentitySubjectId).HasMaxLength(450).IsRequired();
+        builder.Property(x => x.FullName).HasMaxLength(150).IsRequired();
     }
 }
