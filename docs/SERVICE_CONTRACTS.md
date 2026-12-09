@@ -1,6 +1,6 @@
 # Service contracts and engineering conventions
 
-Phase 02, 2026-12-09. These are compiled consumer contracts and transport conventions, not a claim that the corresponding business endpoints already exist. Server behavior is implemented in Phases 04–09. Currently only demo catalog, health and Development OpenAPI endpoints are served. Unimplemented internal routes return 404, including at the gateway.
+Established Phase 02, updated Phase 03 (2026-12-09). These are compiled consumer contracts, not completed business endpoints. Business server behavior remains Phases 04–09. Phase 03 adds gateway forwarding, controlled EF initialization and Development Swagger UI to the demo/health/OpenAPI baseline. Unimplemented internal routes remain 404, including at the gateway. Infrastructure operations and verification limits are in [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 ## Structure and ownership
 
@@ -10,7 +10,7 @@ Identity owns accounts/roles/authentication/basic account information. Admission
 
 ## Typed internal client contracts
 
-All relative paths below are rooted at a configured HTTPS origin. They are reserved `/internal/v1/` contracts and must require audience/scope validation when server operations are implemented. The gateway rejects `/internal` paths and has no forwarding routes in Phase 02.
+All relative paths below are rooted at a configured HTTPS origin. They are reserved `/internal/v1/` contracts and must require audience/scope validation when implemented. The gateway rejects internal paths, forwards explicit public routes and fails closed on protected namespaces until JWT integration.
 
 | Consumer client (BLL) | Owner and method/path | Request / response | Future server rule |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Subject path segments are escaped. Preview validation/calculation, snapshot cons
 
 ## Configuration and resilience
 
-Each service independently binds optional `Database:ConnectionString` and `Database:CommandTimeoutSeconds` (1–60; default 10). Missing database configuration permits liveness/OpenAPI/demo startup, but SQL readiness is 503. There is no implicit connection to LocalDB or a peer store, no automatic migration or seed, and no committed connection string. New DAL schemas/migrations and actual isolated database deployment belong to Phase 03. Readiness connectivity is not evidence that a future schema/workflow is complete.
+Each service independently binds optional `Database:ConnectionString` and `Database:CommandTimeoutSeconds` (1–60; default 10). Missing configuration permits liveness/OpenAPI/demo startup, but SQL readiness is 503. There is no implicit LocalDB/peer connection or committed credential. Explicit Phase 03 --migrate jobs own EF initialization; regular API startup never migrates/seeds. Readiness requires reachable storage and no pending migrations, not business workflow completion. Container deployment remains runtime-unverified without Docker.
 
 For each used upstream, configure `InternalApis:{Identity|Admission|Ranking}:BaseAddress`, `TimeoutSeconds` (1–60; default 10) and `BearerToken` outside Git. Environment equivalents use double underscores. BaseAddress must be an HTTPS origin with no path/query/fragment/userinfo. Credentials are mandatory when a client is resolved; absence/HTTP origin fails with OptionsValidationException before network access. No clients are invoked merely to start a scaffold host.
 
@@ -41,8 +41,8 @@ All methods propagate CancellationToken. HttpClient has a finite request timeout
 - `AddServiceDefaults` registers controllers, DataAnnotations/ApiController validation, safe ProblemDetails, exception handling, health and OpenAPI. `UseServiceDefaults` wires the HTTP middleware/endpoints. Unexpected errors return a generic 500; automatic invalid-model responses are ValidationProblemDetails. No internal exception detail is sent to callers.
 - `X-Correlation-ID` accepts at most 64 ASCII alphanumerics, hyphens or underscores; otherwise generate a fresh ID. Include it in response headers and ProblemDetails extensions. Request logs include structured method/path/status and correlation scope, never bodies/tokens/documents.
 - Shared pagination is technical only: PageRequest defaults page 1/size 20, permits positive pages/size 1–100; PageResponse<T> contains items/page/pageSize/totalCount. BLL handles pagination with overflow-safe offsets. SQL-backed implementations must apply deterministic ordering and database pagination in DAL.
-- `/health` is JSON process status, `/health/live` is process liveness, `/health/ready` is dependency readiness. New SQL readiness is 503 without configured reachable storage; gateway readiness is 503 until Phase 03 routes exist. Do not treat these as admission workflow health.
-- Development hosts expose `/openapi/v1.json`; production does not. This is the OpenAPI document, not a bundled Swagger browser UI. Legacy URLs `/api/catalog/campaigns`, `/api/catalog/health`, `/api/applications/health` remain aliases on Admission, and `/api/ranking/health` on Ranking. Demo payload is explicitly IsDemo=true; it is not a real campaign administration API.
+- `/health` is JSON process status, `/health/live` is process liveness, `/health/ready` is dependency readiness. SQL readiness is 503 without reachable migrated storage; gateway readiness checks all three upstreams. These are not admission workflow health.
+- Development exposes `/openapi/v1.json` and `/swagger/index.html`; gateway serves owner documents under `/docs/{owner}/openapi.json`. Production excludes them. Legacy catalog/application health/read aliases stay on Admission, and ranking health on Ranking. IsDemo=true remains explicit; no real campaign administration is claimed. Gateway protected routes currently return 401 for every caller; a bearer header alone grants nothing before Phase 04.
 
 ## Registration consistency change from Phase 00
 

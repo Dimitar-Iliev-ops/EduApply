@@ -34,6 +34,8 @@ Audit prerequisites: enable a working Linux Docker daemon and verify its resourc
 
 ## Phase 04 — Identity and authentication
 
+Phase 03's explicit user scope permits recording unavailable Docker runtime checks: implementation and available validation can close under that exception, while image execution, container isolation/health and volume persistence remain release gates. This does not claim successful Docker startup or substitute native tests for container checks. See [infrastructure evidence](INFRASTRUCTURE.md) and ADR-013. Phase 04 does not start automatically.
+
 Prerequisite: Phase 03. Acceptance: Identity, JWT issuance/validation and refresh rotation/revocation/reuse handling work; public registration completes Candidate membership and recoverable Admission profile provisioning before success/activation and cannot escalate roles; legacy roles/accounts are migrated safely; commission accounts are administrator-managed. Internal REST authentication and typed HttpClient credential handling are verified. Record browser token transport and CSRF/CORS choices. Test valid/invalid tokens, expiry, logout, role denial, registration rollback and refresh replay. No Candidate/CommissionMember workflow is assumed implemented merely by login success.
 
 ## Phase 05 — Administration backend

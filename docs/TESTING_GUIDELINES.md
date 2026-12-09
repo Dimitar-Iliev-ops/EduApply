@@ -1,5 +1,9 @@
 # EduApply testing guidelines
 
+Phase 03 update: the latest suite has **18 passing tests**, including the opt-in real SQL migration test. Set EDUAPPLY_TEST_SQL_SERVER to an isolated test server connection before running `dotnet test EduApply.sln --no-build --no-restore --verbosity minimal`; otherwise that one test is explicitly skipped. It creates uniquely named EduApplyPhase03 test databases, verifies concurrent/replayed initialization, profile retention/UTC/uniqueness and positive readiness, and deletes only databases matching its exact generated suffix. It never uses the Stage 1 database as its target. Gateway tests cover forwarding, rewrites, correlation, protected-route denial and Production documentation exclusion. See [infrastructure evidence and remaining container checks](INFRASTRUCTURE.md).
+
+`docker compose config --quiet` and `python tools/verify_compose.py` validate configuration/topology without printing secrets. Base/SSMS/production overrides passed syntax checks. Actual image execution, container health/network/SQL-auth login/private-volume/restart persistence checks remain unverified because Docker is unavailable; native SQL/gateway tests must not be reported as container verification. `python tools/verify_phase2.py` remains the real-host legacy/frontend regression tool and now exercises Nginx-equivalent same-origin API paths through local YARP (Nginx itself is unverified until containers run).
+
 ## Evidence and completion
 
 Validate behavior at the level where it can fail. Every phase records exact commands, date/environment, results, limitations, relevant artifacts and commit references in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md). Separate newly executed checks from historical evidence and planned tests. A build proves compilation, a process health response proves liveness, and neither proves admission workflows. Never invent passing tests or coverage; no numeric coverage threshold has been approved.

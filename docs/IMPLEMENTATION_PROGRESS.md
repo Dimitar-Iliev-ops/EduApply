@@ -23,7 +23,7 @@ Every row records status, actual features, evidence, decisions, unresolved issue
 | 00 — Project initialization | Complete | AGENTS.md and eight engineering documents; README navigation; preliminary baseline inventory | Both baseline builds, documentation validator, manual consistency review and staged Git checks passed; documentation committed | ADR-001–009; tie policy proposed, version set pending | No Phase 00 blockers; implementation constraints below carry into Phase 01 | `6960bdf` — `docs: establish stage two engineering requirements`; completion record: `docs: record phase zero validation and completion` |
 | 01 — Repository analysis | Complete | Verified source/dependency/route/data/UI inventory; audit and full traceability; owner/internal API map; safe extraction/import/rollback plan; supported-version selection | Restores/builds, configured and strict TS, SQL/migration checks, Stage 1 smoke and API/Vite checks passed; 115 requirement mappings/document checks and staged scope passed; no target test suites; Docker failures classified | ADR-008/010/011; inherited ADR-001–009 | No audit blocker; future environment/business gates recorded below | `a7b3076` — `docs: audit stage one implementation and define migration plan`; completion record: `docs: record verified phase one completion` |
 | 02 — Multi-service and three-layer architecture | Complete | Nine service layers, shared HTTP conventions, typed internal contracts, gateway scaffold, moved frontend, migrated demo aliases, split legacy models and four test projects | Restore/build: 19 projects, 0 warnings/errors; 14 tests; real hosts/legacy smoke/frontend build/model consistency passed | ADR-008/012; profile ownership updated to explicit Phase 02 request | No Phase 02 blocker; new SQL/routing/auth/domain workflows remain later phases | 7c15e0d, 59e6b2f, d99ccf0, 1bfc257, 7818859, 24ad87c, 1606148; completion: `docs: record phase two architecture and verification` |
-| 03 — Databases, Docker Compose and API Gateway | Not started | None; legacy migration remains baseline only | Not run | ADR-002/007 | Owned schemas, migration setup, YARP, isolation/persistence/readiness | None |
+| 03 — Databases, Docker Compose and API Gateway | Complete under Docker-unavailable exception | Three owned EF baselines; locked migration jobs/runtime principals; Compose networks/volumes/images; same-origin YARP/Swagger | Config/overrides/topology, 19-project build, 18 tests, real LocalDB migrations/readiness and local routing/legacy smoke passed | ADR-013; explicit user runtime exception; standing commit/push authorization | Docker engine absent: image execution, container health/isolation/SQL-auth/volume permissions/restart persistence unverified | e54da95, 984d862, 64b09db, 37b303f, 501bb40, 81a01ef; completion: `docs: document phase three infrastructure and runtime limits` |
 | 04 — Identity and authentication | Not started | None; legacy cookie Identity remains baseline | Not run | ADR-003/004 | Canonical roles/profiles, JWT/refresh, token transport, migration | None |
 | 05 — Administration backend | Not started | None; legacy page is a placeholder | Not run | ADR-001/005 | Validated CRUD, periods, formulas, commission management | None |
 | 06 — Candidate backend | Not started | None; legacy models/pages are baseline | Not run | ADR-003/004 | Ownership, uploads, windows, numbering, preferences, corrections | None |
@@ -36,6 +36,60 @@ Every row records status, actual features, evidence, decisions, unresolved issue
 | 13 — Administrator frontend | Not started | None | Not run | ADR-005/006/009 | Real configuration/statistics, run/publication/history flows | None |
 | 14 — Integration and quality assurance | Not started | None; historical Stage 1 checks are separate | Not run | All applicable ADRs | End-to-end, security, SQL/infrastructure, ranking and UI evidence | None |
 | 15 — Chapter 2 and final delivery | Not started | None; Stage 1 notes are not Chapter 2 | Not run | Actual delivered ADRs required | Bulgarian chapter, actual ER/UML/code, final delivery evidence | None |
+
+## Phase 03 implementation and actual evidence (2026-12-09)
+
+Initial revision 0880182; working tree was clean. Read the attached Phase 03 scope and current instructions/architecture/Phase 02 implementation. The user explicitly requires commits and pushes after every phase; AGENTS.md now preserves that standing authorization, while excluding secrets/generated/private data and any implied PR merge/deployment.
+
+Phase closure uses the user's explicit clause: **“If Docker execution is unavailable, clearly record which runtime checks remain unverified.”** Implementation and available checks are complete; the container release gates below are unverified, not waived or reported successful. Phase 04 remains Not started.
+
+### Implemented foundation
+
+- IdentityDb, AdmissionDb and RankingDb have distinct SQL instance definitions, contexts, design-time factories, Fluent baseline configurations, InitialBaseline migrations and snapshots. Identity tables and the admission profile boundary are the migrated baseline; Ranking deliberately has no invented run/score entities before later phases. Original Stage 1 database and migrations remain unchanged.
+- Owner --migrate jobs use explicit owning admin/runtime connections and SQL session locks across initial database creation, EF migration and login setup. Five bounded startup connection attempts; no automatic HTTP write retries. Runtime SQL principals have data roles, no schema privileges and denied history writes; actual container SQL-auth creation/permissions are not yet runtime-verified.
+- Compose defines eight long-running service definitions plus three one-shot jobs, five networks and four persistent volumes. No default SQL host ports. APIs/jobs join only their own SQL network; gateway/frontend join none. API startup waits for migration completion; later services wait for readiness. Admission files remain private and unmounted in Nginx. Supported base manifests are digest-pinned; image execution remains unverified.
+- Nginx same-origin API proxy and native Vite use YARP. Exact public catalog/read/auth routes prevent anonymous access to arbitrary nested resources. Protected candidate/commission/admin/ranking routes deny access pending Phase 04; internal URLs are never forwarded. Development Swagger UI/owner OpenAPI are excluded in Production. Trusted forwarding, correlation, body limits and finite proxy timeouts are configured.
+- .env.example contains placeholders. A local ignored .env was generated with six distinct credentials without displaying values; no secret was committed. Git/build ignores now cover environment variants, local secret files, private uploads/documents and database backups. Optional SSMS ports bind to localhost only; production override separates environment/edition settings. README and INFRASTRUCTURE.md explain startup, URLs, migrations, diagnostics, safe stop/down, overrides and troubleshooting.
+
+### Backend, migrations and routing verification
+
+All .NET commands used SDK 10.0.405/Microsoft 10.0.16 via `. ./tools/Use-LocalDotNet.ps1`.
+
+| Command/check | Actual outcome |
+| --- | --- |
+| `dotnet restore EduApply.sln` | Exit 0; added design-time/Swagger UI dependencies resolve |
+| `dotnet build EduApply.sln --no-restore` | Exit 0; all 19 projects, 0 warnings/errors |
+| `dotnet ef migrations add InitialBaseline --project src/services/{Owner}/EduApply.{Owner}.DAL --startup-project src/services/{Owner}/EduApply.{Owner}.API --context EduApply.{Owner}.DAL.{Owner}DbContext --output-dir Migrations` | Exit 0 for Identity, Admission and Ranking, each with its own migration/designer/snapshot |
+| `dotnet ef migrations has-pending-model-changes --no-build --project src/services/{Owner}/EduApply.{Owner}.DAL --startup-project src/services/{Owner}/EduApply.{Owner}.API` | Exit 0 for all three owners; no model drift |
+| `dotnet test EduApply.sln --no-build --no-restore --verbosity minimal` with EDUAPPLY_TEST_SQL_SERVER set to the local Windows-auth SQL test server | Exit 0: Identity 1, Admission 4, Ranking 2, Integration 11; total 18 passed, 0 failed/skipped |
+| Real SQL integration test | Created three unique EduApplyPhase03 databases, ran two concurrent initializers per owner, verified one applied migration/no pending/model drift/Restrict deletes, positive SQL readiness, UTC/profile uniqueness and row retention on initializer replay/reopen; deleted only exact generated test databases |
+| `SELECT COUNT(*) ... sys.databases WHERE name LIKE N'EduApplyPhase03_%'` through local sqlcmd | 0 temporary test databases remain; no source database was deleted |
+| Focused GatewayRoutingTests rerun after tightening exact public paths | 3 passed; public/auth rewrites, correlation, protected nested resources/internal denial and Production documentation exclusion |
+| `dotnet list EduApply.sln package --include-transitive --vulnerable` | Exit 0; no package vulnerability reported by configured sources; not a security certification |
+| `npm --prefix src/frontend run build` | Exit 0; TypeScript/Vite 8.3.8; lockfile/branding preserved |
+| `python tools/verify_phase2.py` | Exit 0; actual Web/three APIs/YARP/Vite hosts and original Stage 1 HTTPS/Identity/campaign/role/cookie/antiforgery smoke passed; frontend compatibility paths now traverse YARP |
+
+SQL test connection used local Windows authentication and uniquely generated test database names, not target deployment databases or the source fixture. The opt-in SQL test is explicitly skipped when its environment variable is absent. Native schema/row-readiness/replay evidence does not establish container restart persistence, network isolation or SQL-auth privileges. Logs stay ignored; fixture credentials were not printed. Audit-started processes were stopped by the regression harness.
+
+### Compose and environment verification
+
+| Command/check | Actual outcome |
+| --- | --- |
+| `docker compose config --quiet` | Exit 0 |
+| `docker compose -f docker-compose.yml -f docker-compose.ssms.yml config --quiet` | Exit 0 |
+| `docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.production.yml config --quiet` | Exit 0; placeholders used for configuration-only production validation |
+| `python tools/verify_compose.py` | Exit 0; five networks/four volumes, owning-only membership, no public SQL ports/API migration credentials, completion gates and reserved proxy addresses outside the dynamic pool |
+| Registry manifest requests to MCR/Docker Hub | All five base digests verified and pinned; no image pull/build success implied |
+| `docker info --format '{{.ServerVersion}}'` | Exit 1; dockerDesktopLinuxEngine pipe unavailable |
+| `docker compose up --build --detach` | Exit 1; same unavailable engine, no successful container startup |
+| `docker compose ps --all` | Exit 1; engine unavailable, actual service/health state cannot be inspected |
+| Git/build exclusion and legacy source checks | .env/environment variants/private documents/backups ignored; .env.example remains trackable; original migration diff against 0880182 empty |
+
+**Remaining unverified runtime gates:** image build/platform/entrypoint execution; all eight running container health states and three job exit codes; actual database network/credential isolation and SQL-auth least privilege/history denial; non-root Admission mounted file permissions; real Nginx/container routing/forwarded headers/body limits; row/document persistence through normal container restart. INFRASTRUCTURE.md lists the required follow-up. No Docker volumes were removed and no running deployment is claimed.
+
+### Decisions and commits
+
+ADR-013 records the owner-local migration/credential design and explicit runtime exception. e54da95: database/migration foundations; 984d862: YARP routing; 64b09db: Compose/images/persistence; 37b303f: verified digest pinning/private build exclusions; 501bb40: exact anonymous route hardening; 81a01ef: preserve existing local configuration on repeat setup (PowerShell syntax checked). Validation passed across 20 documentation/instruction files for UTF-8, local links/anchors, Markdown tables and 115 unique requirement rows, with Phase 04+ unchanged; Python syntax/original migration preservation checks also passed. The completion commit uses subject `docs: document phase three infrastructure and runtime limits` rather than a fabricated self-hash. Final staged scope/whitespace and normal GitHub push accompany completion; no force-push, merge or Phase 04 implementation is authorized implicitly.
 
 ## Phase 00 evidence
 
