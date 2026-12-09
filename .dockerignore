@@ -2,6 +2,9 @@
 .tools
 .local
 .env*
+**/.env*
+**/appsettings.Local.json
+**/secrets.json
 **/node_modules
 **/bin
 **/obj

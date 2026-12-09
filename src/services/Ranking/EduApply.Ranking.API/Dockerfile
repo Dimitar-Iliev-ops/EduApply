@@ -1,11 +1,11 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd AS build
 WORKDIR /source
 COPY Directory.Build.props global.json ./
 COPY src ./src
 RUN dotnet restore src/services/Ranking/EduApply.Ranking.API/EduApply.Ranking.API.csproj
 RUN dotnet publish src/services/Ranking/EduApply.Ranking.API/EduApply.Ranking.API.csproj -c Release -o /publish --no-restore -p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS runtime
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080
 COPY --from=build /publish .

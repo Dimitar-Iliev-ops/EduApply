@@ -1,7 +1,7 @@
 name: eduapply
 services:
   identity-db:
-    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04
+    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:ea23d20f3e6130217a2e6228930dab47d061774b116d9ddda4a524d6b6085df1
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
@@ -54,7 +54,7 @@ services:
       identity-migrate:
         condition: service_completed_successfully
   admission-db:
-    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04
+    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:ea23d20f3e6130217a2e6228930dab47d061774b116d9ddda4a524d6b6085df1
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
@@ -109,7 +109,7 @@ services:
       admission-migrate:
         condition: service_completed_successfully
   ranking-db:
-    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04
+    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:ea23d20f3e6130217a2e6228930dab47d061774b116d9ddda4a524d6b6085df1
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
