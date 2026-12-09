@@ -23,5 +23,5 @@
 
 - Run checks appropriate to the change; record exact commands, outcomes, and limitations in progress. Never present historical verification as a new test or fabricate coverage.
 - Update requirements, architecture/ADRs, progress, and relevant documentation when behavior changes. Keep Chapter 2 aligned with implemented code.
-- Make small, meaningful local commits after validated steps. Inspect staged changes, stage only intended files, never reset/discard/overwrite user work, and never fabricate or backdate history. Do not push without explicit authorization.
+- At every completed phase, make small meaningful commits and push all validated project changes to GitHub under the user's standing authorization. Inspect staged files and remote history first; preserve user changes, never force-push/reset/discard work, and never commit secrets or generated/private data. Report any push blocker honestly. This authorization does not imply merging PRs or deploying.
 - Record implementation commit hashes in progress. For the commit containing that progress entry, reference its exact subject and resolve the hash afterward; do not invent a self-referential hash.

@@ -1,0 +1,16 @@
+.git
+.tools
+.local
+.env*
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/TestResults
+**/candidate-documents
+**/uploads
+**/*.mdf
+**/*.ldf
+**/*.bak
+**/*.bacpac
+**/*.dacpac

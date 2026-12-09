@@ -1,0 +1,24 @@
+# Requires external HTTPS termination and deployment-managed unique secrets.
+# JWT/business workflows are still Phase 04+ acceptance gates.
+services:
+  identity-api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  admission-api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  ranking-api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  api-gateway:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  identity-db:
+    environment:
+      MSSQL_PID: ${MSSQL_PRODUCTION_PID:?Set your licensed production SQL edition}
+  admission-db:
+    environment:
+      MSSQL_PID: ${MSSQL_PRODUCTION_PID:?Set your licensed production SQL edition}
+  ranking-db:
+    environment:
+      MSSQL_PID: ${MSSQL_PRODUCTION_PID:?Set your licensed production SQL edition}
