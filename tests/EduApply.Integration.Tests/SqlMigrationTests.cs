@@ -39,7 +39,7 @@ public sealed class SqlMigrationTests
                     _ => EduApply.Ranking.DAL.DatabaseInitializer.InitializeAsync(configuration, CancellationToken.None)
                 };
                 await Task.WhenAll(Migrate(), Migrate());
-                Assert.Equal(owner == "Identity" ? 2 : 1, (await db.Database.GetAppliedMigrationsAsync()).Count());
+                Assert.Equal(owner is "Identity" or "Admission" ? 2 : 1, (await db.Database.GetAppliedMigrationsAsync()).Count());
                 Assert.Empty(await db.Database.GetPendingMigrationsAsync());
                 Assert.False(db.Database.HasPendingModelChanges());
                 Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck readiness = owner switch
