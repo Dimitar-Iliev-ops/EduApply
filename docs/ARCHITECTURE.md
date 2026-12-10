@@ -1,5 +1,11 @@
 # EduApply architecture
 
+## Phase 08 score calculation implementation
+
+Ranking BLL now owns a deterministic, database-independent IScoreCalculationStrategy engine, four distinct concrete strategies, exact key/implementation-version DI resolution and shared FinalOnly-v1 rounding. Admission retains formula/subject/class ownership and sends structured values over its separate typed ScoreCalculationClient. Create/update and campaign activation call the Ranking validator; there is no duplicated Admission/React formula. An additive Admission migration extends pinned strategy/policy/entrance metadata and optional components, preserving old rows and assignments. Ranking adds no persistence schema in this phase.
+
+Admin unsaved previews, Candidate own selected-class previews and Commission saved-revision previews use one real calculator over authenticated internal HTTPS with the dedicated ranking.scores.preview scope. Public gateway routes terminate at Admission; internal Ranking paths remain inaccessible publicly. Preview read transactions finish before HTTP; configuration validation under the owning write lock calls a stateless Ranking operation that must never callback Admission. Explicit observed revisions distinguish current drafts/corrections from submitted evidence. [Score contracts, exact examples and actual class diagram](architecture/score-strategy.md) and ADR-018 define the implemented design. The Phase 09 executor must reuse the calculator over frozen snapshots; allocation/publication/score persistence remain unimplemented.
+
 ## Phase 07 commission implementation
 
 Admission now owns ApplicationReviews linked by composite application/submission-revision FK to immutable submitted evidence. One review per submission, external reviewer ID, review state/decision/comment/timestamps and rowVersion preserve prior decisions. 20261210131238_CommissionReviews adds one table, snapshot alternate key and a persisted computed saved CandidateName; existing data/migrations remain intact. [Review contracts/use cases](COMMISSION_REVIEWS.md), ADR-017 and [Admission ER source](diagrams/admission-er.mmd) define scope, private files and current schema.
@@ -113,7 +119,7 @@ The diagram shows logical boundaries, not existing deployment. Identity issues c
 
 Phase 02 explicitly assigns candidate admission profiles to Admission, superseding ADR-003's earlier Identity-owned profile design. Identity owns account identity; Admission's CandidateAdmissionProfile stores IdentitySubjectId by value, with no cross-database FK. Registration will use recoverable authenticated provisioning before success/account activation (ADR-012 and SERVICE_CONTRACTS.md); it is not implemented in Phase 02.
 
-Formula configuration belongs to Admission; scoring strategy code and execution belong to Ranking BLL. Admission accepts only supported strategy keys and validated parameters using a versioned supported-strategy contract; how that schema is distributed is finalized in Phase 08 without cross-service persistence references. Ranking revalidates every snapshot and pins the formula/strategy versions for reproducibility.
+Formula configuration belongs to Admission; scoring strategy code and execution belong to Ranking BLL. Phase 08 uses authenticated Ranking validation/catalog endpoints and independent consumer DTOs to accept only registered strategy versions and validated parameters without cross-service persistence references. Phase 09 must revalidate every frozen snapshot and preserve formula/strategy/policy versions for reproducibility.
 
 Enrollment/notifications exist only as legacy models/placeholders. Phase 01 preserves these academic goals under ADR-011: Admission owns enrollment and admission notices, Identity owns account notices, and Ranking owns result/publication events. Actual optional workflow delivery remains gated on explicit stage/scope decisions before Phase 09. No fourth business service/database or messaging is introduced.
 
@@ -162,7 +168,7 @@ Use subject and domain IDs by value across services, never shared EF entities or
 
 JWT signature, issuer, audience and lifetime validation, refresh-token rotation/revocation/reuse handling, role checks and resource ownership are enforced server-side. ADR-014 chooses Secure HttpOnly refresh cookies and memory-only access tokens; see AUTHENTICATION.md. Protect cookie-based mutations against CSRF when applicable, restrict CORS, and enforce HTTPS for deployed communication. Service credentials must not become browser credentials.
 
-Use decimal throughout score computation, explicit EF precision, validated declarative formulas, UTC timestamps, and Europe/Sofia user-facing dates. Audit review, configuration, ranking and publication changes without logging credentials or document contents. Preserve historical snapshots even if source configuration changes. Exact precision/rounding, stage carry-over, publication visibility, and retention decisions remain tracked in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md).
+Use decimal throughout score computation, explicit EF precision, validated declarative formulas, UTC timestamps, and Europe/Sofia user-facing dates. Audit review, configuration, ranking and publication changes without logging credentials or document contents. Preserve historical snapshots even if source configuration changes. Phase 08 fixes numeric semantics in FinalOnly-v1; stage carry-over, publication visibility, retention operations and actual ranking persistence remain tracked in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md).
 
 ## Phase 01 entity and operation ownership map
 

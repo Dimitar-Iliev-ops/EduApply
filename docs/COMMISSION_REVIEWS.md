@@ -1,5 +1,9 @@
 # Commission review and eligibility contracts — Phase 07
 
+## Phase 08 actual score preview
+
+GET /api/commission/applications/{id}/score-preview accepts optional selected classId and positive submissionRevision. CommissionMember within the existing submitted-campaign scope receives the actual saved submission's per-class Ranking calculation/breakdown/version/academic issues. It never uses an unsubmitted Candidate correction. The response includes observed application revision/rowVersion and saved submission revision; Administrator has no reviewer override. Admission enforces scope and prepares owned inputs, then uses the dedicated ranking.scores.preview typed HTTPS client. AcademicInputsOnly eligibility never substitutes for approval or Phase 09 ranking eligibility. [Exact routes, numeric policy and class structure](architecture/score-strategy.md); metadata-only scorePreviewInputs remain available as review evidence, not a second calculator.
+
 Admission API → BLL → DAL implements the review workflow over [Candidate submissions](CANDIDATE_APPLICATIONS.md) and [configured stages](ADMISSION_ADMINISTRATION.md). Identity owns commission accounts/live sessions. ADR-017 records the scope, ownership and evidence decisions; [progress](IMPLEMENTATION_PROGRESS.md) records executed verification. No scoring engine, ranking run/publication or Commission React UI is delivered here.
 
 ## Authorization and access scope

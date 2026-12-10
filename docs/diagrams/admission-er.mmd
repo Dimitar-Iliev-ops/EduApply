@@ -5,7 +5,8 @@ erDiagram
     Schools ||--o{ SchoolClasses : hosts
     EducationalPrograms ||--o{ SchoolClasses : program_and_school_match
     ScoreFormulas ||--o{ SchoolClasses : pinned_version
-    ScoreFormulas ||--|{ ScoreFormulaComponents : required_inputs
+    ScoreFormulas ||--|{ ScoreFormulaComponents : ordered_inputs
+    ExamSubjects o|--o{ ScoreFormulas : optional_entrance_exam
     ExamSubjects ||--o{ ScoreFormulaComponents : supplies_scale
     ExamSubjects o|--o{ SchoolClasses : optional_eligibility
     CandidateProfiles ||--o{ Applications : owns
@@ -95,6 +96,10 @@ erDiagram
         string Name
         string Description
         string StrategyKey
+        string StrategyVersion
+        string PolicyVersion
+        int EntranceSubjectId FK "nullable"
+        decimal MinimumEntranceScore "nullable"
         decimal MaximumScore
         int DecimalPlaces
         string RoundingMode
