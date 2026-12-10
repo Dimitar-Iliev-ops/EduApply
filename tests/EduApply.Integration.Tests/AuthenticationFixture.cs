@@ -29,6 +29,7 @@ public sealed class AuthenticationFixture : IAsyncLifetime
     public string InternalToken { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     public string LookupToken { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     public RSA Key { get; } = RSA.Create(3072);
+    public string Documents { get; } = Path.Combine(Path.GetTempPath(),"EduApplyDocuments_"+Guid.NewGuid().ToString("N"));
     public TestTimeProvider AdmissionClock { get; } = new();
     public bool AdmissionUnavailable { get; set; }
     private readonly string suffix = Guid.NewGuid().ToString("N");
@@ -51,6 +52,9 @@ public sealed class AuthenticationFixture : IAsyncLifetime
         Admission = Host<AdmissionApiMarker>(new()
         {
             ["Database:ConnectionString"] = AdmissionConnection,
+            ["Documents:RootPath"] = Documents,
+            ["InternalApis:Identity:BaseAddress"] = "https://localhost/",
+            ["InternalApis:Identity:BearerToken"] = LookupToken,
             ["InternalAuthentication:Credentials:0:ClientId"] = "identity",
             ["InternalAuthentication:Credentials:0:Sha256"] = Hash(InternalToken),
             ["InternalAuthentication:Credentials:0:Scopes:0"] = "admission.profiles.provision",
@@ -59,6 +63,7 @@ public sealed class AuthenticationFixture : IAsyncLifetime
         }, services =>
         {
             services.AddSingleton<TimeProvider>(AdmissionClock);
+            services.AddHttpClient<EduApply.Admission.BLL.Communication.IIdentityLookupClient,EduApply.Admission.BLL.Communication.IdentityLookupClient>().ConfigurePrimaryHttpMessageHandler(()=>Identity.Server.CreateHandler());
             services.AddHttpClient<EduApply.ServiceDefaults.Security.IAccessSessionValidator, EduApply.ServiceDefaults.Security.RemoteSessionValidator>()
                 .ConfigurePrimaryHttpMessageHandler(() => Identity.Server.CreateHandler());
         });
@@ -143,6 +148,7 @@ public sealed class AuthenticationFixture : IAsyncLifetime
             await db.Database.EnsureDeletedAsync();
         }
         if (Directory.Exists(Outbox)) Directory.Delete(Outbox, true);
+        if (Directory.Exists(Documents)) Directory.Delete(Documents,true);
         certificate?.Dispose(); Key.Dispose();
     }
 }

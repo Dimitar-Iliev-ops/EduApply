@@ -1,5 +1,7 @@
 # EduApply Stage 2 project requirements
 
+Phase 06 implementation delta: the [candidate backend contract](CANDIDATE_APPLICATIONS.md) records real profile/application/academic/preference/private-file/submission APIs, explicit personal/document policy and atomic immutable submission revisions. Reviewer operations, genuine scoring, ranking/publication and role React screens remain their planned phases. The commission return/correction/approval integration gate remains open until Phase 07; see progress and traceability rather than treating backend delivery as completed UI or final platform acceptance.
+
 Phase 05 implemented admission configuration contracts, conservative activated-campaign history protection, UTC stage gates and versioned formula metadata are specified in [ADMISSION_ADMINISTRATION.md](ADMISSION_ADMINISTRATION.md) and ADR-015. They do not imply calculation, application or publication workflow completion.
 
 Established: 2026-12-09. Stage 2 submission deadline: **2026-12-18**, Europe/Sofia. The deadline time is not specified; do not assume one. Stage 1 is the completed baseline, not evidence that the final platform is implemented.

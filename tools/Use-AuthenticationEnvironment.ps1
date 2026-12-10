@@ -30,6 +30,7 @@ if ($Service -eq 'identity') {
     $env:DataProtection__CertificatePath=$env:Kestrel__Certificates__Default__Path
     $env:PasswordReset__DevelopmentOutbox=Join-Path $taskDirectory 'reset-outbox'
 }
+if ($Service -eq 'admission') { $env:Documents__RootPath=Join-Path $taskDirectory 'candidate-documents' }
 if ($Service -eq 'gateway') {
     foreach ($taskTarget in @('identity','admission','ranking')) {
         [Environment]::SetEnvironmentVariable("ReverseProxy__Clusters__${taskTarget}__Destinations__service__Address","https://127.0.0.1:$($taskTlsPorts[$taskTarget])/",'Process')

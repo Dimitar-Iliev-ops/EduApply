@@ -1,5 +1,11 @@
 # EduApply testing guidelines
 
+## Phase 06 candidate verification
+
+The SQL-enabled suite has 63 passing tests: Admission 17, Identity 1, Ranking 2, Integration 43. CandidateApplicationTests uses real Identity registration/token/session HTTP, owning Admission HTTP/SQL and private filesystem storage. Configuration and future reviewer output are explicit test setup; mandatory Candidate operations are not mocks. Cases cover profile ownership/identity-field rejection, duplicate/concurrent draft/edit/submit, decimal exam/grade validation, missing inputs/eligibility, transactional reverse ordering and foreign/inactive preferences, state locks/cross-candidate denial, UTC boundaries, returned editing/resubmission, immutable numbers/snapshots, hostile uploads/private preview, size/category/count limits, missing/corrupt files and safe orphan/history retention. ApplicationStateMachineTests guards the review/approval/correction policy. Actual reviewer-return integration is still Phase 07.
+
+Use the existing explicit EDUAPPLY_TEST_SQL_SERVER and SDK helper; SQL-less runs skip database evidence. `python -u tools/verify_phase6.py` applies owned development migrations and exercises actual trusted TLS, YARP, internal account lookup, multipart upload, OpenAPI contracts, full submission/retry/locks and Admission restart persistence. The tool retains synthetic dev rows/private files, stops only its own processes and never prints credentials. Read [CANDIDATE_APPLICATIONS.md](CANDIDATE_APPLICATIONS.md) for policies/limits and progress for exact results/failure corrections. Native persistence is not Docker volume verification; no AV, final retention policy, real browser journey or ranking evidence is implied.
+
 ## Phase 05 executable administration baseline
 
 The full SQL-enabled suite now has 52 passing tests: Admission 16, Identity 1, Ranking 2, Integration 33. Added controlled-clock submission/correction/review/ranking/publication boundary and Sofia DST tests, direct API/BLL role rejection, all seven resource persistence/edit flows, incomplete/late activation, invalid references/ranges/UTC/precision, class code scope/composite SQL FK enforcement, stale edits, concurrent formula versions, frozen history, archive, non-sensitive atomic audit/correlation, public filtering/privacy and pagination/sorting.

@@ -1,5 +1,7 @@
 # EduApply repository audit — Phase 01
 
+Phase 06 delta (2026-12-10): real Admission candidate profile/application/results/preferences/private-document/history/submission APIs and additive six-table migration now exist. [CANDIDATE_APPLICATIONS.md](CANDIDATE_APPLICATIONS.md), ADR-016 and progress supersede the original candidate gap statuses. Candidate backend SQL/HTTP/files/concurrency checks are separate from upcoming staff review, scoring/ranking, React and final Chapter 2; Stage 1 remains preserved.
+
 Phase 05 delta (2026-12-10): real Admission-owned configuration entities/migration, administrator CRUD/lifecycle, versioned formula definitions, time-window validation, public SQL catalog and audit/concurrency now exist. [ADMISSION_ADMINISTRATION.md](ADMISSION_ADMINISTRATION.md) and [progress](IMPLEMENTATION_PROGRESS.md) supersede corresponding original gap statuses. Candidate/review/scoring/ranking/UI workflows remain later work; original Stage 1 is preserved.
 
 Current implementation delta, 2026-12-10: Phase 04 now implements SQL-backed Identity/auth/admin accounts, Admission profile provisioning/recovery, cross-service JWT/live-session checks and scoped HTTPS. Native Kestrel/YARP/SQL restart persistence is verified. Original Phase 01 findings below remain historical; [AUTHENTICATION.md](AUTHENTICATION.md), [progress](IMPLEMENTATION_PROGRESS.md) and current traceability describe delivered scope. No Stage 1 account import/cookie cutover occurred. Docker/Nginx/SQL-auth/volume and SMTP execution remain unverified.

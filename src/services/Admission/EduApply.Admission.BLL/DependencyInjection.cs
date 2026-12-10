@@ -1,3 +1,6 @@
+using EduApply.Admission.BLL.Candidates;
+using EduApply.Admission.DAL.Applications;
+using EduApply.Admission.DAL.Documents;
 using EduApply.Admission.DAL.Configuration;
 using EduApply.Admission.BLL.Administration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -15,6 +18,16 @@ public static class DependencyInjection
     public static IServiceCollection AddAdmissionBusiness(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddAdmissionPersistence(configuration);
+        services.AddOptions<DocumentStorageOptions>().Bind(configuration.GetSection("Documents"));
+        services.AddScoped<IProtectedDocumentStorage,FileProtectedDocumentStorage>();
+        services.AddScoped<CandidateApplicationStore>();
+        services.AddScoped<CandidateAccess>();
+        services.AddScoped<ApplicationCompleteness>();
+        services.AddScoped<ICandidateProfileManagement,CandidateProfileManagement>();
+        services.AddScoped<ICandidateApplications,CandidateApplications>();
+        services.AddScoped<ICandidateDocuments,CandidateDocuments>();
+        services.AddScoped<DocumentStorageReconciler>();
+        services.AddHostedService<DocumentStorageWorker>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ConfigurationUnitOfWork>();
         services.AddScoped<ConfigurationGuard>();

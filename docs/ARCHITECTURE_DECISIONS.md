@@ -1,5 +1,21 @@
 # EduApply architecture decisions
 
+## ADR-016 — Candidate revisions, ordered preferences and private objects
+
+Status: implemented for Phase 06 Candidate backend; actual reviewer integration remains Phase 07. Date: 2026-12-10.
+
+Extend the existing CandidateAdmissionProfile/table rather than introducing a competing profile. Identity's scoped typed HTTPS lookup remains the source of account names/email/phone. Admission owns birth/address/academic/application data, and exposes no candidate-supplied subject or peer database FK. Submitted personal information is frozen in a local immutable submission revision so later profile edits cannot silently change review evidence.
+
+One application per candidate/campaign preserves Stage 1's invariant. Choose the active campaign's earliest not-closed application stage at creation and never reassign it implicitly; preparation before opening is allowed, submission is not. Multi-stage carry-over remains a later explicit policy. Allocate an immutable global positive SQL bigint sequence registration number at draft creation. Gaps after failure are acceptable. This provides deterministic future tie-breaking without approving the still-proposed equal-score policy.
+
+Use the explicit Draft → Submitted → UnderReview → Approved/ReturnedForCorrection chain; corrections resubmit to Submitted. This supersedes earlier direct Submitted review decisions and the shorthand Returned target state. Reviewer handlers are reserved for Phase 07. Ranking outcomes remain separate. Draft edits end at application close; returned edits/resubmission use the correction window. Backend ownership/state/window checks cover every alternative content operation.
+
+All candidate/configuration writes share the Admission transaction/application lock and expected SQL rowVersion; child mutations increment the application root. This is intentionally conservative about throughput and can be revisited with load evidence. Complete-list result/preference replacement deletes and reinserts inside the transaction, avoiding transient unique indexes during reorder. Submissions atomically append snapshot/history/audit and record requestId+command+source-rowVersion for safe retries. These are application submission snapshots, not Ranking's later approved input snapshots. Formula components/eligibility inputs are required rather than silently zero-filled; the existing schema admits required components only. Phase 08 receives a typed preview input builder without an invented score engine.
+
+Adopt documented project submission data: valid birth date/city/address/previous school and one current EducationCertificate; optional SupportingDocument, maximum ten current files of 5 MiB. This is not a legal policy claim. Validate names/MIME/feasible signatures and use generated GUID private storage keys plus SQL hashes/metadata. Default downloads are attachments; explicit inline preview is sandboxed/no-store/nosniff. Signature checking is not full content parsing or malware scanning. Staff access is deferred to Phase 07's actual authorization model.
+
+Write staging bytes, rename atomically, then commit metadata after a second permission/version check. Do not delete potentially committed content after an ambiguous SQL failure. Reconcile only objects older than 24 hours with no retained metadata; soft-removed never-submitted draft files become eligible, while any submission-associated history retains files conservatively. Hourly owning-service worker, private existing volume and owner permissions avoid new infrastructure. Coordinated backups, production retention/scanning and Docker permission/restart execution remain operational gates. Native HTTP/SQL/restart evidence is distinct from container verification. Full contracts and limits: [CANDIDATE_APPLICATIONS.md](CANDIDATE_APPLICATIONS.md).
+
 Established 2026-12-09. Accepted target decisions are requirements for future implementation, not claims that code already implements them. Proposed decisions remain unresolved. Record amendments with date, reason, consequences, evidence and affected phases; never silently revise a historical result.
 
 ## ADR-001 — Three business services and a gateway

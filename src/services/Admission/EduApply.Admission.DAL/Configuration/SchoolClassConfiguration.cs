@@ -6,6 +6,7 @@ public sealed class SchoolClassConfiguration : IEntityTypeConfiguration<SchoolCl
 {
     public void Configure(EntityTypeBuilder<SchoolClass> b)
     {
+        b.HasAlternateKey(x => new { x.Id, x.CampaignId });
         b.Property(x => x.RowVersion).IsRowVersion();
         b.Property(x => x.Code).HasMaxLength(32).IsRequired();
         b.Property(x => x.Name).HasMaxLength(150).IsRequired();

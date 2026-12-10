@@ -22,6 +22,308 @@ namespace EduApply.Admission.DAL.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("ApplicationRegistrationNumbers");
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.Application", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdditionalInformation")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CandidateProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("PreviousSchoolName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<long>("RegistrationNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValueSql("NEXT VALUE FOR [ApplicationRegistrationNumbers]");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("StageId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<int>("SubmissionRevision")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("SubmittedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("UpdatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampaignId");
+
+                    b.HasIndex("RegistrationNumber")
+                        .IsUnique();
+
+                    b.HasIndex("CandidateProfileId", "CampaignId")
+                        .IsUnique();
+
+                    b.HasIndex("StageId", "CampaignId");
+
+                    b.ToTable("Applications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Application_Number", "[RegistrationNumber] > 0 AND [Revision] > 0 AND [SubmissionRevision] >= 0");
+
+                            t.HasCheckConstraint("CK_Application_Status", "[Status] IN ('Draft','Submitted','UnderReview','Approved','ReturnedForCorrection')");
+                        });
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ApplicationDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("CanPurgeFile")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<long>("Length")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("RemovedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<Guid>("StorageKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique();
+
+                    b.HasIndex("ApplicationId", "Category")
+                        .IsUnique()
+                        .HasFilter("[RemovedUtc] IS NULL AND [Category] = 'EducationCertificate'");
+
+                    b.ToTable("ApplicationDocuments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Document_Category", "[Category] IN ('EducationCertificate','SupportingDocument')");
+
+                            t.HasCheckConstraint("CK_Document_Size", "[Length] BETWEEN 1 AND 5242880");
+                        });
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ApplicationPreference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId", "CampaignId");
+
+                    b.HasIndex("ApplicationId", "ClassId")
+                        .IsUnique();
+
+                    b.HasIndex("ApplicationId", "Position")
+                        .IsUnique();
+
+                    b.HasIndex("ClassId", "CampaignId");
+
+                    b.ToTable("ApplicationPreferences", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Preference_Position", "[Position] BETWEEN 1 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ApplicationStatusHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ApplicationRevision")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId", "Id");
+
+                    b.ToTable("ApplicationStatusHistory", (string)null);
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ApplicationSubmissionSnapshot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Command")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceRowVersion")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("ApplicationId", "Revision")
+                        .IsUnique();
+
+                    b.ToTable("ApplicationSubmissionSnapshots", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Submission_Json", "ISJSON([PayloadJson]) = 1 AND [Revision] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ExamResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Score")
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubjectId");
+
+                    b.HasIndex("ApplicationId", "SubjectId")
+                        .IsUnique();
+
+                    b.ToTable("ExamResults", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamResult_Score", "[Score] BETWEEN 0 AND 1000");
+                        });
+                });
+
             modelBuilder.Entity("EduApply.Admission.DAL.CandidateAdmissionProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -30,10 +332,23 @@ namespace EduApply.Admission.DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AddressLine")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTimeOffset>("CreatedUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetimeoffset(7)")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<DateOnly?>("DateOfBirth")
+                        .HasColumnType("date");
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -44,6 +359,17 @@ namespace EduApply.Admission.DAL.Migrations
                         .IsRequired()
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<long>("Revision")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
@@ -545,6 +871,107 @@ namespace EduApply.Admission.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.Application", b =>
+                {
+                    b.HasOne("EduApply.Admission.DAL.Configuration.AdmissionCampaign", "Campaign")
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EduApply.Admission.DAL.CandidateAdmissionProfile", "CandidateProfile")
+                        .WithMany()
+                        .HasForeignKey("CandidateProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EduApply.Admission.DAL.Configuration.AdmissionStage", "Stage")
+                        .WithMany()
+                        .HasForeignKey("StageId", "CampaignId")
+                        .HasPrincipalKey("Id", "CampaignId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Campaign");
+
+                    b.Navigation("CandidateProfile");
+
+                    b.Navigation("Stage");
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ApplicationDocument", b =>
+                {
+                    b.HasOne("EduApply.Admission.DAL.Applications.Application", "Application")
+                        .WithMany("Documents")
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ApplicationPreference", b =>
+                {
+                    b.HasOne("EduApply.Admission.DAL.Applications.Application", "Application")
+                        .WithMany("Preferences")
+                        .HasForeignKey("ApplicationId", "CampaignId")
+                        .HasPrincipalKey("Id", "CampaignId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EduApply.Admission.DAL.Configuration.SchoolClass", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId", "CampaignId")
+                        .HasPrincipalKey("Id", "CampaignId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+
+                    b.Navigation("Class");
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ApplicationStatusHistory", b =>
+                {
+                    b.HasOne("EduApply.Admission.DAL.Applications.Application", "Application")
+                        .WithMany("History")
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ApplicationSubmissionSnapshot", b =>
+                {
+                    b.HasOne("EduApply.Admission.DAL.Applications.Application", "Application")
+                        .WithMany("Submissions")
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.ExamResult", b =>
+                {
+                    b.HasOne("EduApply.Admission.DAL.Applications.Application", "Application")
+                        .WithMany("ExamResults")
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EduApply.Admission.DAL.Configuration.ExamSubject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("EduApply.Admission.DAL.Configuration.AdmissionStage", b =>
                 {
                     b.HasOne("EduApply.Admission.DAL.Configuration.AdmissionCampaign", "Campaign")
@@ -627,6 +1054,19 @@ namespace EduApply.Admission.DAL.Migrations
                     b.Navigation("ScoreFormula");
 
                     b.Navigation("Subject");
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Applications.Application", b =>
+                {
+                    b.Navigation("Documents");
+
+                    b.Navigation("ExamResults");
+
+                    b.Navigation("History");
+
+                    b.Navigation("Preferences");
+
+                    b.Navigation("Submissions");
                 });
 
             modelBuilder.Entity("EduApply.Admission.DAL.Configuration.AdmissionCampaign", b =>

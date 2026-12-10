@@ -1,3 +1,4 @@
+using EduApply.Admission.DAL.Applications;
 using EduApply.Admission.DAL.Configuration;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,9 +15,16 @@ public sealed class AdmissionDbContext(DbContextOptions<AdmissionDbContext> opti
     public DbSet<ScoreFormula> Formulas => Set<ScoreFormula>();
     public DbSet<ScoreFormulaComponent> FormulaComponents => Set<ScoreFormulaComponent>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<Application> Applications => Set<Application>();
+    public DbSet<ExamResult> ExamResults => Set<ExamResult>();
+    public DbSet<ApplicationPreference> ApplicationPreferences => Set<ApplicationPreference>();
+    public DbSet<ApplicationDocument> ApplicationDocuments => Set<ApplicationDocument>();
+    public DbSet<ApplicationStatusHistory> ApplicationStatusHistory => Set<ApplicationStatusHistory>();
+    public DbSet<ApplicationSubmissionSnapshot> SubmissionSnapshots => Set<ApplicationSubmissionSnapshot>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.HasSequence<long>("ApplicationRegistrationNumbers").StartsAt(1).IncrementsBy(1);
         foreach (var foreignKey in builder.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys()))
             foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
         builder.ApplyConfigurationsFromAssembly(typeof(AdmissionDbContext).Assembly);
