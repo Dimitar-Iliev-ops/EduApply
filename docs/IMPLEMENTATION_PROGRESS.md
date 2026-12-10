@@ -90,6 +90,12 @@ Validated commits: b0a7191 (schema/persistence), a870ddc (Candidate APIs/BLL/pri
 
 This documentation/evidence commit uses exact subject `docs: record phase six candidate contracts and verification`; resolve its hash afterward. Final synchronization follows and records the actual hash; no self-referential hash is invented. Preview services have been restored; no Phase 07 work started.
 
+### Phase 06 final synchronization
+
+Documentation/evidence completion resolved to ef1b8fccf9828745f0150aa9622648e57ee855e8 (`docs: record phase six candidate contracts and verification`). Normal push, fresh fetch and git ls-remote match that SHA; ahead/behind 0/0 and working tree clean before this closing note. [Draft PR #4](https://github.com/Dimitar-Iliev-ops/EduApply/pull/4) is open, mergeable, unmerged and stacked on Phase 05 #3. Its head matches the documentation commit. Push workflow query returned zero runs; local verification is not remote CI evidence. The tracked-path check allows the intentional placeholder .env.example and finds no secret/private/generated artifacts. Stage 1/frontend diff remains empty.
+
+This closing note uses exact subject `docs: record phase six GitHub synchronization`; resolve its own hash from Git after commit. Its normal push and final status/remote check follow. Native preview remains restored. Phase 07, reviewer integration, container runtime verification, implicit merge and deployment were not performed.
+
 ## Phase 05 administration implementation and evidence (2026-12-10)
 
 Initial revision 83ff326 on main after the explicitly authorized PR #2 merge; working tree clean. Read the attached Phase 05 scope, permanent documents and current Admission/legacy models. Created codex/phase05-admission-administration. Stopped only the preview processes created by this chat before rebuilding locked assemblies; retained existing source, databases, secrets, branding and user files. No Phase 06 work was started.
