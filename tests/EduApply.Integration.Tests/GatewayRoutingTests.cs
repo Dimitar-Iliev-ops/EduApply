@@ -20,7 +20,7 @@ public sealed class GatewayRoutingTests
     {
         await using var upstream = await GatewayUpstream.StartAsync();
         await using var host = Host(upstream.Address);
-        using var client = host.CreateClient();
+        using var client = host.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
         client.DefaultRequestHeaders.Add("X-Correlation-ID", "gateway-routing-test");
         foreach (var path in new[] { "/api/catalog/campaigns", "/api/applications/health", "/api/ranking/health", "/api/v1/admission/campaigns" })
         {
@@ -41,7 +41,7 @@ public sealed class GatewayRoutingTests
     {
         await using var upstream = await GatewayUpstream.StartAsync();
         await using var host = Host(upstream.Address);
-        using var client = host.CreateClient();
+        using var client = host.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
         client.DefaultRequestHeaders.Authorization = new("Bearer", "untrusted-test-token");
         foreach (var path in new[] { "/api/v1/admission/me/profile", "/api/v1/admission/reviews", "/api/v1/admission/admin/stages", "/api/v1/admission/campaigns/1/applications", "/api/v1/identity/commission-members", "/api/v1/ranking/runs" })
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(path)).StatusCode);
@@ -57,13 +57,13 @@ public sealed class GatewayRoutingTests
         await using var upstream = await GatewayUpstream.StartAsync();
         await using (var development = Host(upstream.Address))
         {
-            using var client = development.CreateClient();
+            using var client = development.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/swagger/index.html")).StatusCode);
             using var doc = JsonDocument.Parse(await client.GetStringAsync("/docs/admission/openapi.json"));
             Assert.Equal("/openapi/v1.json", doc.RootElement.GetProperty("path").GetString());
         }
         await using var production = Host(upstream.Address, "Production");
-        using var productionClient = production.CreateClient();
+        using var productionClient = production.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
         foreach (var path in new[] { "/swagger/index.html", "/docs/admission/openapi.json", "/openapi/v1.json" })
             Assert.Equal(HttpStatusCode.NotFound, (await productionClient.GetAsync(path)).StatusCode);
     }

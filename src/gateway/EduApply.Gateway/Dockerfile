@@ -10,6 +10,6 @@ WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080
 COPY --from=build /publish .
 USER $APP_UID
-EXPOSE 8080
+EXPOSE 8080 8443
 HEALTHCHECK --interval=15s --timeout=6s --start-period=30s --retries=5 CMD ["dotnet", "EduApply.Gateway.dll", "--health-check"]
 ENTRYPOINT ["dotnet", "EduApply.Gateway.dll"]

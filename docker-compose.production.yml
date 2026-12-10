@@ -1,5 +1,5 @@
-# Requires external HTTPS termination and deployment-managed unique secrets.
-# JWT/business workflows are still Phase 04+ acceptance gates.
+# Requires deployment-managed trusted TLS, signing/scoped credentials and a production SQL license.
+# Replace generated development env files/certificates before deployment; this override alone is not production certification.
 services:
   identity-api:
     environment:
@@ -11,6 +11,15 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
   api-gateway:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  identity-migrate:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  admission-migrate:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  ranking-migrate:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
   identity-db:

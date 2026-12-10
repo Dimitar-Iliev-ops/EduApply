@@ -27,6 +27,10 @@ services:
       disable: true
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      DevelopmentAccounts__Administrator__Email: ${EDUAPPLY_DEV_ADMIN_EMAIL:-}
+      DevelopmentAccounts__Administrator__Password: ${EDUAPPLY_DEV_ADMIN_PASSWORD:-}
+      DevelopmentAccounts__CommissionMember__Email: ${EDUAPPLY_DEV_COMMISSION_EMAIL:-}
+      DevelopmentAccounts__CommissionMember__Password: ${EDUAPPLY_DEV_COMMISSION_PASSWORD:-}
       Database__ConnectionString: "Server=identity-db;Database=IdentityDb;User Id=eduapply_identity;Password=${IDENTITY_APP_PASSWORD:?Set a unique identity runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
       Migration__ConnectionString: "Server=identity-db;Database=IdentityDb;User Id=sa;Password=${IDENTITY_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3"
     networks:
@@ -40,6 +44,8 @@ services:
       context: .
       dockerfile: src/services/Identity/EduApply.Identity.API/Dockerfile
     restart: unless-stopped
+    env_file: [./.local/security/identity.env]
+    volumes: [./.local/security/identity:/run/security:ro, identity-keys:/var/lib/eduapply/keys]
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       Database__ConnectionString: "Server=identity-db;Database=IdentityDb;User Id=eduapply_identity;Password=${IDENTITY_APP_PASSWORD:?Set a unique identity runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
@@ -93,13 +99,14 @@ services:
       context: .
       dockerfile: src/services/Admission/EduApply.Admission.API/Dockerfile
     restart: unless-stopped
+    env_file: [./.local/security/admission.env]
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       Database__ConnectionString: "Server=admission-db;Database=AdmissionDb;User Id=eduapply_admission;Password=${ADMISSION_APP_PASSWORD:?Set a unique admission runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
       AllowedHosts: "localhost;127.0.0.1;admission-api"
       Forwarding__KnownProxies__0: "172.30.1.2"
       Documents__RootPath: /var/lib/eduapply/documents
-    volumes: [candidate-documents:/var/lib/eduapply/documents]
+    volumes: [candidate-documents:/var/lib/eduapply/documents, ./.local/security/admission:/run/security:ro]
     networks:
       admission-db-network: {}
       services-network: {}
@@ -148,6 +155,8 @@ services:
       context: .
       dockerfile: src/services/Ranking/EduApply.Ranking.API/Dockerfile
     restart: unless-stopped
+    env_file: [./.local/security/ranking.env]
+    volumes: [./.local/security/ranking:/run/security:ro]
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       Database__ConnectionString: "Server=ranking-db;Database=RankingDb;User Id=eduapply_ranking;Password=${RANKING_APP_PASSWORD:?Set a unique ranking runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
@@ -166,13 +175,12 @@ services:
       context: .
       dockerfile: src/gateway/EduApply.Gateway/Dockerfile
     restart: unless-stopped
+    env_file: [./.local/security/gateway.env]
+    volumes: [./.local/security/gateway:/run/security:ro]
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       AllowedHosts: "${GATEWAY_ALLOWED_HOSTS:-localhost;127.0.0.1}"
       Forwarding__KnownProxies__0: "172.30.0.3"
-      ReverseProxy__Clusters__identity__Destinations__service__Address: http://identity-api:8080/
-      ReverseProxy__Clusters__admission__Destinations__service__Address: http://admission-api:8080/
-      ReverseProxy__Clusters__ranking__Destinations__service__Address: http://ranking-api:8080/
     ports: ["127.0.0.1:${GATEWAY_PORT:-8081}:8080"]
     networks:
       frontend-network:
@@ -191,7 +199,8 @@ services:
       context: .
       dockerfile: src/frontend/Dockerfile
     restart: unless-stopped
-    ports: ["127.0.0.1:${FRONTEND_PORT:-8080}:8080"]
+    ports: ["127.0.0.1:${FRONTEND_PORT:-8080}:8080", "127.0.0.1:8443:8443"]
+    volumes: [./.local/security/frontend:/run/security:ro, ./.local/security/gateway/tls.crt:/etc/nginx/gateway.crt:ro]
     networks:
       frontend-network:
         ipv4_address: 172.30.0.3
@@ -220,3 +229,4 @@ volumes:
   admission-data:
   ranking-data:
   candidate-documents:
+  identity-keys:

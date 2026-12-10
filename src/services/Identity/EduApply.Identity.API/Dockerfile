@@ -9,7 +9,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble@sha256:e4f02c02f087efd118ac2d
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080
 COPY --from=build /publish .
+RUN mkdir -p /var/lib/eduapply/keys && chown "$APP_UID:$APP_UID" /var/lib/eduapply/keys
 USER $APP_UID
-EXPOSE 8080
+EXPOSE 8080 8443
 HEALTHCHECK --interval=15s --timeout=6s --start-period=30s --retries=5 CMD ["dotnet", "EduApply.Identity.API.dll", "--health-check"]
 ENTRYPOINT ["dotnet", "EduApply.Identity.API.dll"]

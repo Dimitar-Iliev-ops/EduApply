@@ -11,6 +11,6 @@ ENV ASPNETCORE_HTTP_PORTS=8080
 COPY --from=build /publish .
 RUN mkdir -p /var/lib/eduapply/documents && chown "$APP_UID:$APP_UID" /var/lib/eduapply/documents
 USER $APP_UID
-EXPOSE 8080
+EXPOSE 8080 8443
 HEALTHCHECK --interval=15s --timeout=6s --start-period=30s --retries=5 CMD ["dotnet", "EduApply.Admission.API.dll", "--health-check"]
 ENTRYPOINT ["dotnet", "EduApply.Admission.API.dll"]
