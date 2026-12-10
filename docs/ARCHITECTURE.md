@@ -1,5 +1,11 @@
 # EduApply architecture
 
+## Phase 06 candidate implementation
+
+Admission now owns applications/results/preferences/private-document metadata/status history/submission snapshots in addition to configuration and extended candidate profiles. API controllers call dedicated BLL interfaces; EF/storage/transactions stay in DAL. [Candidate contracts](CANDIDATE_APPLICATIONS.md), ADR-016 and the [updated Admission ER source](diagrams/admission-er.mmd) define the real schema/HTTP surface. Six new tables and a bigint registration sequence are added by 20261210124502_CandidateApplications without replacing any existing migration or source database. Composite FKs bind stages/preferences/classes to the same campaign. SQL uniqueness, rowVersion and the existing owner write lock protect atomic reorder/submission/history/audit; no peer database participates.
+
+Identity's existing scoped lookup now supplies basic account name/email/phone fields over typed authenticated HTTPS. Admission edits only its own birth/address/application data and freezes personal values in each submitted revision. Private GUID-keyed objects use the existing Admission persistent volume, metadata/hash verification and age-delayed reconciliation. Public catalog remains private-data-free. Gateway explicitly protects /api/candidates and /api/applications plus existing versioned routes. Staff review/files are Phase 07; application submission snapshots are distinct from future Ranking input snapshots. React remains the preserved demo. See progress for actual native/SQL evidence and unverified Docker runtime gates.
+
 ## Phase 01 baseline (historical, before Phase 02)
 
 Phase 01 verification, exact commands, endpoint/dependency/frontend inventories and limitations are in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md) maps every supplied requirement to implementation, frontend, tests and documentation. Current SQL/Identity/API smoke results confirm Stage 1 works; they do not establish target workflow completion.

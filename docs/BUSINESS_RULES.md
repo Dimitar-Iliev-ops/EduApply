@@ -1,5 +1,11 @@
 # EduApply business rules
 
+## Implemented Phase 06 candidate rules
+
+[Candidate contracts](CANDIDATE_APPLICATIONS.md) and ADR-016 define the current Admission candidate backend. They supersede the earlier direct Submitted → Approved/Returned target transitions: review must pass through UnderReview and the return state is ReturnedForCorrection. Exactly one profile/campaign application, a globally unique immutable SQL sequence registration number assigned at draft creation (gaps allowed), current rowVersion and server UTC gates are enforced. Drafts are editable before application close; returned content only during [review open, correction deadline). No candidate mutation of Submitted/UnderReview/Approved is permitted through any content endpoint.
+
+Submission requires valid live Identity names/email, birth date, city/address, previous school, at least one active same-campaign preference, every configured formula/eligibility result within its decimal scale, and a private EducationCertificate object. EducationCertificate and the ten-file/5 MiB limits are project policies, not legal requirements. Missing scores never become zero. An atomic submit/resubmit writes content snapshot/history/audit; identical requestId/command/source-rowVersion retries do not duplicate submissions. Profile edits cannot rewrite frozen personal information. Files stay private, validated, hashed and conservatively retained/reconciled as specified in the contract. Staff retrieval/review transitions and the actual return-to-approval round trip remain Phase 07. Ranking outcomes remain separate from application approval.
+
 ## Implemented Phase 05 configuration and time rules
 
 [Admission administration contracts](ADMISSION_ADMINISTRATION.md) and ADR-015 define the current backend. All seven admin resources require Administrator in API/BLL, validated references, rowVersion and a local entity/audit transaction. Names/codes/ranges/unique scopes are validated; deletion is not exposed. Programs belong to schools and composite database FKs prevent mismatched classes. Subjects include configurable exam/grade scales; optional class eligibility points to a subject plus a minimum on that scale.
@@ -27,9 +33,9 @@ Legacy Applicant and Committee roles map to Candidate and CommissionMember throu
 - Administrators manage campaigns/stages, schools/programs/classes, subjects, capacities, formulas and commission accounts. Validate references, uniqueness and allowed ranges server-side. Published history must not change when configuration changes.
 - Preserve the existing invariant of at most one application per candidate per campaign, enforced in BLL and by a database unique constraint. This extends the baseline to multiple schools through campaign classes, not duplicate applications for each school.
 - Candidate drafts contain required personal data, exam results, documents and ordered class preferences. Preferences must refer to valid classes in the same campaign, have no duplicates and have contiguous priorities starting at 1. Reordering is atomic and protected against concurrent edits.
-- Assign a unique immutable application registration number once, no later than first successful submission. Its scope and allocation mechanism must be decided before Phase 06 completion. Corrections/resubmissions must retain the number; it must deterministically break ties within each ranking input set. Do not substitute a mutable display position.
+- Assign a globally unique immutable SQL bigint sequence registration number at draft creation (ADR-016); gaps are allowed. Corrections/resubmissions retain the number for deterministic tie-breaking. Do not substitute a mutable display position.
 - Submission requires complete valid data, required accepted document uploads and at least one valid preference, during the permitted campaign/stage period. Backend time is authoritative. Store timestamps in UTC and display Europe/Sofia.
-- Draft/Returned are editable by the owner according to the stage's permitted correction window. Submitted/Approved application content is locked against candidate mutation. Editing a returned application does not reapprove it: the candidate must resubmit and the commission must review again.
+- Draft/ReturnedForCorrection are editable by the owner in their respective documented windows. Submitted/UnderReview/Approved content is locked. Correcting a return requires resubmission and a new review; it never reapproves the application.
 - Do not silently allow post-deadline corrections. The exact window boundary convention, any separate correction deadline, required document types, exam/grade ranges and missing-value handling must be recorded before the corresponding workflow is marked complete.
 
 Required workflow:
@@ -38,9 +44,10 @@ Required workflow:
 | --- | --- | --- | --- |
 | No application | Create, Candidate | Draft | Own profile and valid campaign; no duplicate |
 | Draft | Submit, Candidate | Submitted | Complete valid input and open submission period |
-| Submitted | Return, CommissionMember | Returned | Mandatory nonblank reason, recorded reviewer/time |
-| Returned | Correct and resubmit, Candidate | Submitted | Valid corrected data and permitted correction period |
-| Submitted | Approve, CommissionMember | Approved | Required data/documents verified; recorded reviewer/time |
+| Submitted | Start review, CommissionMember (Phase 07) | UnderReview | Authorized review period/version |
+| UnderReview | Return, CommissionMember (Phase 07) | ReturnedForCorrection | Mandatory nonblank reason, recorded reviewer/time |
+| ReturnedForCorrection | Correct and resubmit, Candidate | Submitted | Valid corrected data and permitted correction period |
+| UnderReview | Approve, CommissionMember (Phase 07) | Approved | Required data/documents verified; recorded reviewer/time |
 
 The baseline also has Rejected/document/enrollment enum values. Their existence is not evidence of implemented transitions. Do not invent a rejection, withdrawal, approval-reversal, or next-stage process; decide compatibility and any required transitions in Phase 01 and later ADRs. Review decisions must use concurrency checks and maintain an audit history instead of overwriting all previous comments.
 

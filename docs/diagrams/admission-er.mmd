@@ -8,6 +8,16 @@ erDiagram
     ScoreFormulas ||--|{ ScoreFormulaComponents : required_inputs
     ExamSubjects ||--o{ ScoreFormulaComponents : supplies_scale
     ExamSubjects o|--o{ SchoolClasses : optional_eligibility
+    CandidateProfiles ||--o{ Applications : owns
+    AdmissionCampaigns ||--o{ Applications : one_per_candidate
+    AdmissionStages ||--o{ Applications : same_campaign
+    Applications ||--o{ ExamResults : academic_inputs
+    ExamSubjects ||--o{ ExamResults : configured_scale
+    Applications ||--o{ ApplicationPreferences : ordered
+    SchoolClasses ||--o{ ApplicationPreferences : same_campaign
+    Applications ||--o{ ApplicationDocuments : private_metadata
+    Applications ||--|{ ApplicationStatusHistory : transitions
+    Applications ||--o{ ApplicationSubmissionSnapshots : frozen_revisions
     AdmissionCampaigns {
         int Id PK
         string Name
@@ -100,7 +110,74 @@ erDiagram
     CandidateProfiles {
         int Id PK
         string IdentitySubjectId UK "external value, no cross-service FK"
-        string FullName
+        string FullName "legacy provisioning value"
+        date DateOfBirth "nullable until completed"
+        string City
+        string AddressLine
+        bigint Revision
+        rowversion RowVersion
+        datetimeoffset CreatedUtc
+    }
+    Applications {
+        int Id PK
+        bigint RegistrationNumber UK "immutable global SQL sequence"
+        int CandidateProfileId FK "unique with CampaignId"
+        int CampaignId FK "alternate key with Id"
+        int StageId FK "composite StageId CampaignId"
+        string Status
+        string PreviousSchoolName
+        string AdditionalInformation
+        bigint Revision
+        int SubmissionRevision
+        datetimeoffset CreatedUtc
+        datetimeoffset UpdatedUtc
+        datetimeoffset SubmittedUtc "nullable"
+        rowversion RowVersion
+    }
+    ExamResults {
+        int Id PK
+        int ApplicationId FK "unique with SubjectId"
+        int SubjectId FK
+        decimal Score "10 digits, 4 decimal places"
+    }
+    ApplicationPreferences {
+        int Id PK
+        int ApplicationId FK "composite ApplicationId CampaignId"
+        int CampaignId FK
+        int ClassId FK "composite ClassId CampaignId; unique per application"
+        int Position "1 to 100; unique per application"
+    }
+    ApplicationDocuments {
+        guid Id PK
+        int ApplicationId FK
+        guid StorageKey UK "private object identifier, never public"
+        string Category "one current EducationCertificate per application"
+        string FileName
+        string ContentType
+        bigint Length
+        string Sha256
+        datetimeoffset CreatedUtc
+        datetimeoffset RemovedUtc "nullable soft removal"
+        bool CanPurgeFile
+    }
+    ApplicationStatusHistory {
+        bigint Id PK
+        int ApplicationId FK
+        string FromStatus "nullable initial state"
+        string ToStatus
+        string ActorId "external identity value"
+        datetimeoffset CreatedUtc
+        string Reason
+        bigint ApplicationRevision
+    }
+    ApplicationSubmissionSnapshots {
+        int Id PK
+        int ApplicationId FK
+        int Revision "unique per application"
+        guid RequestId "unique per application"
+        string Command
+        string SourceRowVersion
+        string PayloadJson "frozen personal, results, preferences and document metadata"
         datetimeoffset CreatedUtc
     }
     AuditLogs {

@@ -1,5 +1,7 @@
 # EduApply infrastructure and startup
 
+Phase 06 private file implementation uses the existing Admission candidate-documents volume and Documents__RootPath. Native security helper configures .local/security/candidate-documents under its restricted parent ACL. Atomic GUID object writes, SQL metadata, hash-checked retrieval and an hourly age-delayed orphan reconciler are described in [CANDIDATE_APPLICATIONS.md](CANDIDATE_APPLICATIONS.md). The image already prepares APP_UID directory ownership; no new container runtime proof is inferred. Coordinate SQL/content backups and establish the eventual retention/scan policy before production use. Native Admission restart persistence is separately recorded in progress.
+
 Implemented Phase 03, updated through Phase 05 (2026-12-10). Compose configuration and local SQL/gateway tests pass. **Docker engine execution is unavailable on the audited host**: image build/pull, actual container health, packet/credential isolation, mounted document permissions and persistence across container restart remain unverified. No containers were started successfully and no deployment is claimed. This is the explicit Docker-unavailable exception in the Phase 03 request, not evidence that container acceptance checks passed.
 
 ## Phase 05 configuration schema and native verification

@@ -1,5 +1,7 @@
 # EduApply frontend guidelines
 
+Phase 06 [Candidate contracts](CANDIDATE_APPLICATIONS.md) define future Phase 11 integration: own profile/live Identity names, application summary plus immutable lastSubmission, full-list preference/result replacement, multipart file + category + rowVersion, structured completeness issues and canSubmitNow/canResubmitNow. Keep the latest rowVersion after every child change; generate a submit requestId once per intent and reuse it for uncertain retries. Display ReturnedForCorrection/UnderReview distinctly in Bulgarian and preserve approval status separately from published ranking outcome. Download private bytes with authenticated requests, never public storage URLs. Current React is still the preserved demo.
+
 Phase 05 adds the operational SQL catalog and administrator configuration contracts in [ADMISSION_ADMINISTRATION.md](ADMISSION_ADMINISTRATION.md). The current demo UI remains on its labeled compatibility alias. Future screens must use public DTOs, configured capacities, rowVersion conflict handling, new formula-version IDs and UTC/Europe-Sofia conversion; they must never treat publication timing as published results or invent remaining-seat counts.
 
 ## Identity, language, and quality

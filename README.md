@@ -1,5 +1,9 @@
 # EduApply
 
+## Candidate application backend
+
+Phase 06 implements the [Candidate application backend](docs/CANDIDATE_APPLICATIONS.md): own profile/drafts, configurable exam/grade results, ordered preferences, protected multipart documents, validation/history and atomic deadline-checked submission/resubmission. Use Development gateway Swagger with a real Candidate bearer token. After building and initializing local security, `python -u tools/verify_phase6.py` migrates owned development databases and verifies actual HTTPS/SQL/file persistence; synthetic data is retained. Commission review integration remains Phase 07 and Candidate React screens remain Phase 11.
+
 ## Stage 2 engineering baseline
 
 Stage 2 submission deadline: **December 18, 2026** (Europe/Sofia). Before implementing any phase, read [AGENTS.md](AGENTS.md) and its linked engineering documents. Start with [project requirements](docs/PROJECT_REQUIREMENTS.md), [development plan](docs/DEVELOPMENT_PLAN.md), and [implementation progress](docs/IMPLEMENTATION_PROGRESS.md).
@@ -8,7 +12,7 @@ The Stage 2 documents define the target Identity/Admission/Ranking services, YAR
 
 ## Admission configuration backend
 
-Phase 05 adds real administrator campaign/stage/school/program/class/subject/formula APIs and public SQL-backed catalog reads. Formula edits create versions; activated campaign configuration is protected and stage windows use explicit UTC/server time. See [endpoint contracts, rules and ER source](docs/ADMISSION_ADMINISTRATION.md). After a validated build/security setup, `python -u tools/verify_phase5.py` applies owned development migrations and verifies the actual HTTPS gateway flow. It retains synthetic local verification data. Admin React screens and real application/review/scoring/ranking workflows remain later phases; the current frontend still uses its labeled demo alias.
+Phase 05 adds real administrator campaign/stage/school/program/class/subject/formula APIs and public SQL-backed catalog reads. Formula edits create versions; activated campaign configuration is protected and stage windows use explicit UTC/server time. See [endpoint contracts, rules and ER source](docs/ADMISSION_ADMINISTRATION.md). After a validated build/security setup, `python -u tools/verify_phase5.py` applies owned development migrations and verifies the actual HTTPS gateway flow. It retains synthetic local verification data. Admin React screens and review/scoring/ranking workflows remain later phases; the current frontend still uses its labeled demo alias.
 
 ## Identity and infrastructure startup
 

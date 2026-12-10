@@ -1,5 +1,7 @@
 # Admission administration and public catalog
 
+Phase 06 update: [Candidate application contracts](CANDIDATE_APPLICATIONS.md) now implement submission/eligibility/private documents and immutable application revisions using this configuration. Reviewer handlers, genuine scoring and Ranking snapshots/publication remain later phases. The configuration-only claims below describe Phase 05 scope.
+
 Phase 05, 2026-12-10. This is the implemented configuration backend. It does not implement candidate submissions, reviews, score calculation, ranking, snapshots or result publication. Identity retains administrator/commission account management. [Progress](IMPLEMENTATION_PROGRESS.md) records actual commands/evidence; ADR-015 records the conservative history policy.
 
 ## API routes and permissions
@@ -75,7 +77,7 @@ Requests must contain an explicit UTC ISO timestamp ending in Z or +00:00. Offse
 | Time gate | Exact convention |
 | --- | --- |
 | submission | ApplicationsOpenUtc <= now < ApplicationsCloseUtc |
-| correction/resubmission | ReviewOpenUtc <= now < CorrectionDeadlineUtc, plus Returned/ownership/completeness checks in Phase 06 |
+| correction/resubmission | ReviewOpenUtc <= now < CorrectionDeadlineUtc, plus ReturnedForCorrection/ownership/completeness checks in Phase 06 |
 | review | ReviewOpenUtc <= now < ReviewCloseUtc, plus submitted/version checks in Phase 07 |
 | ranking availability | now >= RankingAvailableUtc; no execution is implemented here |
 | publication timing | now >= PublicationNotBeforeUtc is only a timing condition, never a published-result flag |
