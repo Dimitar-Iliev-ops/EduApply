@@ -5,6 +5,7 @@
 1. Read [requirements](docs/PROJECT_REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [business rules](docs/BUSINESS_RULES.md), [frontend guidelines](docs/FRONTEND_GUIDELINES.md), [development plan](docs/DEVELOPMENT_PLAN.md), [progress](docs/IMPLEMENTATION_PROGRESS.md), [decisions](docs/ARCHITECTURE_DECISIONS.md), and [testing guidelines](docs/TESTING_GUIDELINES.md).
    Also read the [verified repository audit](docs/REPOSITORY_AUDIT.md) and [requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md); keep their observed statuses/evidence current when implementing mapped requirements. Read [service contracts](docs/SERVICE_CONTRACTS.md) for Phase 02 conventions and the Admission-owned profile decision.
 2. Inspect Git status and relevant code. Preserve EduApply branding, working behavior, Stage 1 evidence, and user changes. Distinguish observed implementation from planned requirements. Resolve document conflicts explicitly and record decisions; do not silently invent behavior.
+   Read [authentication contracts and security operations](docs/AUTHENTICATION.md) before changing authentication, internal credentials or browser session clients.
    Read [infrastructure operations and verification limits](docs/INFRASTRUCTURE.md) before changing service configuration, migrations, containers or gateway behavior.
 3. Implement only the requested phase and necessary prerequisites. Update its evidence and unresolved issues. Never mark it complete until every acceptance criterion passes.
 

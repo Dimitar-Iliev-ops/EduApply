@@ -43,7 +43,7 @@ Select compatible supported versions and preserve `package-lock.json`. The basel
 
 ## Real data and integration
 
-Use the gateway-backed typed API client. Centralize ProblemDetails parsing, authentication expiry handling, cancellation and safe refresh behavior. Do not keep refresh tokens in persistent browser storage without the documented security decision required by Phase 04. Client validation improves feedback; backend validation remains authoritative.
+Use the gateway-backed typed API client. Centralize ProblemDetails parsing, authentication expiry handling, cancellation and safe refresh behavior. Follow [the Phase 04 session protocol](AUTHENTICATION.md): memory-only access tokens, server-managed Secure HttpOnly refresh cookies, CSRF headers, HTTPS same-origin requests and single-flight refresh across tabs. Never store either token in localStorage. Refresh/logout require an anonymous CSRF token; change-password requires a token fetched with the current access identity. Client validation improves feedback; backend validation remains authoritative.
 
 Dashboard statistics must come from authorized real APIs with clear scope and empty/error states. Do not hardcode counts, fabricate testimonials, expose decorative nonfunctional buttons, or present starter demo data as operational admissions. Keep existing examples clearly labeled until real endpoints replace them. Add a visible action only when its required behavior and failure handling are implemented.
 

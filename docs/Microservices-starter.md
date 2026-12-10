@@ -1,6 +1,6 @@
 # Начална микросървисна структура (historical starter)
 
-Phase 02 supersedes the startup paths below: the old starter projects were replaced, React moved to `src/frontend`, and Admission preserves the catalog/application health aliases. Use the current [README](../README.md#current-phase-02-startup) and [service contracts](SERVICE_CONTRACTS.md). The following describes the earlier starter, not current commands.
+Phase 02 supersedes the startup paths below: the old starter projects were replaced, React moved to `src/frontend`, and Admission preserves the catalog/application health aliases. Use the current [README](../README.md#native-development-and-regression-startup) and [service contracts](SERVICE_CONTRACTS.md). The following describes the earlier starter, not current commands.
 
 EduApply запазва съществуващото MVC приложение с Identity, SQL Server и миграциите му. Новият React интерфейс и трите .NET 8 услуги се стартират отделно и могат да се разглеждат без SQL Server. Демото показва само публични примерни данни.
 

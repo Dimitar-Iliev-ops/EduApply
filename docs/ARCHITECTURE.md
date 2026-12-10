@@ -20,6 +20,14 @@ The legacy Web project references Services; Services references Data and Models.
 
 The historical schema combines identity, admission, ranking, enrollment, and notifications in one database. It cannot be reused as a shared database for the new services. Historical setup and verification are in [Concept.md](Concept.md), [Verification.md](Verification.md), and [Microservices-starter.md](Microservices-starter.md).
 
+## Phase 04 identity implementation (2026-12-10)
+
+Identity's API/BLL/DAL now implements registration, account/session management and canonical-role initialization. Basic UserProfile lives in Identity, while CandidateAdmissionProfile remains Admission-owned. Pending registration records drive authenticated idempotent profile provisioning/recovery; no cross-database queries or distributed transaction were introduced.
+
+Five-minute RS256 access JWTs are validated consistently at gateway/services, with live scoped HTTPS checks of account/version/session state for immediate revocation. Refresh rotation/reuse, CSRF, account/password changes and last-admin protection are real SQL-backed operations. Only Identity holds private signing credentials; recipients have its public key. [AUTHENTICATION.md](AUTHENTICATION.md) and ADR-014 are authoritative current contracts. Earlier Phase 02/03 descriptions of absent authentication and deny-all gateway behavior are historical, superseded here.
+
+Compose now uses TLS for internal/proxy hops, HTTPS Nginx, owner-specific private material and an additional Identity key volume (five named volumes total). Native HTTPS/YARP/SQL provisioning and restart/refresh/key persistence passed; Docker/Nginx/non-root-volume/SQL-auth execution remains an unresolved deployment gate. Stage 1 data/host/migrations and React branding remain preserved; no implicit account import/cookie cutover or future admission/ranking workflow is claimed.
+
 ## Phase 03 implementation (2026-12-09)
 
 [Infrastructure operations and evidence](INFRASTRUCTURE.md) describe Compose, credentials, migrations, routing and the environment exception. Configuration/topology, native EF migrations and local routing checks are verified. The Docker engine is unavailable: actual image builds, container isolation, SQL-auth bootstrap/permissions, mounted volume access and restart persistence remain unverified. This explicit exception was permitted by the Phase 03 request and remains a deployment gate, not a passed runtime claim.
@@ -34,7 +42,7 @@ Each DAL has its own factory, EF snapshot/history and initializer. Explicit --mi
 
 Compose defines frontend-network, services-network and three internal database networks; SQL ports are unpublished. Four persistent volumes cover SQL and private Admission files. Proxy IPs are fixed outside the dynamic service pool; forwarding trust must change with subnet changes. SQL/API health, completion-gated jobs, bounded connection retries, restart policies, 10 MiB body limits and finite proxy timeouts are configured. All five base image manifests are digest-pinned; image execution remains unverified.
 
-Nginx serves React and same-origin API requests through YARP; native Vite also uses YARP. Public ownership is explicit under /api/v1/identity, /api/v1/admission and /api/v1/ranking; auth aliases and demo reads remain. Candidate/commission/admin/ranking private namespaces fail closed with 401 until Phase 04. An unverified bearer header grants nothing. Internal paths are never proxied. Development exposes Swagger UI/owner OpenAPI; Production excludes them. Readiness requires applied migrations and upstream readiness, not just running processes.
+Nginx serves React and same-origin API requests through YARP; native Vite also uses YARP. Public ownership is explicit under /api/v1/identity, /api/v1/admission and /api/v1/ranking; auth aliases and demo reads remain. At Phase 03, private namespaces denied every caller. Phase 04 replaces that temporary gate with JWT/live-session validation; arbitrary bearer text still grants nothing. Internal paths are never proxied. Development exposes Swagger UI/owner OpenAPI; Production excludes them. Readiness requires applied migrations and upstream readiness, not just running processes.
 
 18 tests passed, including three temporary LocalDB schema creations, concurrent/replayed initializer serialization, migration/model consistency, profile uniqueness/UTC/retention, positive SQL readiness and safe cleanup. Gateway forwarding/rewrites/correlation/auth-denial/production diagnostics tests and real legacy/Web/API/Vite smoke passed. LocalDB uses Windows authentication on one server and does not establish three-container network/credential/volume behavior. No temporary test database remains.
 
@@ -130,7 +138,7 @@ Use subject and domain IDs by value across services, never shared EF entities or
 
 ## Cross-cutting security and data
 
-JWT signature, issuer, audience and lifetime validation, refresh-token rotation/revocation/reuse handling, role checks and resource ownership are enforced server-side. Choose and document browser token transport in Phase 04; persistent browser storage for refresh tokens is not an assumed default. Protect cookie-based mutations against CSRF when applicable, restrict CORS, and enforce HTTPS for deployed communication. Service credentials must not become browser credentials.
+JWT signature, issuer, audience and lifetime validation, refresh-token rotation/revocation/reuse handling, role checks and resource ownership are enforced server-side. ADR-014 chooses Secure HttpOnly refresh cookies and memory-only access tokens; see AUTHENTICATION.md. Protect cookie-based mutations against CSRF when applicable, restrict CORS, and enforce HTTPS for deployed communication. Service credentials must not become browser credentials.
 
 Use decimal throughout score computation, explicit EF precision, validated declarative formulas, UTC timestamps, and Europe/Sofia user-facing dates. Audit review, configuration, ranking and publication changes without logging credentials or document contents. Preserve historical snapshots even if source configuration changes. Exact precision/rounding, stage carry-over, publication visibility, and retention decisions remain tracked in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md).
 

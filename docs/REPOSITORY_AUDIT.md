@@ -1,5 +1,8 @@
 # EduApply repository audit — Phase 01
 
+Current implementation delta, 2026-12-10: Phase 04 now implements SQL-backed Identity/auth/admin accounts, Admission profile provisioning/recovery, cross-service JWT/live-session checks and scoped HTTPS. Native Kestrel/YARP/SQL restart persistence is verified. Original Phase 01 findings below remain historical; [AUTHENTICATION.md](AUTHENTICATION.md), [progress](IMPLEMENTATION_PROGRESS.md) and current traceability describe delivered scope. No Stage 1 account import/cookie cutover occurred. Docker/Nginx/SQL-auth/volume and SMTP execution remain unverified.
+
+
 Audit date: 2026-12-09, Europe/Sofia. Starting revision: `54e7afb`, branch `microservices-starter`, clean working tree. Scope: inspection, verification and planning, not architecture implementation. Stage 1 remains successfully completed. No separate teacher rubric was supplied; the requirement source is the user-provided Phase 00/01 instructions and the preserved academic documentation.
 
 ## Executive assessment

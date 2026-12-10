@@ -6,7 +6,7 @@ Stage 2 submission deadline: **December 18, 2026** (Europe/Sofia). Before implem
 
 The Stage 2 documents define the target Identity/Admission/Ranking services, YARP gateway, React frontend and three owned SQL Server databases. The Bulgarian Stage 1 and starter documentation below describes the preserved baseline, not completed Stage 2 functionality. Phase 02 adds the service layers, typed contracts and tests while preserving the original MVC application. The runtime support constraint and required upgrade planning are recorded in [ADR-008](docs/ARCHITECTURE_DECISIONS.md#adr-008--runtime-preservation-and-support-conflict).
 
-## Phase 03 Docker startup
+## Identity and infrastructure startup
 
 The database, Compose and gateway foundation is implemented. **The Docker engine is unavailable here**, so image builds, runtime isolation/health and volume restart persistence remain unverified. Local SQL migration and gateway/runtime checks passed; no running container stack is claimed.
 
@@ -14,17 +14,18 @@ Required: a running Linux x64 Docker engine with Compose and enough memory for t
 
 ```powershell
 ./tools/Initialize-Environment.ps1
+./tools/Initialize-Security.ps1
 docker compose config --quiet
 python tools/verify_compose.py
 docker compose up --build --detach
 docker compose ps --all
 ```
 
-The initializer generates ignored local credentials or preserves an existing .env without displaying its values. After successful startup, open http://localhost:8080/ (React/same-origin API), http://localhost:8080/swagger/index.html (Development only), or http://localhost:8081/health/ready. Three one-shot EF jobs initialize IdentityDb, AdmissionDb and RankingDb before their APIs start; runtime APIs receive no migration credential. Four named volumes retain SQL and protected document storage. SQL ports are unpublished by default.
+The initializer generates ignored local credentials or preserves an existing .env without displaying its values. After successful startup, open https://localhost:8443/ (React/same-origin API), https://localhost:8443/swagger/index.html (Development only), or http://localhost:8081/health/ready. Three one-shot EF jobs initialize IdentityDb, AdmissionDb and RankingDb before their APIs start; runtime APIs receive no migration credential. Five named volumes retain SQL, protected document storage and encrypted Identity keys. Development TLS certificates require deliberate local trust; HTTP frontend redirects to HTTPS. SQL ports are unpublished by default.
 
 See [environment, migrations, URLs, logs, SSMS, safe shutdown and troubleshooting](docs/INFRASTRUCTURE.md). Normal stop/down retains volumes; do not remove volumes for routine restart. Validated project changes are committed and pushed after every phase under the user's standing authorization.
 
-## Current Phase 02 startup
+## Native development and regression startup
 
 These native commands preserve the Stage 1 regression host and run the APIs without Compose. The Phase 03 section above is the full infrastructure startup path.
 
@@ -50,7 +51,9 @@ dotnet run --project src/gateway/EduApply.Gateway --launch-profile local
 npm --prefix src/frontend run dev
 ```
 
-Ports: Identity 5211, Admission 5201, Ranking 5203, gateway 5210, React 5173. APIs provide `/health/live`, `/health/ready`, Development `/openapi/v1.json` and Swagger UI. Readiness is 503 without configured/migrated reachable databases; gateway readiness also checks its upstreams. Regular API startup does not migrate; explicit Phase 03 migration jobs do. Demo catalog aliases are preserved; registration/JWT, admission workflows and ranking remain later phases. YARP forwards implemented public routes and rejects internal paths; protected future routes deny access until Phase 04 authentication.
+Ports: Identity 5211, Admission 5201, Ranking 5203, gateway 5210, React 5173. APIs provide `/health/live`, `/health/ready`, Development `/openapi/v1.json` and Swagger UI. Readiness is 503 without configured/migrated reachable databases; gateway readiness also checks its upstreams. Regular API startup does not migrate; explicit Phase 03 migration jobs do. Demo catalog aliases are preserved. Phase 04 implements registration/provisioning recovery, JWT/refresh/password flows and administrator account management. YARP validates protected access and rejects internal paths; admission workflows and ranking remain later phases. The HTTP demo commands above do not enable browser authentication.
+
+For authenticated native development, first run `./tools/Initialize-Security.ps1`; in separate shells dot-source `tools/Use-AuthenticationEnvironment.ps1 -Service identity` (or admission/ranking/gateway) and run the owner's API with `--no-launch-profile`. HTTPS ports are 7211/7201/7203/7210. `python -u tools/verify_phase4.py` applies owned development migrations and verifies actual TLS/YARP/SQL authentication plus Identity restart/session persistence. It retains synthetic test accounts. Read [API contracts and security operations](docs/AUTHENTICATION.md) for CSRF/cookies, initialization, recovery, password reset and key handling. No password-reset email delivery is claimed without configured SMTP; default is disabled or private native development outbox.
 
 The preserved MVC application still uses its existing LocalDB/User Secrets configuration. With that original fixture available, `python tools/verify_phase2.py` runs actual service/frontend hosts and Stage 1 smoke checks without seed/schema/application writes. See [service contracts](docs/SERVICE_CONTRACTS.md), [architecture](docs/ARCHITECTURE.md) and [progress](docs/IMPLEMENTATION_PROGRESS.md) for boundaries and evidence.
 

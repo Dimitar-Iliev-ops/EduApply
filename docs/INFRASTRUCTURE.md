@@ -1,6 +1,6 @@
-# Phase 03 infrastructure and startup
+# EduApply infrastructure and startup
 
-Implemented 2026-12-09. Compose configuration and local SQL/gateway tests pass. **Docker engine execution is unavailable on the audited host**: image build/pull, actual container health, packet/credential isolation, mounted document permissions and persistence across container restart remain unverified. No containers were started successfully and no deployment is claimed. This is the explicit Docker-unavailable exception in the Phase 03 request, not evidence that container acceptance checks passed.
+Implemented Phase 03, updated Phase 04 (2026-12-10). Compose configuration and local SQL/gateway tests pass. **Docker engine execution is unavailable on the audited host**: image build/pull, actual container health, packet/credential isolation, mounted document permissions and persistence across container restart remain unverified. No containers were started successfully and no deployment is claimed. This is the explicit Docker-unavailable exception in the Phase 03 request, not evidence that container acceptance checks passed.
 
 ## Prerequisites and environment
 
@@ -10,6 +10,7 @@ From the repository root:
 
 ```powershell
 ./tools/Initialize-Environment.ps1
+./tools/Initialize-Security.ps1
 docker compose config --quiet
 python tools/verify_compose.py
 docker compose up --build --detach
@@ -17,6 +18,8 @@ docker compose ps --all
 ```
 
 The initializer creates an ignored `.env` with six distinct random migration/runtime passwords and local settings; values are never displayed or overwritten. If `.env` already exists, preserve it and edit deliberately. `.env.example` contains documented placeholders only. Do not copy its placeholder passwords unchanged into a runnable deployment. For manually supplied values, avoid characters requiring connection-string/Compose escaping; the generator uses safe random alphanumerics. Never paste `.env` or expanded `docker compose config` output into Git/issues/chat; `--quiet` and verify_compose.py do not display expanded secrets.
+
+Phase 04 additionally creates ignored per-owner RSA/public-key, scoped credential and TLS configuration through Initialize-Security.ps1. Read [authentication/security operations](AUTHENTICATION.md) before changing these files. Identity alone receives its signing key; recipients hold scoped credential hashes. This helper preserves existing material, applies Windows ACLs and does not display secrets. Replace development certificates/configuration for production; the Production override includes migration jobs and disables development seeding there.
 
 Every completed development phase must commit and push its validated changes under the user's standing authorization. Private settings, documents, backups and generated dependencies remain excluded from Git and build context.
 
@@ -27,12 +30,14 @@ Every completed development phase must commit and push its validated changes und
 | identity-db | IdentityDb | identity-db-network; identity-data |
 | admission-db | AdmissionDb | admission-db-network; admission-data |
 | ranking-db | RankingDb | ranking-db-network; ranking-data |
-| identity-api | IdentityDb only | services-network + identity-db-network |
+| identity-api | IdentityDb only | services-network + identity-db-network; owner TLS mount and identity-keys |
 | admission-api | AdmissionDb only | services-network + admission-db-network; candidate-documents at /var/lib/eduapply/documents |
 | ranking-api | RankingDb only | services-network + ranking-db-network |
 | identity/admission/ranking-migrate | Owning schema/login initialization only; exit after completion | Only its own database network; admin credential absent from runtime API |
 | api-gateway | YARP, public prefix routing and readiness aggregation | frontend-network + services-network; no database network |
 | frontend | Built React app served by Nginx; same-origin API proxy | frontend-network only; no document/database volume |
+
+Five persistent named volumes now include identity-keys for encrypted antiforgery/reset keys; it is mounted only in Identity. Per-owner TLS material is mounted read-only. Nginx verifies gateway HTTPS; gateway verifies owner TLS; business REST and session checks use scoped authenticated HTTPS. Docker execution/mount permissions remain unverified.
 
 There are eight long-running service definitions and three one-shot migration jobs. SQL ports are not published by default. Each SQL server sees only its owning API/job on its private network. Target APIs never use the legacy combined database. The source MVC application is retained as a separate native regression host, not included in this target stack or connected to its databases.
 
@@ -42,19 +47,21 @@ The frontend network uses 172.30.0.0/24 (gateway .2, Nginx .3); services-network
 
 | URL | Behavior |
 | --- | --- |
-| http://localhost:8080/ | React through Nginx |
-| http://localhost:8080/api/catalog/campaigns | Preserved explicitly labeled demo catalog through Nginx → YARP → Admission |
-| http://localhost:8080/api/v1/admission/campaigns?page=1&pageSize=20 | Paginated versioned demo read through the same chain |
+| https://localhost:8443/ | React through Nginx |
+| https://localhost:8443/api/catalog/campaigns | Preserved explicitly labeled demo catalog through Nginx → YARP → Admission |
+| https://localhost:8443/api/v1/admission/campaigns?page=1&pageSize=20 | Paginated versioned demo read through the same chain |
 | http://localhost:8081/health/live | Gateway process liveness |
 | http://localhost:8081/health/ready | Configured gateway plus all three owning API readiness checks |
-| http://localhost:8080/swagger/index.html | Development gateway Swagger UI with three service documents |
-| http://localhost:8080/docs/identity/openapi.json | Development Identity OpenAPI; substitute admission/ranking for the other owners |
+| https://localhost:8443/swagger/index.html | Development gateway Swagger UI with three service documents |
+| https://localhost:8443/docs/identity/openapi.json | Development Identity OpenAPI; substitute admission/ranking for the other owners |
+
+The frontend HTTP port 8080 redirects to local HTTPS 8443, except its health endpoint. Generated certificates are self-signed; deliberate browser trust of the specific public certificate is a development step. Gateway 8081 HTTP remains for diagnostics/public demo reads; sensitive routes reject HTTP.
 
 Host publications bind to 127.0.0.1. Change FRONTEND_PORT/GATEWAY_PORT and GATEWAY_ALLOWED_HOSTS in local configuration if necessary. The user's browser uses same-origin `/api/...` relative URLs; internal names such as admission-api are used only inside Nginx/YARP, never as browser API addresses. Native Vite proxies `/api`, `/docs` and `/swagger` to localhost:5210, also through YARP.
 
-Public routes include POST auth actions under `/api/v1/identity/{login,register,refresh,logout}` and equivalent `/api/auth/...` aliases, safe GET catalog reads, and compatibility process health. These auth operations are reserved routes; their server workflows remain Phase 04 and currently return 404. Candidate `/api/v1/admission/me/...`, commission `/api/v1/admission/reviews/...`, Admission administration, Identity account/commission management and Ranking operations use explicit owner prefixes. Protected catch-all routes currently return 401 even when an arbitrary bearer header is supplied. Phase 04 must replace this fail-closed boundary with verified JWT/role/ownership integration in both gateway and services.
+Public auth routes and administrator account endpoints now operate through Identity; [AUTHENTICATION.md](AUTHENTICATION.md) lists request/response/security contracts. Gateway protected routes validate RS256 issuer/audience/signature/expiry and live account/session status; owner APIs/BLL enforce their own role/scope permissions. Public catalog reads and compatibility health aliases remain. Other candidate/commission/administrative admission/ranking workflows remain future phases.
 
-`/internal/*` is never proxied publicly; Nginx and YARP reject it. No broad unrestricted API or internal catch-all exists. Internal authenticated REST producer endpoints remain later work.
+`/internal/*` is never proxied publicly; Nginx/YARP reject it. Direct Admission profile provisioning and Identity lookup/session-status endpoints additionally require their specific internal credentials/scopes, even inside Docker networks. No broad unrestricted API or internal catch-all exists.
 
 ## EF migrations and database credentials
 
@@ -66,9 +73,11 @@ Baselines are generated EF Core migrations in each owning DAL, not manual SQL sc
 | Admission | 20261209150302_InitialBaseline | CandidateAdmissionProfile; unique IdentitySubjectId, bounded names, UTC CreatedUtc |
 | Ranking | 20261209150308_InitialBaseline | Empty owned domain baseline and EF history; no invented score/run data before Phases 08–09 |
 
+Phase 04 adds `20261210064558_IdentityAuthentication` after Identity InitialBaseline: account state/version, basic profiles, hashed refresh families, authentication audit and unique normalized emails. Inspect duplicate email/role/profile conflicts before importing any nonempty source. Owner --migrate now also initializes canonical Identity roles and optional Development-only env accounts. No public admin bootstrap or implicit legacy import exists.
+
 The demo catalog is still an explicitly labeled in-memory read; it was not silently converted to fake persisted admissions. New catalog/workflow/formula/run entities arrive through domain-specific migrations in later phases. No scores exist in the baseline, so decimal precision is applied when actual score fields are introduced. The legacy InitialCreate and its source database remain unchanged; no implicit import or seed is performed.
 
-Normal API startup does not migrate. Compose starts each owner's SQL health check, then its migration job (`--migrate`), then its API, gateway, and frontend. Each migration job uses only its owning admin connection, takes an exclusive SQL session application lock in master covering database creation/migrations/login setup, and applies EF MigrateAsync. EF's own migration lock/history also remains active. Startup connection retries are bounded to five attempts with two-second delays; SQL connection retry settings are bounded too. HTTP writes are not retried automatically.
+Normal API startup does not migrate. Compose starts each owner's SQL health check, then its migration job (`--migrate`), then its API, gateway, and frontend. Each migration job uses only its owning admin connection, takes an exclusive SQL session application lock in master covering database creation/migrations/login setup, and applies EF MigrateAsync. Identity then performs idempotent data-only role initialization. EF's own migration lock/history also remains active. Startup connection retries are bounded to five attempts with two-second delays; SQL connection retry settings are bounded too. HTTP writes are not retried automatically.
 
 After schema migration, the job creates a distinct owning SQL login/user if missing, grants runtime data-reader/data-writer roles and denies writes to EF migration history. Principal creation is parameterized/quoted administrative C# bootstrap, not a replacement SQL schema initialization script. Runtime APIs have no SA/migration connection or schema permission. Existing passwords are not overwritten automatically; an incorrect supplied credential fails the job and blocks API startup. Credential rotation needs an explicit managed operation.
 
@@ -82,7 +91,7 @@ docker compose run --rm identity-migrate
 docker compose up --detach identity-api
 ```
 
-Substitute admission/ranking as appropriate. Do not scale multiple migration jobs as a routine deployment strategy. The native SQL concurrency test verified two simultaneous owner initializers serialize, apply one migration, and preserve a row on replay. LocalDB verification used Windows authentication; container SQL-auth login provisioning/permissions still need actual Docker verification.
+Substitute admission/ranking as appropriate. Do not scale multiple migration jobs as a routine deployment strategy. The native SQL concurrency test verified two simultaneous owner initializers serialize, apply all current owned migrations, and preserve a row on replay. LocalDB verification used Windows authentication; container SQL-auth login provisioning/permissions still need actual Docker verification.
 
 Design-time commands (from the root with the required SDK):
 
@@ -133,3 +142,9 @@ Base image manifest digests were resolved from MCR/Docker Hub and pinned on 2026
 - Run `python tools/verify_compose.py` for secret-safe topology checks. The executable local regression tool is `python tools/verify_phase2.py`; it now exercises the frontend through YARP as well as original Stage 1 behavior.
 
 On a working Linux engine, still run image builds/startup; inspect all eight long-running health states and three job exit codes; verify own-SQL credentials and peer/gateway SQL denial; check real Swagger/catalog routing and forwarded headers/body limits; write a synthetic candidate file/profile, perform normal database/API container restarts and confirm the same row/file survives; verify runtime credentials cannot alter schema/history and non-root private-volume access works. Remove only the synthetic fixtures you created. Record results before claiming container isolation/persistence or production readiness. No such checks are marked passed in this phase's current evidence.
+
+## Native Phase 04 authentication verification
+
+Run `./tools/Initialize-Security.ps1`, select the SDK, build, then `python -u tools/verify_phase4.py`. The harness applies IdentityDb/AdmissionDb/RankingDb migrations through owner jobs, starts real HTTPS services/gateway, verifies Candidate provisioning/login/permissions, restarts Identity and verifies persistent encrypted keys/session refresh/logout. Synthetic accounts remain in those development databases as persistence evidence. Stage 1 is untouched. Native HTTPS ports are Identity 7211, Admission 7201, Ranking 7203, gateway 7210. The native environment helper loads only the selected owner's private settings; full instructions are in AUTHENTICATION.md.
+
+Native TLS/LocalDB success does not establish Nginx/containers/non-root bind permissions/SQL-auth/network isolation or container restart persistence. The Docker engine remains unavailable. Default password-reset delivery is disabled; real SMTP is unconfigured and unverified. Do not claim production readiness from a configuration-only Production override.

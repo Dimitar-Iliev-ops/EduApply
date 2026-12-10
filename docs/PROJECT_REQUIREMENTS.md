@@ -68,3 +68,5 @@ The chapter must describe implemented behavior, identify remaining limitations, 
 ## Completion and change control
 
 All phase acceptance criteria and applicable tests must pass before completion is recorded. Each phase records status, actual features, evidence, architectural decisions, unresolved issues, and relevant commits. The deadline never justifies removing mandatory requirements or declaring incomplete work finished. Record any schedule risk explicitly. Local commits must be small, meaningful, validated, and honest; never discard user changes or push without explicit authorization.
+
+Phase 04 security and account API contracts are recorded in [AUTHENTICATION.md](AUTHENTICATION.md) and ADR-014. These decisions implement the required authentication stack; later frontend work must use their HTTPS/cookie/CSRF/single-flight protocol. Stage 1 cutover and Docker/SMTP operational evidence remain separate recorded gates.
