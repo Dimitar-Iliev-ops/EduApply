@@ -1,6 +1,12 @@
 # EduApply infrastructure and startup
 
-Implemented Phase 03, updated Phase 04 (2026-12-10). Compose configuration and local SQL/gateway tests pass. **Docker engine execution is unavailable on the audited host**: image build/pull, actual container health, packet/credential isolation, mounted document permissions and persistence across container restart remain unverified. No containers were started successfully and no deployment is claimed. This is the explicit Docker-unavailable exception in the Phase 03 request, not evidence that container acceptance checks passed.
+Implemented Phase 03, updated through Phase 05 (2026-12-10). Compose configuration and local SQL/gateway tests pass. **Docker engine execution is unavailable on the audited host**: image build/pull, actual container health, packet/credential isolation, mounted document permissions and persistence across container restart remain unverified. No containers were started successfully and no deployment is claimed. This is the explicit Docker-unavailable exception in the Phase 03 request, not evidence that container acceptance checks passed.
+
+## Phase 05 configuration schema and native verification
+
+Admission adds 20261210083057_AdmissionConfiguration after its profile baseline: nine configuration/audit tables with retained references, checks, composite keys, rowVersion and immutable formula-family versions. Apply with the owning --migrate job; never replace the original Stage 1 migration/database. No reference data is silently seeded. Operational public endpoints return empty data until an administrator configures and activates a campaign.
+
+After a validated build and private security setup, `python -u tools/verify_phase5.py` migrates the three owned development databases and verifies actual TLS/YARP admin APIs, public visibility, frozen class changes, formula versioning and OpenAPI. It creates or reuses a synthetic local smoke administrator with a random password kept only in the ACL-protected ignored security directory; no credentials are printed. Synthetic development configuration remains as persistence evidence. The harness stops only its own processes. Docker/Nginx/SQL-auth/container volume/network checks remain unverified. Exact contracts/limits are in [ADMISSION_ADMINISTRATION.md](ADMISSION_ADMINISTRATION.md).
 
 ## Prerequisites and environment
 
@@ -49,7 +55,7 @@ The frontend network uses 172.30.0.0/24 (gateway .2, Nginx .3); services-network
 | --- | --- |
 | https://localhost:8443/ | React through Nginx |
 | https://localhost:8443/api/catalog/campaigns | Preserved explicitly labeled demo catalog through Nginx → YARP → Admission |
-| https://localhost:8443/api/v1/admission/campaigns?page=1&pageSize=20 | Paginated versioned demo read through the same chain |
+| https://localhost:8443/api/v1/admission/campaigns?page=1&pageSize=20 | Phase 05 SQL-backed active campaign/date page; empty until configuration is activated |
 | http://localhost:8081/health/live | Gateway process liveness |
 | http://localhost:8081/health/ready | Configured gateway plus all three owning API readiness checks |
 | https://localhost:8443/swagger/index.html | Development gateway Swagger UI with three service documents |

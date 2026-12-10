@@ -1,5 +1,17 @@
 # EduApply business rules
 
+## Implemented Phase 05 configuration and time rules
+
+[Admission administration contracts](ADMISSION_ADMINISTRATION.md) and ADR-015 define the current backend. All seven admin resources require Administrator in API/BLL, validated references, rowVersion and a local entity/audit transaction. Names/codes/ranges/unique scopes are validated; deletion is not exposed. Programs belong to schools and composite database FKs prevent mismatched classes. Subjects include configurable exam/grade scales; optional class eligibility points to a subject plus a minimum on that scale.
+
+Campaigns start Draft. Activation requires a complete valid active graph and contiguous stages from 1, no later than the first opening. Activation freezes configuration, including class capacity/formula assignments, to protect future submitted/published history; structural changes need a new campaign. Draft may archive directly; Active may archive only after configured publication timing gates. Archive never deletes history or claims that ranking was executed/published. Actual run/publication checks remain Phase 09.
+
+Stage UTC chronology is application open < close <= review open < correction deadline <= review close <= ranking availability <= publication timing. Submission is [open,close), correction [review open,correction deadline), review [review open,review close); ranking/publication timing are inclusive lower bounds. TimeProvider is authoritative. Phase 06/07 must additionally enforce ownership, completeness and application state; these time flags alone grant no operation. Display Europe/Sofia; do not accept unqualified/local timestamp inputs. PublicationTimeReached does not expose results.
+
+Formula versions are append-only content, with distinct primary IDs within a DefinitionId family; existing classes never move to a new version automatically. Required ordered subject components and coefficients are validated decimal data. Subject code/range/type freeze once referenced. The current allowlisted schema reserves WeightedExams and NormalizedWeightedExams for actual Phase 08 strategies; no calculation is claimed. Rounding/maxima/normalization must be mathematically validated in Phase 08, and complete frozen metadata included in Phase 09 snapshots. The proposed equal-score policy remains unapproved and unchanged.
+
+Public operational endpoints expose only active campaigns and configuration offered by active classes, with dates and configured seat capacities. They contain no candidate/profile/document/audit data or rowVersion. An unassigned formula/school and draft/archived campaign are not public. The old explicitly labeled demo alias remains separate. These are configuration features, not completed Candidate, Commission or Ranking workflows.
+
 These rules define the Stage 2 target. They are project-specific requirements, not a claim of compliance with official Bulgarian admission legislation. Observed gaps and proposed choices remain visible in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md).
 
 ## Roles, registration, and access

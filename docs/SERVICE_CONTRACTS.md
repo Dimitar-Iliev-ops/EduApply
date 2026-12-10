@@ -1,5 +1,7 @@
 # Service contracts and engineering conventions
 
+Phase 05 current contract: [admission administration/public catalog](ADMISSION_ADMINISTRATION.md) now implements SQL-backed configuration CRUD, immutable formula versions, controlled-clock dates, audit and rowVersion. Safe public versioned campaign/school/program/class/subject/formula lists/details are operational; the labeled demo remains only on its compatibility alias. Identity account APIs are unchanged. Reserved scoring/snapshot DTOs below remain future consumer scaffolds and must be aligned with these structured definitions before Phase 08/09 producer implementation.
+
 Current Phase 04 authentication/provisioning/session endpoints are implemented and verified with owning SQL databases. [AUTHENTICATION.md](AUTHENTICATION.md) is authoritative for their actual contracts, HTTPS, cookies/CSRF, roles, credential scopes, recovery and operational limits. Earlier Phase 02/03 endpoint absence and deny-all-auth statements below are historical where explicitly identified; scoring/ranking producers remain future work.
 
 

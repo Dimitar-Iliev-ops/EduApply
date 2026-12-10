@@ -1,3 +1,6 @@
+using EduApply.Admission.DAL.Configuration;
+using EduApply.Admission.BLL.Administration;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using EduApply.ServiceDefaults;
 using EduApply.Admission.BLL.Communication;
 using EduApply.Admission.DAL;
@@ -12,6 +15,27 @@ public static class DependencyInjection
     public static IServiceCollection AddAdmissionBusiness(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddAdmissionPersistence(configuration);
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<ConfigurationUnitOfWork>();
+        services.AddScoped<ConfigurationGuard>();
+        services.AddScoped<StageSchedule>();
+        services.AddScoped<PublicCatalogStore>();
+        services.AddScoped<Catalog.IPublicAdmissionCatalog, Catalog.PublicAdmissionCatalog>();
+        services.AddScoped<CampaignConfigurationStore>();
+        services.AddScoped<StageConfigurationStore>();
+        services.AddScoped<SchoolConfigurationStore>();
+        services.AddScoped<ProgramConfigurationStore>();
+        services.AddScoped<ClassConfigurationStore>();
+        services.AddScoped<SubjectConfigurationStore>();
+        services.AddScoped<FormulaConfigurationStore>();
+        services.AddScoped<ICampaignAdministrationService, CampaignAdministrationService>();
+        services.AddScoped<IStageAdministrationService, StageAdministrationService>();
+        services.AddScoped<ISchoolAdministrationService, SchoolAdministrationService>();
+        services.AddScoped<IProgramAdministrationService, ProgramAdministrationService>();
+        services.AddScoped<IClassAdministrationService, ClassAdministrationService>();
+        services.AddScoped<ISubjectAdministrationService, SubjectAdministrationService>();
+        services.AddScoped<IFormulaAdministrationService, FormulaAdministrationService>();
+
         services.AddScoped<CandidateProfileStore>();
         services.AddScoped<Profiles.ICandidateProfileService, Profiles.CandidateProfileService>();
         services.AddScoped<DemoCatalogReader>();

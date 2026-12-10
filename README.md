@@ -6,6 +6,10 @@ Stage 2 submission deadline: **December 18, 2026** (Europe/Sofia). Before implem
 
 The Stage 2 documents define the target Identity/Admission/Ranking services, YARP gateway, React frontend and three owned SQL Server databases. The Bulgarian Stage 1 and starter documentation below describes the preserved baseline, not completed Stage 2 functionality. Phase 02 adds the service layers, typed contracts and tests while preserving the original MVC application. The runtime support constraint and required upgrade planning are recorded in [ADR-008](docs/ARCHITECTURE_DECISIONS.md#adr-008--runtime-preservation-and-support-conflict).
 
+## Admission configuration backend
+
+Phase 05 adds real administrator campaign/stage/school/program/class/subject/formula APIs and public SQL-backed catalog reads. Formula edits create versions; activated campaign configuration is protected and stage windows use explicit UTC/server time. See [endpoint contracts, rules and ER source](docs/ADMISSION_ADMINISTRATION.md). After a validated build/security setup, `python -u tools/verify_phase5.py` applies owned development migrations and verifies the actual HTTPS gateway flow. It retains synthetic local verification data. Admin React screens and real application/review/scoring/ranking workflows remain later phases; the current frontend still uses its labeled demo alias.
+
 ## Identity and infrastructure startup
 
 The database, Compose and gateway foundation is implemented. **The Docker engine is unavailable here**, so image builds, runtime isolation/health and volume restart persistence remain unverified. Local SQL migration and gateway/runtime checks passed; no running container stack is claimed.

@@ -1,0 +1,115 @@
+erDiagram
+    AdmissionCampaigns ||--o{ AdmissionStages : schedules
+    AdmissionCampaigns ||--o{ SchoolClasses : offers
+    Schools ||--o{ EducationalPrograms : provides
+    Schools ||--o{ SchoolClasses : hosts
+    EducationalPrograms ||--o{ SchoolClasses : program_and_school_match
+    ScoreFormulas ||--o{ SchoolClasses : pinned_version
+    ScoreFormulas ||--|{ ScoreFormulaComponents : required_inputs
+    ExamSubjects ||--o{ ScoreFormulaComponents : supplies_scale
+    ExamSubjects o|--o{ SchoolClasses : optional_eligibility
+    AdmissionCampaigns {
+        int Id PK
+        string Name
+        int AcademicYearStart
+        string AdmissionInformation
+        string Status
+        datetimeoffset ConfigurationLockedUtc
+        rowversion RowVersion
+    }
+    AdmissionStages {
+        int Id PK
+        int CampaignId FK
+        string Name
+        int Sequence "unique per campaign"
+        datetimeoffset ApplicationsOpenUtc
+        datetimeoffset ApplicationsCloseUtc
+        datetimeoffset ReviewOpenUtc
+        datetimeoffset CorrectionDeadlineUtc
+        datetimeoffset ReviewCloseUtc
+        datetimeoffset RankingAvailableUtc
+        datetimeoffset PublicationNotBeforeUtc
+        rowversion RowVersion
+    }
+    Schools {
+        int Id PK
+        string Code UK
+        string Name
+        string City
+        string Description
+        bool IsActive
+        rowversion RowVersion
+    }
+    EducationalPrograms {
+        int Id PK
+        int SchoolId FK "alternate key with Id"
+        string Code "unique per school"
+        string Name
+        string Description
+        string Specialty
+        string StudyProfile
+        bool IsActive
+        rowversion RowVersion
+    }
+    SchoolClasses {
+        int Id PK
+        int CampaignId FK
+        int SchoolId FK
+        int ProgramId FK "composite ProgramId SchoolId"
+        int ScoreFormulaId FK
+        int EligibilitySubjectId FK "nullable"
+        decimal MinimumEligibilityScore "nullable"
+        string Code "unique per campaign"
+        string Name
+        string Description
+        int Capacity
+        bool IsActive
+        rowversion RowVersion
+    }
+    ExamSubjects {
+        int Id PK
+        string Code UK
+        string Name
+        decimal MinimumScore
+        decimal MaximumScore
+        string ResultType
+        bool IsActive
+        rowversion RowVersion
+    }
+    ScoreFormulas {
+        int Id PK
+        guid DefinitionId "unique together with Version"
+        int Version
+        string Name
+        string Description
+        string StrategyKey
+        decimal MaximumScore
+        int DecimalPlaces
+        string RoundingMode
+        bool IsActive
+        rowversion RowVersion
+    }
+    ScoreFormulaComponents {
+        int Id PK
+        int ScoreFormulaId FK
+        int SubjectId FK "unique per formula"
+        int Sequence "unique per formula"
+        decimal Coefficient
+        bool IsRequired
+    }
+    CandidateProfiles {
+        int Id PK
+        string IdentitySubjectId UK "external value, no cross-service FK"
+        string FullName
+        datetimeoffset CreatedUtc
+    }
+    AuditLogs {
+        long Id PK
+        string ActorId "external identity value"
+        string Operation
+        string ResourceType
+        string ResourceId "polymorphic value, no FK"
+        datetimeoffset CreatedUtc
+        string ChangeInformation
+        string CorrelationId
+    }

@@ -1,5 +1,7 @@
 # EduApply frontend guidelines
 
+Phase 05 adds the operational SQL catalog and administrator configuration contracts in [ADMISSION_ADMINISTRATION.md](ADMISSION_ADMINISTRATION.md). The current demo UI remains on its labeled compatibility alias. Future screens must use public DTOs, configured capacities, rowVersion conflict handling, new formula-version IDs and UTC/Europe-Sofia conversion; they must never treat publication timing as published results or invent remaining-seat counts.
+
 ## Identity, language, and quality
 
 Frontend quality is a major acceptance priority. Deliver a professional educational SaaS platform with coherent workflows and careful typography, spacing and feedback. Preserve **EduApply**, author attribution and existing branding. The React demo already uses green/teal accents, neutral green backgrounds and clean white panels in `src/frontend/src/index.css`; the MVC baseline uses teal/navy text in `src/EduApply.Web/wwwroot/css/site.css`. Carry these recognizable cues into shared tokens. Do not apply a new navy/blue identity merely because it was offered as a fallback for projects without branding.
