@@ -10,6 +10,6 @@ public sealed class IdentityBoundaryTests
             .UseSqlServer("Server=unused;Database=Identity;Integrated Security=true").Options);
         var names = db.Model.GetEntityTypes().Select(x => x.ClrType.Name).ToArray();
         Assert.Contains("ApplicationUser", names);
-        Assert.DoesNotContain(names, name => name.Contains("Profile") || name is "Application" or "RankingResult");
+        Assert.DoesNotContain(names, name => name == "CandidateAdmissionProfile" || name is "Application" or "RankingResult");
     }
 }

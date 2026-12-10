@@ -1,3 +1,4 @@
+using EduApply.ServiceDefaults.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
@@ -26,6 +27,7 @@ public static class ServiceExtensions
         services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
             context.ProblemDetails.Extensions["correlationId"] = context.HttpContext.TraceIdentifier);
         services.AddExceptionHandler<ApiExceptionHandler>();
+        services.AddPlatformSecurity(configuration ?? new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
         services.AddControllers(); // [ApiController] applies DataAnnotations validation and ValidationProblemDetails.
         services.AddOpenApi("v1");
         services.AddHealthChecks().AddCheck("process", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy(), ["live"]);
@@ -38,6 +40,22 @@ public static class ServiceExtensions
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseExceptionHandler();
         app.UseStatusCodePages();
+        app.Use(async (context, next) =>
+        {
+            var action = context.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>();
+            if (action is not null && !context.Request.IsHttps
+                && (context.Request.Path.StartsWithSegments("/internal")
+                    || context.Request.Path.StartsWithSegments("/api/auth")
+                    || context.Request.Path.StartsWithSegments("/api/v1/identity")
+                    || context.GetEndpoint()!.Metadata.GetOrderedMetadata<Microsoft.AspNetCore.Authorization.IAuthorizeData>().Count > 0))
+            {
+                await Results.Problem(statusCode: 400, title: "HTTPS is required.").ExecuteAsync(context);
+                return;
+            }
+            await next(context);
+        });
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapControllers();
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = check => check.Tags.Contains("live") });
         app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });

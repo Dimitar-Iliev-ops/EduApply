@@ -11,11 +11,17 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problems, ILogger
     {
         // Do not log exception messages: upstream errors can contain credentials or personal data.
         logger.LogError("Unhandled API failure of type {ExceptionType}", exception.GetType().Name);
-        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        var failure = exception as Security.ApiFailureException;
+        context.Response.StatusCode = failure?.Status ?? StatusCodes.Status500InternalServerError;
         return await problems.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = context,
-            ProblemDetails = new ProblemDetails { Status = 500, Title = "An unexpected error occurred." }
+            ProblemDetails = new ProblemDetails
+            {
+                Status = context.Response.StatusCode,
+                Title = failure?.Message ?? "An unexpected error occurred.",
+                Extensions = { ["code"] = failure?.Code ?? "unexpected_error" }
+            }
         });
     }
 }

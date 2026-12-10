@@ -26,9 +26,13 @@ public static class InternalApiTransport
             client.BaseAddress = options.BaseAddress;
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", options.BearerToken);
-        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        }).ConfigurePrimaryHttpMessageHandler(provider =>
         {
-            AllowAutoRedirect = false, UseCookies = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+            var settings = provider.GetRequiredService<IOptionsMonitor<InternalApiOptions>>().Get(name);
+            var handler = new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) };
+            if (!string.IsNullOrWhiteSpace(settings.ServerCertificateSha256))
+                handler.SslOptions.RemoteCertificateValidationCallback = Security.CertificateTrust.Pinned([settings.ServerCertificateSha256]);
+            return handler;
         }).AddHttpMessageHandler<InternalCorrelationHandler>().RedactLoggedHeaders(["Authorization"]);
         // Intentionally no automatic retries, especially for provisioning/snapshot/preview POSTs.
         return services;

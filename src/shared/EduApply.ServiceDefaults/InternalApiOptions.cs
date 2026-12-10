@@ -8,4 +8,5 @@ public sealed class InternalApiOptions
     public Uri? BaseAddress { get; set; }
     [Range(1, 60)] public int TimeoutSeconds { get; set; } = 10;
     public string? BearerToken { get; set; }
+    public string? ServerCertificateSha256 { get; set; }
 }
