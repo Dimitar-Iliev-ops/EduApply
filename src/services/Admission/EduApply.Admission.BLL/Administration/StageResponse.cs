@@ -1,0 +1,2 @@
+namespace EduApply.Admission.BLL.Administration;
+public sealed record StageResponse(int Id, int CampaignId, string Name, int Sequence, DateTimeOffset ApplicationsOpenUtc, DateTimeOffset ApplicationsCloseUtc, DateTimeOffset ReviewOpenUtc, DateTimeOffset CorrectionDeadlineUtc, DateTimeOffset ReviewCloseUtc, DateTimeOffset RankingAvailableUtc, DateTimeOffset PublicationNotBeforeUtc, StageWindowResponse Window, string RowVersion);

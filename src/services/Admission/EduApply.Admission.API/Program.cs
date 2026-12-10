@@ -1,3 +1,4 @@
+using EduApply.Admission.API;
 using EduApply.Admission.BLL;
 using EduApply.ServiceDefaults;
 
@@ -6,6 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
 builder.Services.AddServiceDefaults(builder.Configuration);
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow;
+    options.JsonSerializerOptions.Converters.Add(new UtcDateTimeOffsetConverter());
+});
 builder.Services.AddAdmissionBusiness(builder.Configuration);
 var app = builder.Build();
 if (args.Contains("--migrate"))
