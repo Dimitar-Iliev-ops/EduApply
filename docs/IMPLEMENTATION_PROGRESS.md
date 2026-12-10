@@ -85,6 +85,14 @@ The schema reserves WeightedExams/NormalizedWeightedExams and rounding/max-score
 
 Validated implementation commits: 071b54c (schema/persistence), 8bdb80d (admin/public APIs), 19ad2d0 (SQL/HTTPS verification). The documentation completion commit uses exact subject docs: record phase five administration contracts and verification; resolve its hash afterward. Feature commits were pushed normally to the new codex branch. Final documentation/GitHub synchronization follows; no force-push, implicit merge/deployment or Phase 06 work is authorized by this phase.
 
+### Phase 05 GitHub synchronization and restored preview
+
+Documentation completion resolved to 23d3b447c28e0cad2e3e6cb3d6710b2b95d3788a (docs: record phase five administration contracts and verification). Normal push published all four schema/API/test/documentation commits to codex/phase05-admission-administration. git ls-remote matched that SHA, ahead/behind was 0/0 and the intended working tree was clean. Created [draft PR #3](https://github.com/Dimitar-Iliev-ops/EduApply/pull/3) against main with final scope, 52-test/native TLS evidence and operational limits. Push workflow query returned zero runs; no remote CI success is claimed.
+
+The user's network-retry request was verified: fresh Git fetch/ls-remote/push succeeded and NuGet returned HTTP 200. Docker still fails because its local Linux-engine pipe is absent, independently of internet connectivity. Restored frontend, compatibility catalog, gateway readiness and operational public campaigns all returned HTTP 200; preview processes remain running for the user.
+
+This closing note uses commit subject docs: record phase five GitHub synchronization; its actual hash is resolved after commit and its normal push/status check follows. No merge, force-push, deployment or Phase 06 work occurred.
+
 ## Phase 04 implementation and actual evidence (2026-12-10)
 
 Initial revision 91e2d33 on microservices-starter, clean working tree. Read the attached Phase 04 scope, permanent instructions and project documents. Implemented only Identity/authentication and its required minimal Admission provisioning/security/infrastructure prerequisites. No Phase 05 domain administration, React account UI, ranking or source-user import was performed.
