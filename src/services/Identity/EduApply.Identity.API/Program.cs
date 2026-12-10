@@ -16,7 +16,6 @@ if (args.Contains("--migrate"))
     catch (Exception exception) { app.Logger.LogError("Owning database initialization failed ({FailureType}).", exception.GetType().Name); Environment.ExitCode = 1; }
     return;
 }
-app.UseRateLimiter();
-app.UseServiceDefaults("identity");
+app.UseServiceDefaults("identity", rateLimiting: true);
 app.MapGet("/api/identity/health", () => Results.Ok(new HealthResponse("identity", "ok")));
 app.Run();

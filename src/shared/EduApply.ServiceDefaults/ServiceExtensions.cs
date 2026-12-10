@@ -34,12 +34,13 @@ public static class ServiceExtensions
         return services;
     }
 
-    public static WebApplication UseServiceDefaults(this WebApplication app, string serviceName)
+    public static WebApplication UseServiceDefaults(this WebApplication app, string serviceName, bool rateLimiting = false)
     {
         app.UseForwardedHeaders();
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseExceptionHandler();
         app.UseStatusCodePages();
+        if (rateLimiting) app.UseRateLimiter();
         app.Use(async (context, next) =>
         {
             var action = context.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>();

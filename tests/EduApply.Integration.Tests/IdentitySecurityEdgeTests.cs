@@ -33,6 +33,7 @@ public sealed class IdentitySecurityEdgeTests : IClassFixture<AuthenticationFixt
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         Assert.True(response.Headers.Contains("Retry-After"));
+        Assert.True(response.Headers.Contains("X-Correlation-ID"));
     }
     [SqlServerFact]
     public async Task LegacyRoleMergePreservesMembershipClaimsPasswordAndLogin()
