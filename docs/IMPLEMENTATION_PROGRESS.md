@@ -99,6 +99,22 @@ Restored chat-owned Identity/Admission/Ranking/gateway and Vite preview hidden, 
 
 This closing note uses exact subject `docs: record phase nine GitHub synchronization`; resolve its own hash from Git after commit. Its normal push and final status/remote check follow. Phase 09 is complete for the requested backend scope under the explicitly permitted FirstStageOnly-v1 restriction. Phase 10 remains Not started; Docker runtime, audited multi-stage occupancy/enrollment and role UI/academic delivery remain separate gates.
 
+## Authorized Phase 05–09 merge follow-up (2026-12-10)
+
+The user explicitly requested merging the five pending phase pull requests. This supplies merge authorization separately from the prior commit/push authorization. Fresh inspection found clean synchronized branches, the complete dependency ancestry and no discussion/review comments, commit statuses or check runs on PR heads; no remote CI success is inferred. Marked the drafts ready, merged #3 into main, then retargeted and merged #4–#7 into main in dependency order. Each normal merge used the verified expected head SHA and preserved original implementation history; no squash/rebase/force-push, branch deletion or deployment occurred.
+
+| PR / phase | Confirmed merge commit on main |
+| --- | --- |
+| [#3 — Phase 05](https://github.com/Dimitar-Iliev-ops/EduApply/pull/3) | 65e90ade81b9ff94ac68bf02be50a8946ba6b127 |
+| [#4 — Phase 06](https://github.com/Dimitar-Iliev-ops/EduApply/pull/4) | eb4e812c13021eee3a4ce44d94509f49640cd941 |
+| [#5 — Phase 07](https://github.com/Dimitar-Iliev-ops/EduApply/pull/5) | 1f5e396dc99b208bedc1c531473051f8ee6baf9a |
+| [#6 — Phase 08](https://github.com/Dimitar-Iliev-ops/EduApply/pull/6) | 38ab284ae7ece018c15cd8b6e3f201cdfbe3db98 |
+| [#7 — Phase 09](https://github.com/Dimitar-Iliev-ops/EduApply/pull/7) | faff1ba64f95ce73a47e514bdfceedd598a6df91 |
+
+Fresh GitHub metadata confirms all five are closed/merged with base main. After fetching, `git diff --exit-code a6a92fe27a6ab10ac68a6e3ec6f0554e854c4cc4 origin/main` passes: the entire merged tree exactly matches the Phase 09 tree that passed 155 tests and native/legacy verification. Those tests are historical Phase 09 evidence, not newly rerun merge tests. Fast-forwarded local main with `git fetch origin main:main`, switched to main without changing that tree, and confirmed ahead/behind 0/0 and a clean working tree. Existing preview processes remain running; no rebuild/restart is required for identical source.
+
+This documentation-only merge record is validated with `python tools/verify_documentation.py` and `git diff --check`, then committed/pushed normally under exact subject `docs: record approved phase pull request merges`; resolve its own hash from Git afterward. No further implementation phase is started. The recorded Docker and FirstStageOnly-v1 release boundaries remain unchanged.
+
 ## Phase 08 scoring implementation and evidence (2026-12-10)
 
 ### Scope and preservation
