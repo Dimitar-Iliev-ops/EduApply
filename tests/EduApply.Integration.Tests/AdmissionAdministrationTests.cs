@@ -36,7 +36,7 @@ public sealed class AdmissionAdministrationTests : IClassFixture<AuthenticationF
         rowVersion
     };
     private static object FormulaRequest(int subject,string name="Formula",string strategy="WeightedExams",decimal coefficient=1,string? rowVersion=null) => new
-    { name,description="Structured test formula",strategyKey=strategy,maximumScore=100,decimalPlaces=2,roundingMode="ToEven",isActive=true,
+    { name,description="Structured test formula",strategyKey=strategy,maximumScore=strategy=="NormalizedWeightedExams"?100:100*coefficient,decimalPlaces=2,roundingMode="ToEven",isActive=true,
         components=new[] { new { subjectId=subject,coefficient,isRequired=true } },rowVersion };
     private static object ClassRequest(AdministrationGraph graph,int capacity=26,string? rowVersion=null,int? school=null,string? code=null,int? formula=null,bool active=true) => new
     {
