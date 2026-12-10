@@ -20,6 +20,14 @@ The legacy Web project references Services; Services references Data and Models.
 
 The historical schema combines identity, admission, ranking, enrollment, and notifications in one database. It cannot be reused as a shared database for the new services. Historical setup and verification are in [Concept.md](Concept.md), [Verification.md](Verification.md), and [Microservices-starter.md](Microservices-starter.md).
 
+## Phase 05 administration implementation (2026-12-10)
+
+Admission now has SQL-backed campaign/stage/school/program/class/subject/formula/component/audit entities, per-domain BLL services and thin admin/public controllers. The additive AdmissionConfiguration migration retains CandidateProfiles and prior history. [Actual contracts and rules](ADMISSION_ADMINISTRATION.md), [ER source](diagrams/admission-er.mmd) and ADR-015 define relationships, lifecycle, UTC boundaries, immutable formula versions, rowVersion, transaction/audit and public visibility.
+
+SchoolClass pins a formula version and belongs to a campaign/school/program; a composite FK enforces program/school consistency. Subjects configure exam/grade scales and optional eligibility. Activated campaign structures/capacities are frozen; no delete API or mutable historical formula edit exists. Ranking snapshots/strategies remain future work; current conservative freezing is not a fabricated snapshot implementation. No peer database access is added.
+
+YARP exposes exact admin aliases and safe public GETs. Versioned public campaign/configuration reads are now operational SQL data, while /api/catalog/campaigns remains the unchanged labeled demo. Candidate/private-profile/audit/version-token data is excluded. Identity commission/user management remains authoritative and is not duplicated. Actual SQL HTTP/native HTTPS gateway and Swagger validation pass; Docker execution remains unverified. Earlier Phase 02–04 absence/demo-only statements describe historical phases and are superseded here.
+
 ## Phase 04 identity implementation (2026-12-10)
 
 Identity's API/BLL/DAL now implements registration, account/session management and canonical-role initialization. Basic UserProfile lives in Identity, while CandidateAdmissionProfile remains Admission-owned. Pending registration records drive authenticated idempotent profile provisioning/recovery; no cross-database queries or distributed transaction were introduced.
