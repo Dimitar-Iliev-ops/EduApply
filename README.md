@@ -1,8 +1,12 @@
 # EduApply
 
+## Ranking and publication backend
+
+Phase 09 implements [immutable approved snapshots, real class-specific deferred acceptance, versioned runs/statistics/history, atomic publication and own published outcomes](docs/architecture/ranking-algorithm.md). The user-requested project comparator is adopted in ADR-019; it is not an official admission regulation. FirstStageOnly-v1 blocks later stages and further execution after publication to preserve reserved places until enrollment/carry-over exists. Run `./tools/Initialize-RankingSecurity.ps1` with affected hosts stopped, build, then `python -X utf8 -u tools/verify_phase9.py` for real HTTPS/YARP/three-SQL-owner verification; it waits for actual UTC gates and retains synthetic evidence. The SQL-enabled automated suite passes 155 tests. Role React screens/Chapter 2 and unavailable Docker runtime acceptance remain later work.
+
 ## Configurable score Strategy engine
 
-Phase 08 implements four distinct Ranking BLL strategies, versioned class-specific configuration and real administrator, own Candidate and saved Commission previews. See the [formulas, exact examples, API contracts and class diagram](docs/architecture/score-strategy.md). Run `./tools/Initialize-ScoringSecurity.ps1` with affected services stopped for an existing setup (base security initialization also invokes it), build, then `python -u tools/verify_phase8.py` for actual trusted HTTPS/YARP/SQL/Ranking verification. It retains synthetic development data. The SQL-enabled suite has 111 passing tests. Invalid older formula maxima are preserved and reported; corrected versions/new campaigns are required for frozen assignments. Ranking execution/persistence/publication, role React screens and final Chapter 2 remain later phases.
+Phase 08 implements four distinct Ranking BLL strategies, versioned class-specific configuration and real administrator, own Candidate and saved Commission previews. See the [formulas, exact examples, API contracts and class diagram](docs/architecture/score-strategy.md). Run `./tools/Initialize-ScoringSecurity.ps1` with affected services stopped for an existing setup (base security initialization also invokes it), build, then `python -u tools/verify_phase8.py` for actual trusted HTTPS/YARP/SQL/Ranking verification. It retains synthetic development data. At Phase 08 completion the SQL-enabled suite had 111 passing tests. Invalid older formula maxima are preserved and reported; corrected versions/new campaigns are required for frozen assignments. Ranking execution/persistence/publication, role React screens and final Chapter 2 remain later phases.
 
 ## Commission review backend
 

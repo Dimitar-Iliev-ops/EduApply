@@ -1,5 +1,7 @@
 # Score calculation and Strategy Pattern — Phase 08
 
+Phase 09 now uses this same calculator over preserved definitions for actual deferred acceptance, stores canonical decimal(18,4) scores/full breakdowns, and replays them before publication. [ranking-algorithm.md](ranking-algorithm.md) and ADR-019 supersede the historical Phase 08 future-execution/persistence statements below. No separate preview/ranking formula or numeric policy was introduced; optional academic eligibility still differs from actual approval/allocation eligibility.
+
 Ranking BLL owns all mathematics. Admission owns subjects, immutable formula versions, classes, recorded academic inputs and access rules; it sends structured values through a scoped typed HTTPS client. React does not calculate scores. Read [business rules](../BUSINESS_RULES.md), [administration](../ADMISSION_ADMINISTRATION.md), [Candidate](../CANDIDATE_APPLICATIONS.md), [Commission](../COMMISSION_REVIEWS.md), ADR-018 and [executed evidence](../IMPLEMENTATION_PROGRESS.md).
 
 ## Actual class structure and extension

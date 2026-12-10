@@ -1,5 +1,11 @@
 # EduApply architecture
 
+## Phase 09 Ranking implementation
+
+Admission now transactionally captures a complete approved cohort/configuration/policy under its existing owning exclusive SQL application lock and persists an immutable raw JSON/hash/UUID. Ranking's independently typed authenticated RankingSnapshotClient verifies/copies that payload into RankingDb, including full schedule/academic/preferences/capacities/formula versions/tie policy. It never uses independently changing live eligibility pages for execution. The dedicated admission.ranking.snapshot credential is separate from preview/eligibility; gateway internal routes remain denied.
+
+Pure DeferredAcceptanceEngine uses the Phase 08 calculator for every class, one RankingPriorityComparer, a FIFO candidate queue, advanced preference indexes and per-class SortedSet holders. Seven Ranking tables retain run/candidate/class/input/score/result/log evidence. A SQL session lease per campaign protects execution and publication across replicas; completion and publication each commit transactionally. Failed/interrupted execution cannot expose partial results, and immutable snapshots/results survive source changes. The latest Completed version may publish after replay and UTC/rowVersion checks; Candidate sees only owned Published outcomes. FirstStageOnly-v1 blocks later stages and all further executions after publication. [Actual algorithm/complexity/API/stage contract](architecture/ranking-algorithm.md), [Ranking ER](diagrams/ranking-er.mmd) and ADR-019 define the delivered behavior; frontend/Chapter 2/Docker runtime remain later gates.
+
 ## Phase 08 score calculation implementation
 
 Ranking BLL now owns a deterministic, database-independent IScoreCalculationStrategy engine, four distinct concrete strategies, exact key/implementation-version DI resolution and shared FinalOnly-v1 rounding. Admission retains formula/subject/class ownership and sends structured values over its separate typed ScoreCalculationClient. Create/update and campaign activation call the Ranking validator; there is no duplicated Admission/React formula. An additive Admission migration extends pinned strategy/policy/entrance metadata and optional components, preserving old rows and assignments. Ranking adds no persistence schema in this phase.

@@ -903,6 +903,51 @@ namespace EduApply.Admission.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EduApply.Admission.DAL.Ranking.AdmissionRankingSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("StageId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("StageId", "CampaignId");
+
+                    b.ToTable("AdmissionRankingSnapshot");
+                });
+
             modelBuilder.Entity("EduApply.Admission.DAL.Reviews.ApplicationReview", b =>
                 {
                     b.Property<int>("Id")
@@ -1152,6 +1197,16 @@ namespace EduApply.Admission.DAL.Migrations
                     b.Navigation("ScoreFormula");
 
                     b.Navigation("Subject");
+                });
+
+            modelBuilder.Entity("EduApply.Admission.DAL.Ranking.AdmissionRankingSnapshot", b =>
+                {
+                    b.HasOne("EduApply.Admission.DAL.Configuration.AdmissionStage", null)
+                        .WithMany()
+                        .HasForeignKey("StageId", "CampaignId")
+                        .HasPrincipalKey("Id", "CampaignId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EduApply.Admission.DAL.Reviews.ApplicationReview", b =>

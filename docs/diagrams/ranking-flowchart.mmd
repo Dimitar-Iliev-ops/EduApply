@@ -1,0 +1,34 @@
+flowchart TD
+    A[Administrator validates campaign, first stage and tie selectors] --> B[Acquire exclusive Ranking SQL session lease per campaign]
+    B --> C{Existing request UUID?}
+    C -->|same content| D[Return existing immutable run]
+    C -->|conflicting content| E[409 conflict]
+    C -->|new| F[Persist Pending then Running and logs]
+    F --> G[Authenticated Admission capture under owning SQL transaction lock]
+    G --> H[Verify immutable JSON hash, schedule, approval and full definitions]
+    H --> I[Use real per-class Strategy calculator and preserve all breakdowns]
+    I --> J[Build eligible choices, FIFO queue, next indexes and sorted class holders]
+    J --> K{Queue has an unassigned candidate?}
+    K -->|yes, dequeue| L{Candidate has an untried eligible preference?}
+    L -->|no, exhausted| K
+    L -->|yes| M[Propose once to next class; advance index]
+    M --> N{Capacity is zero?}
+    N -->|yes, reject| L
+    N -->|no| O{Seat available?}
+    O -->|yes| P[Temporarily accept candidate]
+    O -->|no| Q{Higher priority than worst holder?}
+    Q -->|no, reject| L
+    Q -->|yes| R[Displace worst; enqueue displaced candidate]
+    R --> P
+    P --> K
+    K -->|no| S[Finalize outcomes; verify capacity, uniqueness, membership and no blocking preferences]
+    S --> T[Transaction: snapshots, scores, outcomes and Completed log]
+    G -->|source failure| U[Failed log; no partial allocations]
+    H -->|invalid| U
+    S -->|invariant failure| U
+    T -->|transaction failure| U
+    T --> V[Administrator separately requests publication with rowVersion]
+    V --> W[Timing and latest-completed check; replay preserved input and compare results]
+    W --> X[Atomic Published status, actor and audit log]
+    X --> Y[Candidate sees only own published outcome]
+    X --> Z[Reject further runs and later stages; preserve reserved seats/history]

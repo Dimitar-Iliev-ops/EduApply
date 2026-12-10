@@ -1,0 +1,76 @@
+erDiagram
+    RankingRuns ||--o| InputSnapshots : frozen_source
+    RankingRuns ||--o{ RankingCandidateSnapshots : approved_cohort
+    RankingRuns ||--o{ RankingClassSnapshots : available_capacity
+    RankingRuns ||--|{ ExecutionLogs : lifecycle_audit
+    RankingCandidateSnapshots ||--o{ CalculatedScores : class_specific
+    RankingClassSnapshots ||--o{ CalculatedScores : same_run
+    RankingCandidateSnapshots ||--o| RankingResults : one_outcome
+    CalculatedScores o|--o| RankingResults : assigned_preference
+    RankingRuns {
+        guid Id PK
+        int CampaignId "external Admission value"
+        int StageId "external Admission value"
+        int Version "unique campaign and stage"
+        guid RequestId UK
+        string RequestHash
+        string AdministratorId "external Identity value"
+        string Status "Pending Running Completed Failed Published"
+        datetimeoffset CreatedUtc
+        datetimeoffset StartedUtc "nullable"
+        datetimeoffset CompletedUtc "nullable"
+        datetimeoffset PublishedUtc "one published run per campaign"
+        string PublishedBy "nullable external Identity value"
+        string FailureCode "nullable"
+        rowversion RowVersion
+    }
+    InputSnapshots {
+        guid Id PK
+        guid RunId FK,UK
+        guid SourceSnapshotId "external immutable Admission UUID"
+        int SourceVersion
+        string Sha256
+        string PayloadJson "full source, schedule, capacities, formulas and policy"
+        datetimeoffset CapturedUtc
+    }
+    RankingCandidateSnapshots {
+        guid RunId PK,FK
+        int ApplicationId PK "external Admission value"
+        string IdentitySubjectId "unique per run; external Identity value"
+        bigint RegistrationNumber "unique per run; immutable"
+        string InputJson "approved revision, academic results and ordered preferences"
+    }
+    RankingClassSnapshots {
+        guid RunId PK,FK
+        int ClassId PK "external Admission value"
+        string Name
+        int AvailableCapacity
+        string InputJson "complete formula and eligibility definition"
+    }
+    CalculatedScores {
+        guid RunId PK,FK
+        int ApplicationId PK,FK
+        int ClassId PK,FK
+        int PreferencePosition
+        decimal Score "18 digits, 4 decimal places"
+        decimal Mathematics "nullable, 10 digits and 4 places"
+        decimal Bulgarian "nullable, 10 digits and 4 places"
+        decimal Grade "nullable, 10 digits and 4 places"
+        bool IsEligible
+        string BreakdownJson "canonical, unrounded, components and all versions"
+    }
+    RankingResults {
+        guid RunId PK,FK
+        int ApplicationId PK,FK
+        int ClassId FK "nullable; same-run score FK"
+        int PreferencePosition "nullable for unmatched"
+        string Reason "Assigned NoEligiblePreferences PreferencesExhausted"
+    }
+    ExecutionLogs {
+        bigint Id PK
+        guid RunId FK
+        datetimeoffset CreatedUtc
+        string Event
+        string ActorId "external Identity or recovery actor"
+        string DetailsJson "safe counts or error code"
+    }

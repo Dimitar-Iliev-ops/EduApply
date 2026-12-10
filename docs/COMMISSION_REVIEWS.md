@@ -1,5 +1,9 @@
 # Commission review and eligibility contracts — Phase 07
 
+## Phase 09 approved snapshots and allocation handoff
+
+Ranking now consumes an actual immutable source captured by Admission under the same owning transaction lock as review/configuration/Candidate writes. Only current Approved submissions with an actual completed approval review are included; all other statuses and unsupported raw Approved flags are excluded. Saved evidence and file hashes are checked before complete export. This replaces live preflight pages as execution input while retaining the existing eligibility endpoint for diagnostics. Review approval remains separate from allocation/publication; CommissionMember has no ranking management/publish permission. [Snapshot/algorithm/publication contract](architecture/ranking-algorithm.md) freezes all versions and protects own-only published outcomes.
+
 ## Phase 08 actual score preview
 
 GET /api/commission/applications/{id}/score-preview accepts optional selected classId and positive submissionRevision. CommissionMember within the existing submitted-campaign scope receives the actual saved submission's per-class Ranking calculation/breakdown/version/academic issues. It never uses an unsubmitted Candidate correction. The response includes observed application revision/rowVersion and saved submission revision; Administrator has no reviewer override. Admission enforces scope and prepares owned inputs, then uses the dedicated ranking.scores.preview typed HTTPS client. AcademicInputsOnly eligibility never substitutes for approval or Phase 09 ranking eligibility. [Exact routes, numeric policy and class structure](architecture/score-strategy.md); metadata-only scorePreviewInputs remain available as review evidence, not a second calculator.

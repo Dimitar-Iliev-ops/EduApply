@@ -85,7 +85,9 @@ def main():
             print(f"PASS live: {url}")
         for _, _, _, port, _ in SERVICES[1:]:
             assert get(f"http://127.0.0.1:{port}/health/ready")[0] == 503
-            assert get(f"http://127.0.0.1:{port}/internal/v1/ranking-inputs")[0] == 404
+            # Admission now owns an authenticated POST producer; GET has no matching method.
+            # Public gateway and non-owner hosts still exclude the internal path entirely.
+            assert get(f"http://127.0.0.1:{port}/internal/v1/ranking-inputs")[0] == (405 if port == 5201 else 404)
             assert get(f"http://127.0.0.1:{port}/openapi/v1.json")[0] == 200
         for path in ["/api/catalog/health", "/api/applications/health", "/api/ranking/health", "/api/catalog/campaigns"]:
             status, body = get("http://127.0.0.1:5173" + path)

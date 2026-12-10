@@ -1,5 +1,9 @@
 # Candidate application contracts — Phase 06
 
+## Phase 09 owned published outcomes
+
+GET /api/rankings/me through YARP/Ranking returns only the live Candidate subject's Published outcomes, frozen tie policy and own selected-class score breakdowns. No request parameter can select another applicant; all unpublished run/admin result endpoints are denied. Ranking outcomes remain separate from Admission's Approved state and never overwrite its review history. The adopted comparator and missing optional tie rule are preserved per run. FirstStageOnly-v1 reserves published places and blocks subsequent-stage/rerun allocation until a safe enrollment/carry-over workflow exists. [Exact ranking contract](architecture/ranking-algorithm.md); Candidate React/result screens remain Phase 11.
+
 ## Phase 08 actual score preview
 
 Candidate GET /api/applications/{id}/score-preview (optional selected classId) returns real per-class Ranking calculations, breakdowns, formula/strategy/policy versions, academic eligibility and the observed application revision/rowVersion/inputSource. Ownership is enforced in API/BLL; another Candidate gets 404. Draft/ReturnedForCorrection uses current recorded results/preferences; Submitted/UnderReview/Approved uses its saved submission. Optional missing formula inputs are allowed and remain explicit omissions; class eligibility and mandatory components are still required. Required JSON numeric score fields cannot default silently to zero. A preview is read-only and does not imply edit/submission permission or allocation eligibility. Unsaved counterfactual formulas are Administrator-only. [Exact contract/numeric semantics](architecture/score-strategy.md); no frontend page or published result is delivered here.
