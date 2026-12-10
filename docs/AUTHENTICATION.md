@@ -1,5 +1,11 @@
 # Identity API, security and operations
 
+## Phase 08 score preview credential
+
+Admission → Ranking now uses a **separate** ranking.scores.preview service credential for private calculation, formula validation and strategy descriptors. Ranking stores its hash/scope; Admission stores its caller token and public Ranking TLS pin. This is independent of Ranking → Admission admission.eligibility.read. User JWTs cannot call private score endpoints. Gateway public preview paths require the actual Candidate owner/CommissionMember scope/Administrator role; Administrator does not inherit staff access. API/BLL both enforce permissions; responses are no-store.
+
+For an existing local setup, stop affected hosts and run `./tools/Initialize-ScoringSecurity.ps1`; Initialize-Security.ps1 invokes both review/scoring extensions on fresh/current setups. It preserves matching material/ACLs and rejects custom/partial client configuration without overwriting it. No existing signing/session/provisioning credential is reused, displayed or committed. Use-AuthenticationEnvironment.ps1 and native verification map Admission's new client to Ranking TLS port 7203. Details: [score contracts](architecture/score-strategy.md); production provisioning/rotation remains deliberate operations work.
+
 Phase 07 extension: CommissionMember-only reviewer routes and explicit Administrator denial use the existing live-session protocol. Dedicated Ranking → Admission admission.eligibility.read is a separate opaque credential configured by Initialize-ReviewSecurity.ps1 (also invoked by the base initializer), distinct from Identity provisioning. No browser JWT can call the internal eligibility route; public /internal remains blocked. [COMMISSION_REVIEWS.md](COMMISSION_REVIEWS.md) fixes scope/claims/evidence behavior. Identity lookup already includes basic names/email/optional phone in Phase 06; those fields are not security stamps/credentials.
 
 Implemented in Phase 04, 2026-12-10. This guide describes the delivered APIs, not a finished React account UI. See [progress and exact verification](IMPLEMENTATION_PROGRESS.md) and [ADR-014](ARCHITECTURE_DECISIONS.md#adr-014--identity-sessions-provisioning-and-transport-security).

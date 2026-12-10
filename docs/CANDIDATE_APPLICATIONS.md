@@ -1,5 +1,9 @@
 # Candidate application contracts — Phase 06
 
+## Phase 08 actual score preview
+
+Candidate GET /api/applications/{id}/score-preview (optional selected classId) returns real per-class Ranking calculations, breakdowns, formula/strategy/policy versions, academic eligibility and the observed application revision/rowVersion/inputSource. Ownership is enforced in API/BLL; another Candidate gets 404. Draft/ReturnedForCorrection uses current recorded results/preferences; Submitted/UnderReview/Approved uses its saved submission. Optional missing formula inputs are allowed and remain explicit omissions; class eligibility and mandatory components are still required. Required JSON numeric score fields cannot default silently to zero. A preview is read-only and does not imply edit/submission permission or allocation eligibility. Unsaved counterfactual formulas are Administrator-only. [Exact contract/numeric semantics](architecture/score-strategy.md); no frontend page or published result is delivered here.
+
 Phase 07 integration update: [Commission review contracts](COMMISSION_REVIEWS.md) now implement the formerly reserved staff transitions, saved-revision private file access and retained review history. GET own /api/applications/{id}/reviews exposes persistent comments. The real return/correction/resubmission/approval journey is verified in Phase 07 progress, closing the cross-phase gate. Historical statements below preserve Phase 06's delivered scope; no ranking snapshot/Strategy/UI completion is implied.
 
 Implemented in Admission API → BLL → DAL; Identity remains the account owner. Read alongside [administration configuration](ADMISSION_ADMINISTRATION.md), [authentication](AUTHENTICATION.md), [business rules](BUSINESS_RULES.md), ADR-016 and [verification evidence](IMPLEMENTATION_PROGRESS.md). No Candidate React screens, reviewer operations, score calculation or ranking are claimed here.

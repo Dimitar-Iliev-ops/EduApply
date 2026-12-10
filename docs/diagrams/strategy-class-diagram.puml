@@ -1,0 +1,78 @@
+@startuml
+title EduApply Phase 08 - actual score Strategy classes
+skinparam classAttributeIconSize 0
+package "Ranking BLL - Scoring" {
+  interface IScoreCalculationStrategy {
+    Key : string
+    Version : string
+    ValidateConfiguration(formula)
+    MaximumUnroundedScore(formula) : decimal
+    Describe(formula) : string
+    Calculate(validatedFormula, context) : ScoreStrategyEvaluation
+  }
+  class WeightedExamScoreStrategy
+  class NormalizedWeightedScoreStrategy
+  class ExamAndGradeScoreStrategy
+  class SpecializedProgramScoreStrategy
+  interface IScoreStrategyResolver
+  class ScoreStrategyResolver {
+    strategies : dictionary(key, version)
+    Resolve(key, version)
+  }
+  interface IScoreCalculationService
+  class ScoreCalculationService {
+    Validate(formula) : FormulaValidationResult
+    Calculate(request) : ScoreCalculationResult
+  }
+  class ScorePreviewService
+  class ScoringRegistration
+  class ScoreFormulaDefinition
+  class ScoreFormulaComponentDefinition
+  class ValidatedScoreFormula
+  class CandidateScoreContext
+  class ScoreStrategyEvaluation
+  class ScoreCalculationResult
+  class ScoringMath
+  class ScoreRoundingPolicy {
+    Version = FinalOnly-v1
+    Apply(total, places, midpointMode) : decimal
+  }
+  IScoreCalculationStrategy <|.. WeightedExamScoreStrategy
+  IScoreCalculationStrategy <|.. NormalizedWeightedScoreStrategy
+  IScoreCalculationStrategy <|.. ExamAndGradeScoreStrategy
+  IScoreCalculationStrategy <|.. SpecializedProgramScoreStrategy
+  IScoreStrategyResolver <|.. ScoreStrategyResolver
+  IScoreCalculationService <|.. ScoreCalculationService
+  ScoreStrategyResolver o-- "4" IScoreCalculationStrategy : injected registrations
+  ScoreCalculationService --> IScoreStrategyResolver : resolves key/version
+  ScoreCalculationService --> ScoreRoundingPolicy : final rounding only
+  ScoreCalculationService --> ValidatedScoreFormula : validates and creates
+  ScoreCalculationService --> ScoreCalculationResult : returns
+  ScorePreviewService --> IScoreCalculationService : same calculator as future runs
+  ScoringRegistration ..> IScoreCalculationStrategy : singleton implementations
+  ScoringRegistration ..> ScoreStrategyResolver : singleton resolver
+  ScoreFormulaDefinition *-- "1..32" ScoreFormulaComponentDefinition
+  ValidatedScoreFormula --> ScoreFormulaDefinition
+  IScoreCalculationStrategy ..> CandidateScoreContext
+  IScoreCalculationStrategy ..> ScoreStrategyEvaluation
+  WeightedExamScoreStrategy ..> ScoringMath
+  NormalizedWeightedScoreStrategy ..> ScoringMath
+  ExamAndGradeScoreStrategy ..> ScoringMath
+  SpecializedProgramScoreStrategy ..> ScoringMath
+}
+package "Admission BLL" {
+  class ScoringPreviews
+  class FormulaDefinitionBuilder
+  interface IScoreCalculationClient
+  class ScoreCalculationClient
+  IScoreCalculationClient <|.. ScoreCalculationClient
+  ScoringPreviews --> IScoreCalculationClient
+  FormulaDefinitionBuilder --> IScoreCalculationClient : validates definitions
+}
+ScoreCalculationClient ..> ScorePreviewService : scoped typed HTTPS / independent DTOs
+note bottom of ScoreCalculationService
+  Pure decimal mathematics; no database access.
+  Preview is implemented. Phase 09 execution,
+  immutable run snapshots and persistence remain future work.
+end note
+@enduml

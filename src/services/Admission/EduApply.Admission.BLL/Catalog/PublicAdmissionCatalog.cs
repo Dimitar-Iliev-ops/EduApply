@@ -68,5 +68,5 @@ public sealed class PublicAdmissionCatalog(PublicCatalogStore store, StageSchedu
     private static PublicProgramResponse Map(EducationalProgram x) => new(x.Id,x.SchoolId,x.Code,x.Name,x.Description,x.Specialty,x.StudyProfile);
     private static PublicClassResponse Map(SchoolClass x) => new(x.Id,x.CampaignId,x.SchoolId,x.School.Name,x.ProgramId,x.Program.Name,x.Code,x.Name,x.Description,x.Capacity,x.EligibilitySubjectId,x.MinimumEligibilityScore,Map(x.ScoreFormula));
     private static PublicSubjectResponse Map(ExamSubject x) => new(x.Id,x.Code,x.Name,x.MinimumScore,x.MaximumScore,x.ResultType.ToString());
-    private static PublicFormulaResponse Map(ScoreFormula x) => new(x.Id,x.DefinitionId,x.Version,x.Name,x.Description,x.StrategyKey,x.MaximumScore,x.DecimalPlaces,x.RoundingMode,x.Components.OrderBy(c=>c.Sequence).Select(ConfigurationResponses.Component).ToArray());
+    private static PublicFormulaResponse Map(ScoreFormula x) => new(x.Id,x.DefinitionId,x.Version,x.Name,x.Description,x.StrategyKey,x.MaximumScore,x.DecimalPlaces,x.RoundingMode,x.Components.OrderBy(c=>c.Sequence).Select(ConfigurationResponses.Component).ToArray(),x.StrategyVersion,x.PolicyVersion,x.EntranceSubjectId,x.MinimumEntranceScore);
 }

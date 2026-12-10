@@ -1,5 +1,19 @@
 # EduApply architecture decisions
 
+## ADR-018 — Pure versioned scoring, optional inputs and one preview engine
+
+Status: implemented Phase 08, 2026-12-10; executed evidence in progress. The attached Phase 08 request supersedes ADR-005's two-strategy minimum with at least three. Four implementations are registered: WeightedExamScoreStrategy, NormalizedWeightedScoreStrategy, ExamAndGradeScoreStrategy and SpecializedProgramScoreStrategy. They differ in raw, normalized-average, normalized-grade-point and entrance-scale/qualification behavior. A dictionary resolver from DI registrations selects exact key/version; the test-only QuadraticTestStrategy demonstrates Open/Closed extension without calculator changes.
+
+Admission owns immutable configuration and uses scoped typed HTTPS to Ranking for authoritative mathematical validation and previews. Ranking's pure calculator has no direct database, clock or user dependencies. Separate transport DTOs preserve service boundaries. The schema no longer hardcodes a two-key SQL allowlist; business strategy validity comes from the registry. Configuration validation under Admission's write lock must remain stateless and must not callback Admission. Preview inputs are assembled under a shared read lock released before network I/O and expose the observed revision.
+
+Pin formula family/content version, strategy implementation version and FinalOnly-v1. Use decimal throughout, do not explicitly round intermediate terms, and round once at the end to 0–4 places with the configured supported midpoint mode. The canonical total governs future comparisons/persistence. Existing inputs/coefficients/thresholds are decimal(10,4), formula maximum decimal(12,4); future ranking scores must be decimal(18,4), but no result table exists yet. The calculated theoretical maximum must match the configured canonical maximum; normalized-average output uses its configured canonical scale. Mathematical errors leave total null, not capped/faked.
+
+Required missing inputs invalidate; optional omissions are null breakdown entries and absent terms. Normalized denominators retain configured weights so omission cannot improve the result. ExamAndGrade normalizes grade scales to point weights; SpecializedProgram scales its required entrance exam to 0..100 and applies a raw-scale minimum. Academic threshold failure can have a valid score while being academically ineligible; it does not determine review/approval/ranking eligibility. Exact formulas/examples/validation and actual classes are in [score-strategy.md](architecture/score-strategy.md).
+
+Admin unsaved examples and own Candidate/authorized Commission previews invoke the same engine over the dedicated ranking.scores.preview credential. User JWTs and the reverse admission.eligibility.read credential cannot call it. Submitted/staff previews retain saved academic/formula-version inputs; corrections remain separate. No PII or document bytes are sent to Ranking. Outages fail closed without local calculation or unchecked saves. The unused flat preview scaffold is replaced by the implemented structured batch contract; reserved Phase 09 snapshot/result contracts still require alignment before implementation.
+
+Additive migration 20261210140031_ScoreStrategyConfiguration preserves existing histories/assignments and defaults old implementation/policy versions. Invalid old maximum metadata is reported, not silently repaired; a corrected family version/new campaign for frozen assignments is required. Do not rank invalid definitions. React previews, persisted scores, immutable approved ranking snapshots/runs/publication, approved tie policy and Bulgarian Chapter 2 remain later work. No peer project/database access or messaging is introduced.
+
 ## ADR-017 — Commission scope, claimed revisions and live eligibility
 
 Status: implemented in Phase 07, 2026-12-10; executed evidence is recorded in progress. [COMMISSION_REVIEWS.md](COMMISSION_REVIEWS.md) defines exact HTTP/use-case/operational contracts.
@@ -110,7 +124,7 @@ Track outcomes here and in the relevant phase before accepting dependent feature
 | Registration-number scope and atomic allocation | Phase 06 | Stable unique numbering and concurrency/resubmission tests |
 | Browser token transport, refresh storage and CSRF/CORS | Phase 04 | Threat-informed design and authentication tests |
 | Snapshot consistency, idempotency and concurrent edit semantics | Phases 06–09 | Versioned contracts and failure/concurrency tests |
-| Strategy schema, precision/rounding, grade component and missing data | Phase 08 | Formula examples and exact decimal tests |
+| Strategy schema, precision/rounding, grade component and missing data | Resolved in Phase 08; Phase 09 must apply it to persistence/comparison | ADR-018, four strategies, exact decimal/optional/version tests and real previews |
 | Approval of the proposed equal-score policy | Before Phase 09 acceptance | Recorded approval/source and comparator tests |
 | Stage carry-over/enrollment effects and publication visibility | Phase 09 | Explicit eligibility/capacity/privacy rules and tests |
 | Private storage limits/types/retention and audit scope | Before relevant upload/history acceptance | Documented controls and access/version tests |

@@ -27,7 +27,7 @@ def settings(owner):
 native.settings = settings
 
 
-def main(review_phase=False, review_callback=None):
+def main(review_phase=False, review_callback=None, configuration_callback=None):
     for ports in native.PORTS.values():
         for port in ports:
             with socket.socket() as probe:
@@ -79,10 +79,12 @@ def main(review_phase=False, review_callback=None):
         program = create('programs', {'schoolId': school['id'], 'code': tag, 'name': 'Verification program ' + tag})
         exam = create('subjects', {'code': tag+'E', 'name': 'Verification exam', 'minimumScore': 0, 'maximumScore': 100, 'resultType': 'ExamScore'})
         grade = create('subjects', {'code': tag+'G', 'name': 'Verification grade', 'minimumScore': 2, 'maximumScore': 6, 'resultType': 'Grade'})
-        formula = create('formulas', {'name': 'Verification formula '+tag, 'strategyKey': 'WeightedExams', 'maximumScore': 200,
+        formula = create('formulas', {'name': 'Verification formula '+tag, 'strategyKey': 'WeightedExams', 'maximumScore': 106,
             'components': [{'subjectId': exam['id'], 'coefficient': 1}, {'subjectId': grade['id'], 'coefficient': 1}]})
         classes = [create('classes', {'campaignId': campaign['id'], 'schoolId': school['id'], 'programId': program['id'], 'code': tag+str(n),
             'name': 'Verification class '+str(n), 'capacity': 26, 'scoreFormulaId': formula['id']}) for n in (1, 2)]
+        if configuration_callback:
+            classes.extend(configuration_callback(browser, admin, campaign, school, program, exam, grade, create))
         opening = datetime.now(timezone.utc) + timedelta(seconds=15)
         body = {'campaignId': campaign['id'], 'name': 'Verification stage', 'sequence': 1}
         for field, days in [('applicationsOpenUtc', 0), ('applicationsCloseUtc', 1), ('reviewOpenUtc', 1), ('correctionDeadlineUtc', 2), ('reviewCloseUtc', 3), ('rankingAvailableUtc', 4), ('publicationNotBeforeUtc', 5)]:

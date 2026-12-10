@@ -45,7 +45,7 @@ public abstract class CandidateWorkflowDriver
         var program=new EducationalProgram { School=school,Code=tag,Name="Fixture program" };
         var exam=new ExamSubject { Code=tag+"E",Name="Configured exam",MinimumScore=0,MaximumScore=100,ResultType=ResultType.ExamScore };
         var grade=new ExamSubject { Code=tag+"G",Name="Configured grade",MinimumScore=2,MaximumScore=6,ResultType=ResultType.Grade };
-        var formula=new ScoreFormula { Name="Fixture formula",StrategyKey="WeightedExams",MaximumScore=200,
+        var formula=new ScoreFormula { Name="Fixture formula",StrategyKey="WeightedExams",MaximumScore=106,
             Components=[new() { Subject=exam,Sequence=1,Coefficient=1 },new() { Subject=grade,Sequence=2,Coefficient=1 }] };
         var stage=new AdmissionStage { Campaign=campaign,Name="Round 1",Sequence=1,ApplicationsOpenUtc=Open,ApplicationsCloseUtc=Open.AddDays(1),
             ReviewOpenUtc=Open.AddDays(1),CorrectionDeadlineUtc=Open.AddDays(2),ReviewCloseUtc=Open.AddDays(3),RankingAvailableUtc=Open.AddDays(4),PublicationNotBeforeUtc=Open.AddDays(5) };

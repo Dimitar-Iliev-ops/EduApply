@@ -9,6 +9,7 @@
 2. Inspect Git status and relevant code. Preserve EduApply branding, working behavior, Stage 1 evidence, and user changes. Distinguish observed implementation from planned requirements. Resolve document conflicts explicitly and record decisions; do not silently invent behavior.
    Read [authentication contracts and security operations](docs/AUTHENTICATION.md) before changing authentication, internal credentials or browser session clients.
    Read [infrastructure operations and verification limits](docs/INFRASTRUCTURE.md) before changing service configuration, migrations, containers or gateway behavior.
+   Read the [implemented score Strategy contract](docs/architecture/score-strategy.md) before changing formulas, calculation, previews or ranking; reuse its calculator, version and rounding policy.
 3. Implement only the requested phase and necessary prerequisites. Update its evidence and unresolved issues. Never mark it complete until every acceptance criterion passes.
 
 ## Mandatory implementation rules

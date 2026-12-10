@@ -39,10 +39,10 @@ def settings(owner):
     if owner == 'identity':
         env['DataProtection__KeyDirectory'] = str(SECURITY / 'dataprotection')
         env['DataProtection__CertificatePath'] = str(SECURITY / owner / 'tls.pfx')
-    for client in ('Admission', 'Identity', 'SessionValidation'):
+    for client in ('Admission', 'Identity', 'SessionValidation', 'Ranking'):
         key = 'InternalApis__' + client + '__BaseAddress'
         if key in env:
-            target = 'admission' if client == 'Admission' else 'identity'
+            target = 'admission' if client == 'Admission' else 'ranking' if client == 'Ranking' else 'identity'
             env[key] = 'https://127.0.0.1:' + str(PORTS[target][1]) + '/'
     if owner == 'gateway':
         for target in ('identity', 'admission', 'ranking'):
