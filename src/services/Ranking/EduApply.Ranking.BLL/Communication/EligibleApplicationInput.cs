@@ -1,0 +1,2 @@
+namespace EduApply.Ranking.BLL.Communication;
+public sealed record EligibleApplicationInput(int ApplicationId,long RegistrationNumber,long ApplicationRevision,int SubmissionRevision,DateTimeOffset ApprovedUtc,IReadOnlyList<EligibilityExamInput> ExamResults,IReadOnlyList<EligibilityPreferenceInput> Preferences);

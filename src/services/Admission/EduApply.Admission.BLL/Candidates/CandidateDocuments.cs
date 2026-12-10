@@ -4,7 +4,7 @@ using EduApply.Admission.DAL.Applications;
 using EduApply.Admission.DAL.Documents;
 using EduApply.ServiceDefaults.Security;
 namespace EduApply.Admission.BLL.Candidates;
-public sealed class CandidateDocuments(CandidateAccess access,IProtectedDocumentStorage storage,TimeProvider time) : ICandidateDocuments
+public sealed class CandidateDocuments(CandidateAccess access,IProtectedDocumentStorage storage,TimeProvider time,ProtectedDocumentReader reader) : ICandidateDocuments
 {
     public async Task<ApplicationResponse> UploadAsync(int applicationId,string rowVersion,string category,string fileName,string contentType,Stream stream,CancellationToken ct)
     {
@@ -36,15 +36,9 @@ public sealed class CandidateDocuments(CandidateAccess access,IProtectedDocument
     {
         var app=await access.OwnedAsync(applicationId,ct); var document=app.Documents.SingleOrDefault(x=>x.Id==documentId&&x.RemovedUtc==null)
             ??throw new ApiFailureException(404,"document_not_found","The document was not found.");
-        try
-        {
-            var content=await storage.ReadAsync(document.StorageKey,ct);
-            if(content.Length!=document.Length || !Convert.ToHexString(SHA256.HashData(content)).Equals(document.Sha256,StringComparison.Ordinal)) throw new IOException("Stored content integrity failure.");
-            return new(content,document.ContentType,document.FileName);
-        }
-        catch(Exception e) when(e is IOException or UnauthorizedAccessException or InvalidOperationException)
-        { throw new ApiFailureException(503,"document_storage_unavailable","The stored document is unavailable."); }
+        return await reader.ReadAsync(document,ct);
     }
+
     public async Task<ApplicationResponse> RemoveAsync(int applicationId,Guid documentId,ApplicationRevisionRequest request,CancellationToken ct)
     {
         ConfigurationGuard.Validate(request);

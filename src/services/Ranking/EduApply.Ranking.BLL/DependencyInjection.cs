@@ -12,6 +12,7 @@ public static class DependencyInjection
     public static IServiceCollection AddRankingBusiness(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddRankingPersistence(configuration);
+        services.AddInternalClient<IAdmissionEligibilityClient,AdmissionEligibilityClient>(configuration,"Admission");
         services.AddInternalClient<IAdmissionInputsClient, AdmissionInputsClient>(configuration, "Admission");
         return services;
     }

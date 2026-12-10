@@ -110,20 +110,17 @@ public sealed class CandidateApplications(CandidateAccess access,CandidateApplic
             var issues=completeness.Inspect(value,account);
             if(issues.Count>0) throw new ApiFailureException(400,"incomplete_application",string.Join(" ",issues.Select(x=>x.Message)));
             var from=value.Status; CandidateAccess.Touch(value,time.GetUtcNow()); value.Status=ApplicationStatus.Submitted; value.SubmittedUtc=time.GetUtcNow(); value.SubmissionRevision++;
-            var p=value.CandidateProfile;
-            var snapshot=new SubmissionPayload(new(account.FirstName,account.LastName,account.Email,account.PhoneNumber,p.DateOfBirth!.Value,p.City,p.AddressLine),
-                value.PreviousSchoolName,value.AdditionalInformation,value.ExamResults.Select(CandidateResponses.Result).ToArray(),value.Preferences.OrderBy(x=>x.Position).Select(CandidateResponses.Preference).ToArray(),value.Documents.Where(x=>x.RemovedUtc==null).Select(CandidateResponses.Document).ToArray());
+            var snapshot=CandidateResponses.Payload(value,account);
             value.Submissions.Add(new ApplicationSubmissionSnapshot { Revision=value.SubmissionRevision,RequestId=request.RequestId,Command=command,SourceRowVersion=request.RowVersion,PayloadJson=JsonSerializer.Serialize(snapshot),CreatedUtc=time.GetUtcNow() });
             value.History.Add(new ApplicationStatusHistory { FromStatus=from,ToStatus=value.Status,ActorId=access.Subject,CreatedUtc=time.GetUtcNow(),Reason=resubmit?"Corrected application resubmitted":"Application submitted",ApplicationRevision=value.Revision });
             return value;
         },ct);
         return CandidateResponses.Application(app);
     }
+    public async Task<IReadOnlyList<EduApply.Admission.BLL.Reviews.ApplicationReviewResponse>> ReviewsAsync(int id,CancellationToken ct) => (await access.OwnedAsync(id,ct)).Reviews.OrderBy(x=>x.SubmissionRevision).Select(EduApply.Admission.BLL.Reviews.ReviewResponses.Review).ToArray();
     public async Task<ApplicationScorePreviewInput> PreviewInputAsync(int id,int classId,CancellationToken ct)
     {
         var app=await access.OwnedAsync(id,ct); var preference=app.Preferences.SingleOrDefault(x=>x.ClassId==classId)??throw new ApiFailureException(400,"class_not_preferred","Select a class from the owned preference list.");
-        var formula=preference.Class.ScoreFormula; var required=formula.Components.Select(x=>x.SubjectId).ToArray();
-        if(required.Any(x=>!app.ExamResults.Any(r=>r.SubjectId==x))) throw new ApiFailureException(400,"missing_preview_input","Provide all required inputs before requesting a score preview.");
-        return new(app.Id,app.Revision,classId,formula.Id,formula.DefinitionId,formula.Version,formula.StrategyKey,app.ExamResults.Where(x=>required.Contains(x.SubjectId)).Select(CandidateResponses.Result).ToArray());
+        return ScorePreviewInputFactory.Create(app.Id,app.Revision,classId,preference.Class.ScoreFormula,app.ExamResults.Select(CandidateResponses.Result).ToArray());
     }
 }
