@@ -37,9 +37,8 @@ public sealed class ServiceHostTests
         Assert.Equal(JsonValueKind.Array,old.RootElement.ValueKind);
         Assert.True(old.RootElement[0].GetProperty("isDemo").GetBoolean());
         Assert.Equal(2,old.RootElement[0].GetProperty("programs").GetArrayLength());
-        using var page=JsonDocument.Parse(await client.GetStringAsync("/api/v1/admission/campaigns?page=2&pageSize=1"));
-        Assert.Equal(0,page.RootElement.GetProperty("items").GetArrayLength());
-        Assert.Equal(1,page.RootElement.GetProperty("totalCount").GetInt64());
+        // Operational versioned data never silently falls back to demo campaigns.
+        Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.GetAsync("/api/v1/admission/campaigns?page=2&pageSize=1")).StatusCode);
         using var request=new HttpRequestMessage(HttpMethod.Get,"/api/v1/admission/campaigns?page=0");
         request.Headers.Add("X-Correlation-ID","test-correlation-01");
         var error=await client.SendAsync(request);

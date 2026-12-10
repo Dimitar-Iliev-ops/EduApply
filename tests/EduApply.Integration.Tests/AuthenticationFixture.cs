@@ -29,6 +29,7 @@ public sealed class AuthenticationFixture : IAsyncLifetime
     public string InternalToken { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     public string LookupToken { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     public RSA Key { get; } = RSA.Create(3072);
+    public TestTimeProvider AdmissionClock { get; } = new();
     public bool AdmissionUnavailable { get; set; }
     private readonly string suffix = Guid.NewGuid().ToString("N");
     private readonly List<string> databases = [];
@@ -55,8 +56,12 @@ public sealed class AuthenticationFixture : IAsyncLifetime
             ["InternalAuthentication:Credentials:0:Scopes:0"] = "admission.profiles.provision",
             ["InternalApis:SessionValidation:BaseAddress"] = "https://localhost/",
             ["InternalApis:SessionValidation:BearerToken"] = LookupToken
-        }, services => services.AddHttpClient<EduApply.ServiceDefaults.Security.IAccessSessionValidator, EduApply.ServiceDefaults.Security.RemoteSessionValidator>()
-            .ConfigurePrimaryHttpMessageHandler(() => Identity.Server.CreateHandler()));
+        }, services =>
+        {
+            services.AddSingleton<TimeProvider>(AdmissionClock);
+            services.AddHttpClient<EduApply.ServiceDefaults.Security.IAccessSessionValidator, EduApply.ServiceDefaults.Security.RemoteSessionValidator>()
+                .ConfigurePrimaryHttpMessageHandler(() => Identity.Server.CreateHandler());
+        });
         _ = Admission.CreateClient();
         Identity = Host<IdentityApiMarker>(new()
         {
