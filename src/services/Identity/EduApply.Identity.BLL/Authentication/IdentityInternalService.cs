@@ -8,6 +8,8 @@ public sealed class IdentityInternalService(IdentityStore store, UserManager<App
     {
         actor.RequireScope("identity.users.lookup");
         var user = await store.UserAsync(subjectId, ct);
-        return user is null ? null : new(user.Id, user.IsActive, (await users.GetRolesAsync(user)).ToArray());
+        if (user is null) return null;
+        var profile = await store.ProfileAsync(subjectId,ct);
+        return new(user.Id,user.IsActive,(await users.GetRolesAsync(user)).ToArray(),profile?.FirstName ?? "",profile?.LastName ?? "",user.Email ?? "",user.PhoneNumber);
     }
 }
