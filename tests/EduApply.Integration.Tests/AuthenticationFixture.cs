@@ -18,13 +18,20 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Data.SqlClient;
 namespace EduApply.Integration.Tests;
 
-public sealed class AuthenticationFixture : IAsyncLifetime
+public class AuthenticationFixture : IAsyncLifetime
 {
     public WebApplicationFactory<IdentityApiMarker> Identity { get; private set; } = null!;
     public WebApplicationFactory<AdmissionApiMarker> Admission { get; private set; } = null!;
     public WebApplicationFactory<RankingApiMarker> Ranking { get; private set; } = null!;
     public string IdentityConnection { get; private set; } = "";
     public string AdmissionConnection { get; private set; } = "";
+    public string RankingConnection {get;private set;}="";
+    protected virtual bool EnableRankingPersistence=>false;
+    public string SnapshotToken {get;}=Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+    public string? SnapshotFault {get;set;}
+    public bool CorruptRankingResult {get;set;}
+    public TaskCompletionSource SnapshotEntered {get;set;}=new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public TaskCompletionSource ReleaseSnapshot {get;set;}=new(TaskCreationOptions.RunContinuationsAsynchronously);
     public string Outbox { get; } = Path.Combine(Path.GetTempPath(), "EduApplyPhase04_" + Guid.NewGuid().ToString("N"));
     public string InternalToken { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     public string ScoringToken {get;}=Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
@@ -50,6 +57,7 @@ public sealed class AuthenticationFixture : IAsyncLifetime
         using var generated = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddDays(1));
         certificate = X509CertificateLoader.LoadPkcs12(generated.Export(X509ContentType.Pfx), null);
         IdentityConnection = Connection(source, "Identity"); AdmissionConnection = Connection(source, "Admission");
+        if(EnableRankingPersistence) {RankingConnection=Connection(source,"Ranking");await using var ranking=new EduApply.Ranking.DAL.RankingDbContext(new DbContextOptionsBuilder<EduApply.Ranking.DAL.RankingDbContext>().UseSqlServer(RankingConnection).Options);await ranking.Database.MigrateAsync();}
         await using (var db = new IdentityDbContext(new DbContextOptionsBuilder<IdentityDbContext>().UseSqlServer(IdentityConnection).Options)) await db.Database.MigrateAsync();
         await using (var db = new AdmissionDbContext(new DbContextOptionsBuilder<AdmissionDbContext>().UseSqlServer(AdmissionConnection).Options)) await db.Database.MigrateAsync();
         Admission = Host<AdmissionApiMarker>(new()
@@ -66,6 +74,9 @@ public sealed class AuthenticationFixture : IAsyncLifetime
             ["InternalAuthentication:Credentials:1:ClientId"] = "ranking",
             ["InternalAuthentication:Credentials:1:Sha256"] = Hash(EligibilityToken),
             ["InternalAuthentication:Credentials:1:Scopes:0"] = "admission.eligibility.read",
+            ["InternalAuthentication:Credentials:2:ClientId"]="ranking",
+            ["InternalAuthentication:Credentials:2:Sha256"]=Hash(SnapshotToken),
+            ["InternalAuthentication:Credentials:2:Scopes:0"]="admission.ranking.snapshot",
             ["InternalApis:SessionValidation:BaseAddress"] = "https://localhost/",
             ["InternalApis:SessionValidation:BearerToken"] = LookupToken
         }, services =>
@@ -98,7 +109,9 @@ public sealed class AuthenticationFixture : IAsyncLifetime
             await scope.ServiceProvider.GetRequiredService<IdentityInitialization>().InitializeAsync(CancellationToken.None);
         Ranking = Host<RankingApiMarker>(new()
         {
-            ["Database:ConnectionString"] = "",
+            ["Database:ConnectionString"] = RankingConnection,
+            ["InternalApis:Snapshots:BaseAddress"]="https://localhost/",
+            ["InternalApis:Snapshots:BearerToken"]=SnapshotToken,
             ["InternalAuthentication:Credentials:0:ClientId"] = "admission",
             ["InternalAuthentication:Credentials:0:Sha256"] = Hash(ScoringToken),
             ["InternalAuthentication:Credentials:0:Scopes:0"] = "ranking.scores.preview",
@@ -107,6 +120,9 @@ public sealed class AuthenticationFixture : IAsyncLifetime
             ["InternalApis:SessionValidation:BaseAddress"] = "https://localhost/",
             ["InternalApis:SessionValidation:BearerToken"] = LookupToken
         }, services => {
+            services.AddSingleton<TimeProvider>(AdmissionClock);
+            services.AddScoped<EduApply.Ranking.BLL.Execution.IRankingEngine>(sp=>new RankingFaultEngine(this,new EduApply.Ranking.BLL.Execution.DeferredAcceptanceEngine(sp.GetRequiredService<EduApply.Ranking.BLL.Scoring.IScoreCalculationService>(),sp.GetRequiredService<EduApply.Ranking.BLL.Execution.RankingPriorityComparer>())));
+            services.AddHttpClient<EduApply.Ranking.BLL.RankingInputs.IRankingSnapshotClient,EduApply.Ranking.BLL.RankingInputs.RankingSnapshotClient>().ConfigurePrimaryHttpMessageHandler(()=>new SnapshotTransport(this,Admission.Server.CreateHandler()));
             services.AddHttpClient<EduApply.ServiceDefaults.Security.IAccessSessionValidator,EduApply.ServiceDefaults.Security.RemoteSessionValidator>().ConfigurePrimaryHttpMessageHandler(()=>Identity.Server.CreateHandler());
             services.AddHttpClient<EduApply.Ranking.BLL.Communication.IAdmissionEligibilityClient,EduApply.Ranking.BLL.Communication.AdmissionEligibilityClient>().ConfigurePrimaryHttpMessageHandler(()=>Admission.Server.CreateHandler());
         });

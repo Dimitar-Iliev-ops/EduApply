@@ -27,6 +27,7 @@ public sealed class ServiceHostTests
         Assert.True(paths.GetProperty("/api/commission/applications").GetProperty("get").GetProperty("security")[0].TryGetProperty("Bearer",out _));
         Assert.True(paths.GetProperty("/api/candidates/me").GetProperty("get").GetProperty("security")[0].TryGetProperty("Bearer",out _));
         Assert.True(paths.GetProperty("/internal/v1/ranking-eligibility").GetProperty("get").GetProperty("security")[0].TryGetProperty("InternalService",out _));
+        Assert.True(paths.GetProperty("/internal/v1/ranking-inputs").GetProperty("post").GetProperty("security")[0].TryGetProperty("InternalService",out _));
         Assert.False(paths.GetProperty("/api/v1/admission/campaigns").GetProperty("get").TryGetProperty("security",out _));
     }
     [Fact]
@@ -37,10 +38,12 @@ public sealed class ServiceHostTests
     }
     private static async Task CheckHost<T>() where T:class
     {
-        await using var host=Host<T>(); using var client=host.CreateClient();
+        await using var host=Host<T>(); using var client=host.CreateClient(new() {BaseAddress=new Uri("https://localhost")});
         Assert.Equal(HttpStatusCode.OK,(await client.GetAsync("/health/live")).StatusCode);
         Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.GetAsync("/health/ready")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound,(await client.GetAsync("/internal/v1/ranking-inputs")).StatusCode);
+        if(typeof(T)==typeof(AdmissionApiMarker))
+            Assert.Equal(HttpStatusCode.Unauthorized,(await client.PostAsync("/internal/v1/ranking-inputs",new StringContent("{}",System.Text.Encoding.UTF8,"application/json"))).StatusCode);
+        else Assert.Equal(HttpStatusCode.NotFound,(await client.GetAsync("/internal/v1/ranking-inputs")).StatusCode);
         var schema=await client.GetAsync("/openapi/v1.json");
         Assert.Equal(HttpStatusCode.OK,schema.StatusCode);
     }
