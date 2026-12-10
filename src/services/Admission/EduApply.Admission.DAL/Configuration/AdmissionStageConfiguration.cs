@@ -6,6 +6,7 @@ public sealed class AdmissionStageConfiguration : IEntityTypeConfiguration<Admis
 {
     public void Configure(EntityTypeBuilder<AdmissionStage> b)
     {
+        b.HasAlternateKey(x => new { x.Id, x.CampaignId });
         b.Property(x => x.RowVersion).IsRowVersion();
         b.Property(x => x.Name).HasMaxLength(150).IsRequired();
         b.HasOne(x => x.Campaign).WithMany(x => x.Stages).HasForeignKey(x => x.CampaignId).OnDelete(DeleteBehavior.Restrict);
