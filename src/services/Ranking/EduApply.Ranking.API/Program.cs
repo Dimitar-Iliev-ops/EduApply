@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
 builder.Services.AddServiceDefaults(builder.Configuration);
+builder.Services.AddControllers().AddJsonOptions(options=>options.JsonSerializerOptions.UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow);
 builder.Services.AddRankingBusiness(builder.Configuration);
 var app = builder.Build();
 if (args.Contains("--migrate"))
