@@ -1,5 +1,19 @@
 # EduApply architecture decisions
 
+## ADR-017 — Commission scope, claimed revisions and live eligibility
+
+Status: implemented in Phase 07, 2026-12-10; executed evidence is recorded in progress. [COMMISSION_REVIEWS.md](COMMISSION_REVIEWS.md) defines exact HTTP/use-case/operational contracts.
+
+No existing campaign/school assignments were found. Adopt CommissionMember-only access to all saved submitted applications from activated campaigns, including archived history for reading; no draft campaign/application or unsubmitted correction content is exposed. Administrator manages configuration/accounts but has no implicit reviewer override. A future assignment restriction must be applied consistently to queues/details/documents/history/decisions/stats. No extra business role or assignment subsystem is invented.
+
+Start claims one submission revision to the authenticated reviewer. Only that reviewer completes it, with expected application and review rowVersions, during the review window. Return additionally requires the correction window and a meaningful 10–1000-character comment with at least three letters/digits. This avoids returning work after the candidate can correct it. No silent takeover or reassignment exists; deactivated/stuck reviewer claims need a separately designed audited recovery operation. Preserve earlier completed review rows and create a fresh row after resubmission. Use a composite FK to the owning application submission snapshot, unique application/revision and SQL state/timestamp constraints.
+
+Inspect saved submission personal/academic/preference/document metadata, not current editable profiles/corrections. Derive a persisted SQL computed CandidateName from snapshot JSON for safe server-side queue search/sort rather than querying Identity or copying mutable account names. Private historical files must be referenced by a real submitted revision and pass saved metadata/hash checks. Candidate-facing own review/history APIs expose immutable return comments. Refactor completeness, protected-file reading and preview-input building into shared Admission BLL behavior so candidate/reviewer/eligibility rules do not diverge. No calculator is added.
+
+Review writes use the existing exclusive owning SQL application lock/local transaction plus both optimistic versions; history/audit/state/review commit together. Split-query review reads/counts/dashboard and eligibility use a shared lock on the same resource for local consistency. This favors integrity; throughput and file hash costs remain unbenchmarked. No peer database transaction/reference is introduced.
+
+Expose private admission.eligibility.read to a dedicated Ranking credential/client, not Identity provisioning or browser roles. An active locked campaign, matching stage and reached ranking availability time are required. Only current Approved submissions with matching Completed/Approved review evidence qualify; inconsistent selected data/files fail the whole page. Exclude personal/contact/security data. The DTO explicitly says isSnapshot=false: this is live preflight eligibility, never a frozen ranking run. Phase 09 must still snapshot all approved inputs/configuration/capacities/versions/hash atomically before computation/publication. No automatic account/enrollment/carry-over rule is invented. Initializer extension preserves old secret material and adds only the new scoped caller/recipient configuration; custom/partial client setups fail without overwrite. Docker/scanning/retention/source cutover remain their existing operational gates.
+
 ## ADR-016 — Candidate revisions, ordered preferences and private objects
 
 Status: implemented for Phase 06 Candidate backend; actual reviewer integration remains Phase 07. Date: 2026-12-10.

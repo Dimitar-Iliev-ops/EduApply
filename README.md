@@ -1,5 +1,9 @@
 # EduApply
 
+## Commission review backend
+
+Phase 07 implements [review queues, saved evidence/private files, claimed approvals/returns, persistent correction feedback, real dashboard counts and internal approved eligibility](docs/COMMISSION_REVIEWS.md). Candidate → return → correction → resubmission → approval is a real API workflow. CommissionMember is required; Administrator has no implicit review override. Run ./tools/Initialize-ReviewSecurity.ps1 on existing private setup, then `python -u tools/verify_phase7.py` after a build; its roughly four-minute native test waits for real review/ranking boundaries and retains synthetic dev data. Role UI, genuine scoring, ranking snapshots/publication and Docker runtime remain later work.
+
 ## Candidate application backend
 
 Phase 06 implements the [Candidate application backend](docs/CANDIDATE_APPLICATIONS.md): own profile/drafts, configurable exam/grade results, ordered preferences, protected multipart documents, validation/history and atomic deadline-checked submission/resubmission. Use Development gateway Swagger with a real Candidate bearer token. After building and initializing local security, `python -u tools/verify_phase6.py` migrates owned development databases and verifies actual HTTPS/SQL/file persistence; synthetic data is retained. Commission review integration remains Phase 07 and Candidate React screens remain Phase 11.
