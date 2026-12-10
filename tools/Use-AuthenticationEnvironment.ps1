@@ -18,10 +18,10 @@ $env:ASPNETCORE_ENVIRONMENT='Development'
 $env:Kestrel__Endpoints__Http__Url="http://127.0.0.1:$($taskPorts[$Service])"
 $env:Kestrel__Endpoints__Https__Url="https://127.0.0.1:$($taskTlsPorts[$Service])"
 $env:Kestrel__Certificates__Default__Path=Join-Path $taskDirectory "$Service/tls.pfx"
-foreach ($taskClient in @('Admission','Identity','SessionValidation')) {
+foreach ($taskClient in @('Admission','Identity','SessionValidation','Ranking')) {
     $taskName="InternalApis__${taskClient}__BaseAddress"
     if ([Environment]::GetEnvironmentVariable($taskName)) {
-        $taskTarget=if ($taskClient -eq 'Admission') {'admission'} else {'identity'}
+        $taskTarget=if ($taskClient -eq 'Admission') {'admission'} elseif ($taskClient -eq 'Ranking') {'ranking'} else {'identity'}
         [Environment]::SetEnvironmentVariable($taskName,"https://127.0.0.1:$($taskTlsPorts[$taskTarget])/",'Process')
     }
 }

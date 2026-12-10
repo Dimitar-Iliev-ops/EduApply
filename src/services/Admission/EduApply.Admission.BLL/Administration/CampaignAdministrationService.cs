@@ -2,7 +2,7 @@ using EduApply.Admission.DAL.Configuration;
 using EduApply.ServiceDefaults;
 using EduApply.ServiceDefaults.Security;
 namespace EduApply.Admission.BLL.Administration;
-public sealed class CampaignAdministrationService(CampaignConfigurationStore store, ConfigurationGuard guard, TimeProvider time) : ICampaignAdministrationService
+public sealed class CampaignAdministrationService(CampaignConfigurationStore store, ConfigurationGuard guard, TimeProvider time, Scoring.IScoreCalculationClient scoring) : ICampaignAdministrationService
 {
     public async Task<PageResponse<CampaignResponse>> ListAsync(ConfigurationListRequest query, CancellationToken ct)
     { guard.Administrator(); return ConfigurationGuard.Page(await store.ListAsync(guard.Query(query,"campaigns"),ct),query,ConfigurationResponses.Campaign); }
@@ -41,6 +41,11 @@ public sealed class CampaignAdministrationService(CampaignConfigurationStore sto
                 || x.ScoreFormula.Components.Count == 0 || x.ScoreFormula.Components.Any(c => !c.Subject.IsActive)
                 || (x.EligibilitySubjectId.HasValue && x.EligibilitySubject?.IsActive != true)))
                 throw new ApiFailureException(409,"inactive_configuration","All active class dependencies must be active and valid.");
+            foreach(var formula in classes.Select(x=>x.ScoreFormula).DistinctBy(x=>x.Id))
+            {
+                var validated=await scoring.ValidateAsync(Scoring.ScoreFormulaMapper.Definition(formula),ct);
+                if(!validated.IsValid) throw new ApiFailureException(409,"invalid_campaign_formula",string.Join(" ",validated.Issues.Select(x=>x.Code+": "+x.Message)));
+            }
             campaign.Status = CampaignStatus.Active; campaign.ConfigurationLockedUtc = time.GetUtcNow(); return campaign;
         }, x => x.Id, ct);
         return ConfigurationResponses.Campaign(value);

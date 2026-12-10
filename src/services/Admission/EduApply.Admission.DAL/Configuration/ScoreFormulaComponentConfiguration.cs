@@ -13,7 +13,7 @@ public sealed class ScoreFormulaComponentConfiguration : IEntityTypeConfiguratio
         b.HasIndex(x => new { x.ScoreFormulaId, x.Sequence }).IsUnique();
         b.ToTable("ScoreFormulaComponents", t => {
             t.HasCheckConstraint("CK_Component_Coefficient", "[Coefficient] > 0 AND [Coefficient] <= 100");
-            t.HasCheckConstraint("CK_Component_Required", "[IsRequired] = 1 AND [Sequence] > 0");
+            t.HasCheckConstraint("CK_Component_Required", "[Sequence] > 0");
         });
     }
 }

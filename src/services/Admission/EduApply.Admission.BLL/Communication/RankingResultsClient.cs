@@ -9,10 +9,4 @@ public sealed class RankingResultsClient(HttpClient http) : IRankingResultsClien
         return await InternalApiTransport.SendAsync<PublishedRankingResultResponse>(http,
             new HttpRequestMessage(HttpMethod.Get, $"internal/v1/published-results/{resultId:D}"), cancellationToken);
     }
-    public async Task<ScorePreviewResponse> PreviewAsync(ScorePreviewRequest request, CancellationToken cancellationToken = default)
-    {
-        System.ComponentModel.DataAnnotations.Validator.ValidateObject(request, new(request), true);
-        return await InternalApiTransport.SendAsync<ScorePreviewResponse>(http,
-            new HttpRequestMessage(HttpMethod.Post, "internal/v1/score-previews") { Content = JsonContent.Create(request) }, cancellationToken);
-    }
 }

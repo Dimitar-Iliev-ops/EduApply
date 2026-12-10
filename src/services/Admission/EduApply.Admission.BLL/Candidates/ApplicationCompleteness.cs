@@ -26,7 +26,7 @@ public sealed class ApplicationCompleteness(IProtectedDocumentStorage storage,Ti
             var c=classes.FirstOrDefault(x=>x.Id==preference.ClassId);
             if(c is null||c.CampaignId!=campaign||!c.IsActive||!c.School.IsActive||!c.Program.IsActive||!c.ScoreFormula.IsActive||c.ScoreFormulaId!=preference.ScoreFormulaId||c.ScoreFormula.Version!=preference.FormulaVersion)
             { Add("class_unavailable","preferences","A preference is no longer available for this campaign/version."); continue; }
-            foreach(var input in c.ScoreFormula.Components) required.Add(input.SubjectId);
+            foreach(var input in c.ScoreFormula.Components.Where(x=>x.IsRequired)) required.Add(input.SubjectId);
             if(c.EligibilitySubjectId.HasValue) required.Add(c.EligibilitySubjectId.Value);
             if(c.EligibilitySubjectId.HasValue&&c.MinimumEligibilityScore.HasValue&&payload.ExamResults.Any(x=>x.SubjectId==c.EligibilitySubjectId&&x.Score<c.MinimumEligibilityScore.Value))
                 Add("class_eligibility_not_met","preferences","A preference's configured minimum result is not met.");
