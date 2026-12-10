@@ -29,7 +29,7 @@ public static class ServiceExtensions
         services.AddExceptionHandler<ApiExceptionHandler>();
         services.AddPlatformSecurity(configuration ?? new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
         services.AddControllers(); // [ApiController] applies DataAnnotations validation and ValidationProblemDetails.
-        services.AddOpenApi("v1");
+        services.AddOpenApi("v1",options=>options.AddOperationTransformer<ApiSecurityOperationTransformer>());
         services.AddHealthChecks().AddCheck("process", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy(), ["live"]);
         return services;
     }
