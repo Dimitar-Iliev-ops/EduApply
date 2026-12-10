@@ -1,5 +1,7 @@
 # Admission administration and public catalog
 
+Phase 07 update: [Commission review/eligibility](COMMISSION_REVIEWS.md) consumes these time/activation/formula rules. CommissionMember-only review uses the review window; returns additionally require correction time. Administrator configuration privileges do not grant reviewer decisions. Private approved eligibility is preflight after ranking availability, not result execution/publication.
+
 Phase 06 update: [Candidate application contracts](CANDIDATE_APPLICATIONS.md) now implement submission/eligibility/private documents and immutable application revisions using this configuration. Reviewer handlers, genuine scoring and Ranking snapshots/publication remain later phases. The configuration-only claims below describe Phase 05 scope.
 
 Phase 05, 2026-12-10. This is the implemented configuration backend. It does not implement candidate submissions, reviews, score calculation, ranking, snapshots or result publication. Identity retains administrator/commission account management. [Progress](IMPLEMENTATION_PROGRESS.md) records actual commands/evidence; ADR-015 records the conservative history policy.

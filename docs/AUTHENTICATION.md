@@ -1,5 +1,7 @@
 # Identity API, security and operations
 
+Phase 07 extension: CommissionMember-only reviewer routes and explicit Administrator denial use the existing live-session protocol. Dedicated Ranking → Admission admission.eligibility.read is a separate opaque credential configured by Initialize-ReviewSecurity.ps1 (also invoked by the base initializer), distinct from Identity provisioning. No browser JWT can call the internal eligibility route; public /internal remains blocked. [COMMISSION_REVIEWS.md](COMMISSION_REVIEWS.md) fixes scope/claims/evidence behavior. Identity lookup already includes basic names/email/optional phone in Phase 06; those fields are not security stamps/credentials.
+
 Implemented in Phase 04, 2026-12-10. This guide describes the delivered APIs, not a finished React account UI. See [progress and exact verification](IMPLEMENTATION_PROGRESS.md) and [ADR-014](ARCHITECTURE_DECISIONS.md#adr-014--identity-sessions-provisioning-and-transport-security).
 
 ## Public API contracts
@@ -62,7 +64,7 @@ Refresh values contain 64 cryptographically random bytes; only SHA-256 hashes ar
 | --- | --- |
 | PUT Admission /internal/v1/candidate-profiles/{subjectId} | Identity; admission.profiles.provision |
 | GET Identity /internal/v1/session-status/{subjectId}/{version}/{sessionId} | Gateway, Admission, Ranking; identity.sessions.read |
-| GET Identity /internal/v1/identities/{subjectId} | Admission; identity.users.lookup; only subject, active and roles |
+| GET Identity /internal/v1/identities/{subjectId} | Admission; identity.users.lookup; subject/active/roles and necessary basic names/email/optional phone |
 
 Internal opaque credentials use separate random 256-bit values per caller/recipient. Recipients retain only SHA-256 hashes in InternalAuthentication:Credentials (ClientId, Sha256, Scopes); clients use InternalApis:{name}:BearerToken. These are service credentials, never business roles or browser credentials. Each recipient's configured list is its audience boundary. Static scoped credentials were selected for this bounded three-service project; rotate deliberately, deploy replacement configuration to both sides, and revoke old hashes. They are not an OAuth/OIDC issuer or automatic renewable credential service.
 
@@ -108,3 +110,7 @@ Security setup creates owner-scoped ignored env files/certificates under `.local
 For native services, dot-source `tools/Use-AuthenticationEnvironment.ps1 -Service identity` (or admission/ranking/gateway) in separate shells after selecting the SDK. It loads only that service's private environment and points it at its owned LocalDB name; HTTP ports remain 5211/5201/5203/5210, HTTPS 7211/7201/7203/7210. Run the owner's API with `dotnet run --no-launch-profile --project ...`; pass `-- --migrate` first for database/role initialization. Set optional development seed credentials privately before the Identity migration command. The helper clears preceding service security variables to avoid propagating Identity's private key to another owner.
 
 `python -u tools/verify_phase4.py` applies all three development-owned migrations, runs actual Kestrel HTTPS/YARP/SQL provisioning/login/refresh/logout, restarts Identity to verify persistent keys/session recovery, and stops only its own processes. It deliberately retains synthetic native-test accounts in development databases. xUnit SQL tests use unique disposable EduApplyPhase04 databases and safely remove only exact generated names. Docker image execution, non-root bind/named-volume permissions, Nginx TLS routing, SQL-auth privileges and container restart/isolation remain unverified because the engine is unavailable. Native HTTPS/LocalDB success does not prove those properties.
+
+## Development Swagger authorization
+
+Development OpenAPI now declares a Bearer HTTP/JWT scheme on protected business operations and a distinct InternalService opaque-credential scheme on scoped private operations; anonymous public reads remain anonymous. Use the existing HTTPS gateway Swagger UI and paste an issued access JWT without a Bearer prefix into Authorize for Candidate/Commission actions. No credentials are prefilled or committed. Internal routes still require direct internal HTTPS/scopes and are rejected by the public gateway; metadata grants no permissions. The final schema/native checks and SQL suite are recorded in progress. This metadata correction does not change the existing authentication/authorization protocol or enable Production documentation.

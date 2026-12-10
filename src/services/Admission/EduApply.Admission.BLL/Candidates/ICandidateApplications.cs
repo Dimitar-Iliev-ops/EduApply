@@ -11,5 +11,6 @@ public interface ICandidateApplications
     Task<IReadOnlyList<HistoryResponse>> HistoryAsync(int id,CancellationToken ct);
     Task<ApplicationValidationResponse> ValidationAsync(int id,CancellationToken ct);
     Task<ApplicationResponse> SubmitAsync(int id,SubmitApplicationRequest request,bool resubmit,CancellationToken ct);
+    Task<IReadOnlyList<EduApply.Admission.BLL.Reviews.ApplicationReviewResponse>> ReviewsAsync(int id,CancellationToken ct);
     Task<ApplicationScorePreviewInput> PreviewInputAsync(int id,int classId,CancellationToken ct);
 }

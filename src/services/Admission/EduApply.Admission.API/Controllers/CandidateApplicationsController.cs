@@ -15,6 +15,7 @@ public sealed class CandidateApplicationsController(ICandidateApplications servi
     [HttpPut("{id:int}/exam-results")] public async Task<ActionResult<ApplicationResponse>> Results(int id,ReplaceExamResultsRequest request,CancellationToken ct)=>await service.ResultsAsync(id,request,ct);
     [HttpPut("{id:int}/preferences")] public async Task<ActionResult<ApplicationResponse>> Preferences(int id,ReplacePreferencesRequest request,CancellationToken ct)=>await service.PreferencesAsync(id,request,ct);
     [HttpGet("{id:int}/history")] public async Task<ActionResult<IReadOnlyList<HistoryResponse>>> History(int id,CancellationToken ct)=>Ok(await service.HistoryAsync(id,ct));
+    [HttpGet("{id:int}/reviews")] public async Task<ActionResult<IReadOnlyList<EduApply.Admission.BLL.Reviews.ApplicationReviewResponse>>> Reviews(int id,CancellationToken ct)=>Ok(await service.ReviewsAsync(id,ct));
     [HttpGet("{id:int}/validation")] public async Task<ActionResult<ApplicationValidationResponse>> Validation(int id,CancellationToken ct)=>await service.ValidationAsync(id,ct);
     [HttpPost("{id:int}/submit")] public async Task<ActionResult<ApplicationResponse>> Submit(int id,SubmitApplicationRequest request,CancellationToken ct)=>await service.SubmitAsync(id,request,false,ct);
     [HttpPost("{id:int}/resubmit")] public async Task<ActionResult<ApplicationResponse>> Resubmit(int id,SubmitApplicationRequest request,CancellationToken ct)=>await service.SubmitAsync(id,request,true,ct);

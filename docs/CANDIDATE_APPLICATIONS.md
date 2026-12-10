@@ -1,5 +1,7 @@
 # Candidate application contracts — Phase 06
 
+Phase 07 integration update: [Commission review contracts](COMMISSION_REVIEWS.md) now implement the formerly reserved staff transitions, saved-revision private file access and retained review history. GET own /api/applications/{id}/reviews exposes persistent comments. The real return/correction/resubmission/approval journey is verified in Phase 07 progress, closing the cross-phase gate. Historical statements below preserve Phase 06's delivered scope; no ranking snapshot/Strategy/UI completion is implied.
+
 Implemented in Admission API → BLL → DAL; Identity remains the account owner. Read alongside [administration configuration](ADMISSION_ADMINISTRATION.md), [authentication](AUTHENTICATION.md), [business rules](BUSINESS_RULES.md), ADR-016 and [verification evidence](IMPLEMENTATION_PROGRESS.md). No Candidate React screens, reviewer operations, score calculation or ranking are claimed here.
 
 ## Ownership and personal information
@@ -25,9 +27,9 @@ GET initializes an absent own profile idempotently using the existing unique-sub
 | --- | --- | --- |
 | No record | Draft | Candidate create; initial history entry |
 | Draft | Submitted | Candidate submit; complete data; [application open, close) |
-| Submitted | UnderReview | Commission operation reserved for Phase 07 |
-| UnderReview | Approved | Commission operation reserved for Phase 07 |
-| UnderReview | ReturnedForCorrection | Phase 07; mandatory recorded comment |
+| Submitted | UnderReview | Commission operation implemented in Phase 07 |
+| UnderReview | Approved | Commission operation implemented in Phase 07 |
+| UnderReview | ReturnedForCorrection | Implemented in Phase 07; mandatory recorded comment |
 | ReturnedForCorrection | Submitted | Candidate resubmit; complete corrected data; [review open, correction deadline) |
 
 Draft content edits require active campaign and now < application close, including preparation before opening. Returned content edits require active campaign and the correction window. Submitted/UnderReview/Approved are locked across details/results/preferences/upload/removal/submit/resubmit. Ranked/NotRanked are future published ranking outcomes, never replacements for approval status. Actor, UTC time, reason, from/to and application revision are retained in status history.
@@ -46,7 +48,7 @@ AdmissionDb holds metadata, SHA-256, length and soft-removal state; bytes live o
 
 Upload validates/buffers within the size bound, writes a new staging object and atomically renames it, then commits metadata after rechecking ownership/editability/version. On an ambiguous SQL failure the object remains for reconciliation, avoiding accidental deletion of a committed upload. An hourly worker removes objects/staging older than 24 hours only if no retained metadata references them. Recent/in-flight objects and current metadata are kept. Removal hides metadata immediately; a never-submitted draft document becomes purgeable after 24 hours. Once any submission exists, removed content is retained conservatively for history; no production retention/deletion policy is invented. SQL/volume backups must be coordinated; external file loss/corruption gives an error rather than serving different bytes. Download checks length/hash; submission checks required objects exist.
 
-Owning candidates can download/preview current files while locked. Removed files return 404. Default response is attachment; preview=true is inline with CSP sandbox/default-src none. Both are authenticated, no-store, nosniff. Appropriately scoped staff retrieval and historical reviewer access are Phase 07 obligations, not broad Administrator access. Never log document bytes, personal payloads, credentials or uploaded filenames.
+Owning candidates can download/preview current files while locked. Removed files return 404. Default response is attachment; preview=true is inline with CSP sandbox/default-src none. Both are authenticated, no-store, nosniff. Appropriately scoped staff retrieval and historical reviewer access are implemented by Phase 07 commission endpoints, with no broad Administrator access. Never log document bytes, personal payloads, credentials or uploaded filenames.
 
 ## HTTP contract
 
@@ -76,4 +78,4 @@ ApplicationResponse contains application summary, previousSchoolName, additional
 
 Start the secured native services or configured Compose stack and open gateway /swagger in Development; Admission schema is /docs/admission/openapi.json. Obtain a real Candidate token through register/login, use Swagger's Bearer authorization, get/update own profile, create draft, replace results/preferences, upload through multipart, inspect validation, and submit with the latest rowVersion and a UUID. Public catalog supplies campaign/stage/class/subject IDs. Identity owns commission/admin login; Candidate role is mandatory for these operations.
 
-The executable SQL suite and tools/verify_phase6.py exercise the real HTTP contract (including multipart/OpenAPI) without mocks for mandatory operations. The native tool applies only owned dev migrations, retains synthetic data and restarts Admission to check persisted bytes/snapshot. SQL tests seed returned status as an explicitly labeled future-review fixture. Actual submitted → review → return → correction → resubmission → approval integration remains open until Phase 07. Docker runtime, scanning/retention operations, frontend E2E and Phase 08/09 scoring/ranking remain explicit later gates.
+The executable SQL suite and tools/verify_phase6.py exercise the real HTTP contract (including multipart/OpenAPI) without mocks for mandatory operations. The native tool applies only owned dev migrations, retains synthetic data and restarts Admission to check persisted bytes/snapshot. SQL tests seed returned status as an explicitly labeled future-review fixture. The actual submitted → review → return → correction → resubmission → approval integration was open at Phase 06 completion and is now verified in Phase 07. Docker runtime, scanning/retention operations, frontend E2E and Phase 08/09 scoring/ranking remain explicit later gates.

@@ -23,6 +23,12 @@ public static class DependencyInjection
         services.AddScoped<CandidateApplicationStore>();
         services.AddScoped<CandidateAccess>();
         services.AddScoped<ApplicationCompleteness>();
+        services.AddScoped<ProtectedDocumentReader>();
+        services.AddScoped<EduApply.Admission.DAL.Reviews.CommissionReviewStore>();
+        services.AddScoped<Reviews.ReviewAccess>();
+        services.AddScoped<Reviews.SubmissionEvidence>();
+        services.AddScoped<Reviews.ICommissionReviews,Reviews.CommissionReviews>();
+        services.AddScoped<Reviews.IRankingEligibility,Reviews.RankingEligibility>();
         services.AddScoped<ICandidateProfileManagement,CandidateProfileManagement>();
         services.AddScoped<ICandidateApplications,CandidateApplications>();
         services.AddScoped<ICandidateDocuments,CandidateDocuments>();

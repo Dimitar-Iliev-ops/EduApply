@@ -18,6 +18,8 @@ erDiagram
     Applications ||--o{ ApplicationDocuments : private_metadata
     Applications ||--|{ ApplicationStatusHistory : transitions
     Applications ||--o{ ApplicationSubmissionSnapshots : frozen_revisions
+    Applications ||--o{ ApplicationReviews : review_history
+    ApplicationSubmissionSnapshots ||--o| ApplicationReviews : exact_submitted_revision
     AdmissionCampaigns {
         int Id PK
         string Name
@@ -177,8 +179,21 @@ erDiagram
         guid RequestId "unique per application"
         string Command
         string SourceRowVersion
+        string CandidateName "persisted computed from submitted personal names"
         string PayloadJson "frozen personal, results, preferences and document metadata"
         datetimeoffset CreatedUtc
+    }
+    ApplicationReviews {
+        int Id PK
+        int ApplicationId FK "unique with SubmissionRevision"
+        int SubmissionRevision FK "composite ApplicationId SubmissionRevision"
+        string ReviewerId "immutable external identity value"
+        string Status "InProgress or Completed"
+        string Decision "nullable until completed"
+        string Comment
+        datetimeoffset StartedUtc
+        datetimeoffset CompletedUtc "nullable until completed"
+        rowversion RowVersion
     }
     AuditLogs {
         long Id PK

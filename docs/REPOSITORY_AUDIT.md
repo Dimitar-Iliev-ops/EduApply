@@ -1,5 +1,7 @@
 # EduApply repository audit — Phase 01
 
+Phase 07 delta (2026-12-10): ApplicationReviews/migration, CommissionMember-only global submitted-campaign scope, frozen-submission details/files, exclusive claimed decisions, real return/correction/resubmission/approval integration, scoped SQL queue/dashboard and authenticated approved eligibility now exist. [COMMISSION_REVIEWS.md](COMMISSION_REVIEWS.md), ADR-017 and progress supersede the corresponding original review gaps. Eligibility is live preflight, not a ranking snapshot/algorithm. Existing Stage 1 and frontend remain preserved.
+
 Phase 06 delta (2026-12-10): real Admission candidate profile/application/results/preferences/private-document/history/submission APIs and additive six-table migration now exist. [CANDIDATE_APPLICATIONS.md](CANDIDATE_APPLICATIONS.md), ADR-016 and progress supersede the original candidate gap statuses. Candidate backend SQL/HTTP/files/concurrency checks are separate from upcoming staff review, scoring/ranking, React and final Chapter 2; Stage 1 remains preserved.
 
 Phase 05 delta (2026-12-10): real Admission-owned configuration entities/migration, administrator CRUD/lifecycle, versioned formula definitions, time-window validation, public SQL catalog and audit/concurrency now exist. [ADMISSION_ADMINISTRATION.md](ADMISSION_ADMINISTRATION.md) and [progress](IMPLEMENTATION_PROGRESS.md) supersede corresponding original gap statuses. Candidate/review/scoring/ranking/UI workflows remain later work; original Stage 1 is preserved.

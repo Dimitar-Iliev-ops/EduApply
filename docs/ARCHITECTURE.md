@@ -1,5 +1,13 @@
 # EduApply architecture
 
+## Phase 07 commission implementation
+
+Admission now owns ApplicationReviews linked by composite application/submission-revision FK to immutable submitted evidence. One review per submission, external reviewer ID, review state/decision/comment/timestamps and rowVersion preserve prior decisions. 20261210131238_CommissionReviews adds one table, snapshot alternate key and a persisted computed saved CandidateName; existing data/migrations remain intact. [Review contracts/use cases](COMMISSION_REVIEWS.md), ADR-017 and [Admission ER source](diagrams/admission-er.mmd) define scope, private files and current schema.
+
+CommissionMember alone can query all activated-campaign submitted evidence (archived history readable), claim review and make owned/version-checked decisions. Administrator has no implicit override. Staff views/files use saved revisions, including retained historical objects, and never serialize unsubmitted corrections. Candidate submissions, review approval and eligibility share BLL validation/file reading/preview-input factories. Shared read and exclusive write SQL application locks keep local queue/count/history/decision batches coherent.
+
+Ranking's separate typed client calls the authenticated, non-public admission.eligibility.read endpoint for active/matching/time-available approved revisions with actual approval evidence. Its response is explicitly live preflight data, not a Ranking snapshot. No personal/security payload or peer database access is added. A secret-preserving setup extension adds the new caller/recipient credential. Real strategies/breakdowns remain 08, frozen ranking/run/publication remain 09, role UI remains 10–13 and Docker runtime remains unverified.
+
 ## Phase 06 candidate implementation
 
 Admission now owns applications/results/preferences/private-document metadata/status history/submission snapshots in addition to configuration and extended candidate profiles. API controllers call dedicated BLL interfaces; EF/storage/transactions stay in DAL. [Candidate contracts](CANDIDATE_APPLICATIONS.md), ADR-016 and the [updated Admission ER source](diagrams/admission-er.mmd) define the real schema/HTTP surface. Six new tables and a bigint registration sequence are added by 20261210124502_CandidateApplications without replacing any existing migration or source database. Composite FKs bind stages/preferences/classes to the same campaign. SQL uniqueness, rowVersion and the existing owner write lock protect atomic reorder/submission/history/audit; no peer database participates.

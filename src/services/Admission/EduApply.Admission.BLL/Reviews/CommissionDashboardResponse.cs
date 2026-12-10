@@ -1,0 +1,2 @@
+namespace EduApply.Admission.BLL.Reviews;
+public sealed record CommissionDashboardResponse(string Scope,DateTimeOffset ObservedUtc,long TotalSubmittedApplications,long PendingReviews,long UnderReviewApplications,long ApprovedApplications,long ReturnedApplications,IReadOnlyList<ReviewActivityResponse> RecentReviewActivity);

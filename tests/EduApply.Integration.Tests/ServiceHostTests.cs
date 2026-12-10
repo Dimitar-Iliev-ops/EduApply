@@ -15,6 +15,21 @@ public sealed class ServiceHostTests
             configuration.AddInMemoryCollection(new Dictionary<string,string?> { ["Database:ConnectionString"] = "" })));
 
     [Fact]
+    public async Task OpenApiDistinguishesUserAndScopedServiceAuthorization()
+    {
+        await using var host=Host<AdmissionApiMarker>();using var client=host.CreateClient();
+        using var schema=JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+        var document=schema.RootElement;var schemes=document.GetProperty("components").GetProperty("securitySchemes");
+        Assert.Equal("bearer",schemes.GetProperty("Bearer").GetProperty("scheme").GetString());
+        Assert.Equal("JWT",schemes.GetProperty("Bearer").GetProperty("bearerFormat").GetString());
+        Assert.Equal("Opaque credential",schemes.GetProperty("InternalService").GetProperty("bearerFormat").GetString());
+        var paths=document.GetProperty("paths");
+        Assert.True(paths.GetProperty("/api/commission/applications").GetProperty("get").GetProperty("security")[0].TryGetProperty("Bearer",out _));
+        Assert.True(paths.GetProperty("/api/candidates/me").GetProperty("get").GetProperty("security")[0].TryGetProperty("Bearer",out _));
+        Assert.True(paths.GetProperty("/internal/v1/ranking-eligibility").GetProperty("get").GetProperty("security")[0].TryGetProperty("InternalService",out _));
+        Assert.False(paths.GetProperty("/api/v1/admission/campaigns").GetProperty("get").TryGetProperty("security",out _));
+    }
+    [Fact]
     public async Task AllHostsStartAndDistinguishLivenessFromReadiness()
     {
         await CheckHost<IdentityApiMarker>(); await CheckHost<AdmissionApiMarker>();

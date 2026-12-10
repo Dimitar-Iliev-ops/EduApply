@@ -7,6 +7,12 @@ internal static class CandidateResponses
     public static ExamResultResponse Result(ExamResult x)=>new(x.SubjectId,x.Subject.Code,x.Subject.ResultType.ToString(),x.Score);
     public static PreferenceResponse Preference(ApplicationPreference x)=>new(x.ClassId,x.Class.Code,x.Class.Name,x.Position,x.Class.ScoreFormulaId,x.Class.ScoreFormula.Version);
     public static DocumentResponse Document(ApplicationDocument x)=>new(x.Id,x.Category,x.FileName,x.ContentType,x.Length,x.Sha256,x.CreatedUtc);
+    public static SubmissionPayload Payload(Application app,EduApply.Admission.BLL.Communication.IdentityLookupResponse account)
+    {
+        var p=app.CandidateProfile;
+        return new(new(account.FirstName,account.LastName,account.Email,account.PhoneNumber,p.DateOfBirth??default,p.City,p.AddressLine),app.PreviousSchoolName,app.AdditionalInformation,
+            app.ExamResults.Select(Result).ToArray(),app.Preferences.OrderBy(x=>x.Position).Select(Preference).ToArray(),app.Documents.Where(x=>x.RemovedUtc==null).Select(Document).ToArray());
+    }
     public static ApplicationResponse Application(Application x)
     {
         var last=x.Submissions.OrderByDescending(s=>s.Revision).FirstOrDefault();

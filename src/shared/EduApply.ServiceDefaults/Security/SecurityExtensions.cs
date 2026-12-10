@@ -57,7 +57,7 @@ public static class SecurityExtensions
         {
             foreach (var role in new[] { "Candidate", "CommissionMember", "Administrator" })
                 options.AddPolicy(role, policy => policy.RequireAuthenticatedUser().RequireRole(role));
-            foreach (var scope in new[] { "admission.profiles.provision", "identity.sessions.read", "identity.users.lookup" })
+            foreach (var scope in new[] { "admission.profiles.provision", "admission.eligibility.read", "identity.sessions.read", "identity.users.lookup" })
                 options.AddPolicy(scope, policy => policy.AddAuthenticationSchemes(InternalCredentialHandler.SchemeName)
                     .RequireAuthenticatedUser().RequireClaim("scope", scope));
         });

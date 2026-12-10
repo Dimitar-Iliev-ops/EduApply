@@ -19,6 +19,7 @@ public sealed class Application
     public DateTimeOffset UpdatedUtc { get; set; }
     public DateTimeOffset? SubmittedUtc { get; set; }
     public byte[] RowVersion { get; set; } = [];
+    public ICollection<EduApply.Admission.DAL.Reviews.ApplicationReview> Reviews { get; set; } = new List<EduApply.Admission.DAL.Reviews.ApplicationReview>();
     public ICollection<ExamResult> ExamResults { get; set; } = new List<ExamResult>();
     public ICollection<ApplicationPreference> Preferences { get; set; } = new List<ApplicationPreference>();
     public ICollection<ApplicationDocument> Documents { get; set; } = new List<ApplicationDocument>();
