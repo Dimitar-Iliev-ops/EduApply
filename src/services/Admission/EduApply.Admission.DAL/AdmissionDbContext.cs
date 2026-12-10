@@ -15,6 +15,7 @@ public sealed class AdmissionDbContext(DbContextOptions<AdmissionDbContext> opti
     public DbSet<ScoreFormula> Formulas => Set<ScoreFormula>();
     public DbSet<ScoreFormulaComponent> FormulaComponents => Set<ScoreFormulaComponent>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<EduApply.Admission.DAL.Reviews.ApplicationReview> ApplicationReviews => Set<EduApply.Admission.DAL.Reviews.ApplicationReview>();
     public DbSet<Application> Applications => Set<Application>();
     public DbSet<ExamResult> ExamResults => Set<ExamResult>();
     public DbSet<ApplicationPreference> ApplicationPreferences => Set<ApplicationPreference>();

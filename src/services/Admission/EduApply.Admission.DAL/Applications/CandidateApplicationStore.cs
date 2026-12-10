@@ -10,7 +10,7 @@ public sealed class CandidateApplicationStore(AdmissionDbContext db)
         .Include(x=>x.Preferences).ThenInclude(x=>x.Class).ThenInclude(x=>x.EligibilitySubject)
         .Include(x=>x.Preferences).ThenInclude(x=>x.Class).ThenInclude(x=>x.School)
         .Include(x=>x.Preferences).ThenInclude(x=>x.Class).ThenInclude(x=>x.Program)
-        .Include(x=>x.Documents).Include(x=>x.History).Include(x=>x.Submissions);
+        .Include(x=>x.Documents).Include(x=>x.History).Include(x=>x.Submissions).Include(x=>x.Reviews);
     public Task<List<Application>> MineAsync(string subject,int page,int size,CancellationToken ct) => db.Applications.AsNoTracking().Where(x=>x.CandidateProfile.IdentitySubjectId==subject)
         .OrderByDescending(x=>x.Id).Skip((int)Math.Min(int.MaxValue,((long)page-1)*size)).Take(size).ToListAsync(ct);
     public Task<long> CountAsync(string subject,CancellationToken ct) => db.Applications.LongCountAsync(x=>x.CandidateProfile.IdentitySubjectId==subject,ct);
