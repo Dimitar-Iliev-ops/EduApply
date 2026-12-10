@@ -95,6 +95,14 @@ Validated commits: 3753d96 (review schema/stores/read consistency), b940ad1 (com
 
 The completion/evidence commit uses exact subject `docs: record phase seven review contracts and verification`; resolve its hash afterward. Its final push and synchronization record follow; never invent a self-referential hash.
 
+### Phase 07 GitHub synchronization and restored preview
+
+Documentation/evidence completion resolved to d8d24f44844a5ae8b3dff348fdab825d6d52b232 (`docs: record phase seven review contracts and verification`). Normal push, fresh fetch and git ls-remote match that SHA; ahead/behind 0/0 and working tree clean before this closing note. [Draft PR #5](https://github.com/Dimitar-Iliev-ops/EduApply/pull/5) is open/unmerged and stacked on Phase 06 #4; description now reflects the final 74-test/OpenAPI scope. The push workflow query returned zero runs; local verification is not remote CI evidence.
+
+Restored native Identity/Admission/Ranking/gateway and Vite preview. Gateway readiness, operational campaigns, Swagger, frontend home/demo catalog/application health return 200. Actual HTTPS OpenAPI confirms user Bearer JWT requirements, distinct scoped internal credentials and anonymous public reads; anonymous commission access is 401 and public internal access is 404. Schema metadata fix does not alter runtime permissions. No production documentation or deployment is enabled.
+
+This closing note uses exact subject `docs: record phase seven GitHub synchronization`; resolve its own hash from Git after commit. Its normal push and final status/remote check follow. Phase 06's real review integration gate is closed; Phase 08, automatic merging/deployment and unavailable container runtime checks were not performed.
+
 ## Phase 06 candidate implementation and evidence (2026-12-10)
 
 ### Scope and preservation
