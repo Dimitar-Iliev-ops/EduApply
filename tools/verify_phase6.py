@@ -27,7 +27,7 @@ def settings(owner):
 native.settings = settings
 
 
-def main():
+def main(review_phase=False, review_callback=None):
     for ports in native.PORTS.values():
         for port in ports:
             with socket.socket() as probe:
@@ -87,6 +87,9 @@ def main():
         body = {'campaignId': campaign['id'], 'name': 'Verification stage', 'sequence': 1}
         for field, days in [('applicationsOpenUtc', 0), ('applicationsCloseUtc', 1), ('reviewOpenUtc', 1), ('correctionDeadlineUtc', 2), ('reviewCloseUtc', 3), ('rankingAvailableUtc', 4), ('publicationNotBeforeUtc', 5)]:
             body[field] = (opening + timedelta(days=days)).isoformat()
+        if review_phase:
+            for field, seconds in [('applicationsOpenUtc', 0), ('applicationsCloseUtc', 90), ('reviewOpenUtc', 90), ('correctionDeadlineUtc', 210), ('reviewCloseUtc', 240), ('rankingAvailableUtc', 240), ('publicationNotBeforeUtc', 270)]:
+                body[field] = (opening + timedelta(seconds=seconds)).isoformat()
         stage = create('stages', body)
         assert browser.send('POST', '/api/admin/campaigns/'+str(campaign['id'])+'/activate', {'rowVersion': campaign['rowVersion']}, admin)[0] == 200
         candidate = native.Browser()
@@ -164,6 +167,8 @@ def main():
             assert response.read() == pdf
         print('PASS native TLS/YARP/SQL: registration/profile/draft/results/grade/reorder/private multipart upload/preview/validation/submit/replay/immutability/OpenAPI.', flush=True)
         print('PASS Admission restart retained SQL submission, registration number, snapshot and protected document bytes.', flush=True)
+        if review_callback:
+            review_callback(browser, candidate, access, admin, persisted, campaign, stage, pdf)
     finally:
         for owner in list(native.PROCESSES):
             native.stop(owner)

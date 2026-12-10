@@ -27,6 +27,7 @@ public sealed class AuthenticationFixture : IAsyncLifetime
     public string AdmissionConnection { get; private set; } = "";
     public string Outbox { get; } = Path.Combine(Path.GetTempPath(), "EduApplyPhase04_" + Guid.NewGuid().ToString("N"));
     public string InternalToken { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+    public string EligibilityToken {get;}=Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     public string LookupToken { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     public RSA Key { get; } = RSA.Create(3072);
     public string Documents { get; } = Path.Combine(Path.GetTempPath(),"EduApplyDocuments_"+Guid.NewGuid().ToString("N"));
@@ -58,6 +59,9 @@ public sealed class AuthenticationFixture : IAsyncLifetime
             ["InternalAuthentication:Credentials:0:ClientId"] = "identity",
             ["InternalAuthentication:Credentials:0:Sha256"] = Hash(InternalToken),
             ["InternalAuthentication:Credentials:0:Scopes:0"] = "admission.profiles.provision",
+            ["InternalAuthentication:Credentials:1:ClientId"] = "ranking",
+            ["InternalAuthentication:Credentials:1:Sha256"] = Hash(EligibilityToken),
+            ["InternalAuthentication:Credentials:1:Scopes:0"] = "admission.eligibility.read",
             ["InternalApis:SessionValidation:BaseAddress"] = "https://localhost/",
             ["InternalApis:SessionValidation:BearerToken"] = LookupToken
         }, services =>
@@ -90,10 +94,14 @@ public sealed class AuthenticationFixture : IAsyncLifetime
         Ranking = Host<RankingApiMarker>(new()
         {
             ["Database:ConnectionString"] = "",
+            ["InternalApis:Admission:BaseAddress"] = "https://localhost/",
+            ["InternalApis:Admission:BearerToken"] = EligibilityToken,
             ["InternalApis:SessionValidation:BaseAddress"] = "https://localhost/",
             ["InternalApis:SessionValidation:BearerToken"] = LookupToken
-        }, services => services.AddHttpClient<EduApply.ServiceDefaults.Security.IAccessSessionValidator, EduApply.ServiceDefaults.Security.RemoteSessionValidator>()
-            .ConfigurePrimaryHttpMessageHandler(() => Identity.Server.CreateHandler()));
+        }, services => {
+            services.AddHttpClient<EduApply.ServiceDefaults.Security.IAccessSessionValidator,EduApply.ServiceDefaults.Security.RemoteSessionValidator>().ConfigurePrimaryHttpMessageHandler(()=>Identity.Server.CreateHandler());
+            services.AddHttpClient<EduApply.Ranking.BLL.Communication.IAdmissionEligibilityClient,EduApply.Ranking.BLL.Communication.AdmissionEligibilityClient>().ConfigurePrimaryHttpMessageHandler(()=>Admission.Server.CreateHandler());
+        });
     }
     private string Connection(string source, string owner)
     {
