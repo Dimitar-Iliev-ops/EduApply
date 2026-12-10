@@ -12,6 +12,8 @@ public static class DependencyInjection
     public static IServiceCollection AddAdmissionBusiness(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddAdmissionPersistence(configuration);
+        services.AddScoped<CandidateProfileStore>();
+        services.AddScoped<Profiles.ICandidateProfileService, Profiles.CandidateProfileService>();
         services.AddScoped<DemoCatalogReader>();
         services.AddScoped<ICampaignCatalogService, CampaignCatalogService>();
         services.AddInternalClient<IIdentityLookupClient, IdentityLookupClient>(configuration, "Identity");
