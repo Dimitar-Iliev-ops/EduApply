@@ -22,6 +22,11 @@ public sealed class AdmissionDbContext(DbContextOptions<AdmissionDbContext> opti
     public DbSet<ApplicationDocument> ApplicationDocuments => Set<ApplicationDocument>();
     public DbSet<ApplicationStatusHistory> ApplicationStatusHistory => Set<ApplicationStatusHistory>();
     public DbSet<ApplicationSubmissionSnapshot> SubmissionSnapshots => Set<ApplicationSubmissionSnapshot>();
+    public override Task<int> SaveChangesAsync(CancellationToken ct=default)
+    {
+        if(ChangeTracker.Entries<Ranking.AdmissionRankingSnapshot>().Any(e=>e.State is EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("Ranking source snapshots are append-only.");
+        return base.SaveChangesAsync(ct);
+    }
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
