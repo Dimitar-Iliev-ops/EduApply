@@ -4,7 +4,8 @@ $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path $PSScriptRoot -Parent
 $taskDirectory = Join-Path $taskRoot '.local/security'
 $taskMarker = Join-Path $taskDirectory 'initialized'
-if (Test-Path -LiteralPath $taskMarker) { Write-Output 'Existing development security material preserved.'; & (Join-Path $PSScriptRoot 'Initialize-ReviewSecurity.ps1'); & (Join-Path $PSScriptRoot 'Initialize-ScoringSecurity.ps1'); return }
+if (Test-Path -LiteralPath $taskMarker) { Write-Output 'Existing development security material preserved.'; & (Join-Path $PSScriptRoot 'Initialize-ReviewSecurity.ps1'); & (Join-Path $PSScriptRoot 'Initialize-ScoringSecurity.ps1')
+    & (Join-Path $PSScriptRoot 'Initialize-RankingSecurity.ps1'); return }
 if (Test-Path -LiteralPath $taskDirectory) { throw 'Partial security directory exists. Inspect it privately; no material was overwritten.' }
 git -C $taskRoot check-ignore --quiet .local/security/probe
 if ($LASTEXITCODE -ne 0) { throw 'Security material must be ignored.' }
@@ -108,3 +109,4 @@ Write-Output 'Created ignored RSA signing credentials, scoped internal credentia
 & (Join-Path $PSScriptRoot 'Initialize-ReviewSecurity.ps1')
 
 & (Join-Path $PSScriptRoot 'Initialize-ScoringSecurity.ps1')
+& (Join-Path $PSScriptRoot 'Initialize-RankingSecurity.ps1')

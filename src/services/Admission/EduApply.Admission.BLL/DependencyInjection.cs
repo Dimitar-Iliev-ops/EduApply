@@ -18,6 +18,8 @@ public static class DependencyInjection
     public static IServiceCollection AddAdmissionBusiness(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddAdmissionPersistence(configuration);
+        services.AddScoped<EduApply.Admission.DAL.Ranking.RankingSourceStore>();
+        services.AddScoped<RankingInputs.IRankingSourceSnapshots,RankingInputs.RankingSourceSnapshots>();
         services.AddScoped<Scoring.FormulaDefinitionBuilder>();
         services.AddScoped<Scoring.IScoringPreviews,Scoring.ScoringPreviews>();
         services.AddInternalClient<Scoring.IScoreCalculationClient,Scoring.ScoreCalculationClient>(configuration,"Ranking");
