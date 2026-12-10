@@ -1,5 +1,13 @@
 # EduApply infrastructure and startup
 
+## Phase 09 ranking stores, migrations and SQL leases
+
+Admission migration 20261210143725_RankingSourceSnapshots adds its immutable source table. Ranking migration 20261210143730_RankingExecution adds seven owned lifecycle/evidence tables, same-run composite FKs, immutable history guards, canonical decimal(18,4) scores and a unique filtered publication index. Existing data/migrations remain intact. Explicit EF initialization remains the only schema setup path; do not apply Down/delete snapshots/volumes for normal restart. Stage 1 storage is untouched.
+
+Initialize-RankingSecurity.ps1 adds only Ranking's named Snapshots caller and Admission's admission.ranking.snapshot recipient hash/scope/pin. Base setup invokes it; native helpers map the correct Admission TLS origin, and Compose already loads the owner env files. No topology or exposed database port change exists. Ranking execution/publication holds a **SQL session-owned campaign lock** on its own database connection, with zero lock wait; all supported replicas must use the same RankingDb. Completion/publication each transact locally. A next lease holder marks interrupted Pending/Running rows Failed; inability to reach SQL can delay that recovery. No cross-database lock/transaction or automatic source POST retry exists. Preserve all three SQL stores and private document/key volumes in coordinated backup/retention operations.
+
+[Ranking operations/API/stage restrictions](architecture/ranking-algorithm.md) specify safe replay and frozen history. Native restart evidence is distinct from still-unavailable Docker/Nginx/SQL-auth/network/volume runtime acceptance. FirstStageOnly-v1 protects published reserved places until an audited multi-stage occupancy workflow exists.
+
 ## Phase 08 configuration migration and scoped scoring
 
 Admission's additive fifth migration, 20261210140031_ScoreStrategyConfiguration, adds strategy/policy versions and nullable entrance metadata/FK, permits optional components and replaces the two-key SQL allowlist with structural constraints. Existing definition contents/class assignments/submissions remain unchanged; invalid old maxima are surfaced by the engine, never silently rewritten. Create a corrected new version/new campaign for frozen assignments. Do not apply Down after using new options without a reviewed backup/forward-repair plan. No Ranking result schema is created here.

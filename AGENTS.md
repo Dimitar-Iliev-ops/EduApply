@@ -10,6 +10,7 @@
    Read [authentication contracts and security operations](docs/AUTHENTICATION.md) before changing authentication, internal credentials or browser session clients.
    Read [infrastructure operations and verification limits](docs/INFRASTRUCTURE.md) before changing service configuration, migrations, containers or gateway behavior.
    Read the [implemented score Strategy contract](docs/architecture/score-strategy.md) before changing formulas, calculation, previews or ranking; reuse its calculator, version and rounding policy.
+   Read the [ranking algorithm, snapshot and publication contract](docs/architecture/ranking-algorithm.md) before changing ranking, comparator criteria, capacity, stages, results or publication.
 3. Implement only the requested phase and necessary prerequisites. Update its evidence and unresolved issues. Never mark it complete until every acceptance criterion passes.
 
 ## Mandatory implementation rules
@@ -20,7 +21,7 @@
 - Follow the required stack and version policy. Preserve the existing .NET version unless a necessary upgrade is justified and recorded. ADR-008 records the current support conflict; do not silently ignore it.
 - Enforce backend validation, role and ownership checks, ProblemDetails errors, async I/O, UTC storage, Europe/Sofia display, and decimal scores. Never execute administrator-provided code or replace EF migrations with manual SQL initialization.
 - Exactly three primary roles: Candidate, CommissionMember, Administrator. Public registration must create a Candidate and profile. Preserve legacy access through an explicit tested migration.
-- Use genuine scoring strategies and applicant-proposing deferred acceptance with class-specific scores and capacities. Only approved applications qualify. Separate execution from publication and retain immutable ranking history. The equal-score policy remains proposed until recorded as approved.
+- Use genuine scoring strategies and applicant-proposing deferred acceptance with class-specific scores and capacities. Only approved applications qualify. Separate execution from publication and retain immutable ranking history. Phase 09 adopts the explicit project comparator in ADR-019; preserve its exact criteria/version and FirstStageOnly-v1 reservation restrictions.
 - Bulgarian UI; English source, API contracts, technical documentation, and commits; Bulgarian academic documentation. Preserve the existing visual identity and require accessible, responsive, functional UI with real API data.
 - Never commit secrets, credentials, candidate documents, .env files, database files, node_modules, bin, or obj. Do not read or print local secret values during routine inspection.
 

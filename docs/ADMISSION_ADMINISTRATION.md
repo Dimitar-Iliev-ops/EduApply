@@ -1,5 +1,9 @@
 # Admission administration and public catalog
 
+## Phase 09 ranking handoff and preserved capacities
+
+Ranking captures complete locked configuration/academic inputs through Admission's new transactional immutable source endpoint, with selected Math/Bulgarian/per-class Grade tie subjects and exact scales. Real per-class strategies, SQL Ranking history/statistics and separate publication are delivered in [ranking-algorithm.md](architecture/ranking-algorithm.md). FirstStageOnly-v1 rejects later stages and all new executions after publication, so published seats remain reserved. No enrollment/confirmation or invented remaining-seat calculation is added to public catalog capacity. Campaign archival retains its timing-based closure/history semantics; it neither claims publication nor frees seats, and new capture requires active state. Existing frozen source replays/Ranking history remain valid after archival. This explicitly resolves the earlier generic Phase 09 archival-handoff gate without adding cross-service database reads or a distributed publication transaction.
+
 Phase 07 update: [Commission review/eligibility](COMMISSION_REVIEWS.md) consumes these time/activation/formula rules. CommissionMember-only review uses the review window; returns additionally require correction time. Administrator configuration privileges do not grant reviewer decisions. Private approved eligibility is preflight after ranking availability, not result execution/publication.
 
 Phase 06 update: [Candidate application contracts](CANDIDATE_APPLICATIONS.md) now implement submission/eligibility/private documents and immutable application revisions using this configuration. Reviewer handlers, genuine scoring and Ranking snapshots/publication remain later phases. The configuration-only claims below describe Phase 05 scope.

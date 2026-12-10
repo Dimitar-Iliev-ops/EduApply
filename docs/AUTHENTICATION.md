@@ -1,5 +1,11 @@
 # Identity API, security and operations
 
+## Phase 09 ranking snapshot permission and publication privacy
+
+Ranking → Admission now uses the separate **admission.ranking.snapshot** credential through the named Snapshots typed client; it does not expand the existing eligibility or score-preview credentials. API/BLL both enforce scope; JWTs/other service credentials cannot export source snapshots. Run Initialize-RankingSecurity.ps1 with affected hosts stopped on existing local setup; base initialization invokes it too. Matching material/ACLs and prior signing/session/provisioning/review/scoring keys are preserved, custom/partial client configuration is rejected, and no secret values are printed/committed. Native helpers map Snapshots to Admission TLS 7201.
+
+All public Ranking management requires live Administrator. Candidate is limited to authenticated-subject-owned Published outcomes; CommissionMember/Administrator have no Candidate override, and Candidates cannot inspect run snapshots/other results or publish. Source payloads omit personal contact/security/document content. Publication is separately audited, no-store and atomic after rowVersion/time/replay checks; no public list is added. [Actual ranking contract](architecture/ranking-algorithm.md) and progress record verification and remaining deployment gates.
+
 ## Phase 08 score preview credential
 
 Admission → Ranking now uses a **separate** ranking.scores.preview service credential for private calculation, formula validation and strategy descriptors. Ranking stores its hash/scope; Admission stores its caller token and public Ranking TLS pin. This is independent of Ranking → Admission admission.eligibility.read. User JWTs cannot call private score endpoints. Gateway public preview paths require the actual Candidate owner/CommissionMember scope/Administrator role; Administrator does not inherit staff access. API/BLL both enforce permissions; responses are no-store.

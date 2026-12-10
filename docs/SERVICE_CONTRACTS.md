@@ -1,5 +1,11 @@
 # Service contracts and engineering conventions
 
+## Implemented Phase 09 ranking snapshots and public results
+
+RankingSnapshotClient uses its independent Snapshots HTTPS origin/credential to POST /internal/v1/ranking-inputs in Admission, under admission.ranking.snapshot. RankingRequest carries campaign/stage/request UUID and academic tie selectors. Admission atomically persists the complete coherent minimal source JSON/hash/UUID and returns RankingSnapshotEnvelope; authorized GET by snapshot UUID returns the same saved envelope. Stable request/body hashes reject conflicting reuse. Ranking verifies exact bytes/identities/versions and stores its own immutable copies; it never composes a run from unrelated applications/formulas pages. No personal names/contact/security data or document bytes are transferred, only the external Identity subject required for ownership plus academic inputs. The old unused IAdmissionInputsClient/flat split snapshot DTOs are retired and their contract tests now cover the real client.
+
+YARP routes /api/rankings and versioned aliases to Ranking. Live Administrator controls readiness, execute, inspect/paged results/classes/statistics/history and separately publish with rowVersion. Candidate GET /api/rankings/me returns only owned Published outcomes and own breakdowns; no subject selector or public aggregate exists. Internal paths remain publicly 404 and the separate preview/eligibility credentials do not grant snapshot scope. [Exact API payloads/statuses, database lifecycle, comparator and stage restrictions](architecture/ranking-algorithm.md) supersede earlier unimplemented snapshot statements below. The unused Admission published-result consumer remains reserved; implemented frontend result access uses Ranking's owning API.
+
 ## Implemented Phase 08 score contract
 
 Admission's independent typed ScoreCalculationClient calls Ranking's POST /internal/v1/score-previews (1–100 formula/context pairs), POST /internal/v1/score-formulas/validate and GET /internal/v1/score-strategies with the dedicated ranking.scores.preview credential. All require scoped internal authentication in API and BLL; user JWTs and the reverse eligibility credential are rejected. The public gateway denies /internal. Transport validates calculation response identities/order/revisions, uses existing pinned HTTPS/cancellation/no automatic write retries, and fails closed on outages or mismatches. No personal identity/security fields or document bytes are sent.
@@ -29,17 +35,15 @@ Identity owns accounts/roles/authentication/basic account information. Admission
 
 All relative paths below are rooted at a configured HTTPS origin. They are reserved `/internal/v1/` contracts and must require audience/scope validation when implemented. The gateway rejects internal paths, forwards explicit public routes and fails closed on protected namespaces until JWT integration.
 
-| Consumer client (BLL) | Owner and method/path | Request / response | Future server rule |
+| Consumer client (BLL) | Owner and method/path | Request / response | Owner rule / implementation status |
 | --- | --- | --- | --- |
 | Identity: CandidateProfileProvisioningClient | Admission: PUT `/internal/v1/candidate-profiles/{subjectId}` | ProvisionCandidateProfileRequest → CandidateProfileResponse | Subject is immutable Identity ID; unique subject constraint; same request returns same profile; conflicting payload returns 409. Provisioning only, not a general profile-update bypass |
 | Admission: IdentityLookupClient | Identity: GET `/internal/v1/identities/{subjectId}` | IdentityLookupResponse (subject, active state, roles, basic names/email/optional phone) | Constrained service scope and minimal necessary identity; never a public user-directory endpoint |
-| Ranking: AdmissionInputsClient | Admission: POST `/internal/v1/ranking-inputs` | SnapshotCreationRequest (campaign, stage, expected revision), Idempotency-Key UUID → SnapshotDescriptor | Persist one consistent approved-only frozen set/version/hash; stable request key must deduplicate identical commands and reject conflicting reuse |
-| Ranking: AdmissionInputsClient | Admission: GET `/internal/v1/ranking-inputs/{snapshotId}/applications` | AdmissionDataResponse with ApprovedApplicationInput/PreferenceInput | Same snapshot/version, ordered distinct preferences and registration number; not independently changing application pages |
-| Ranking: AdmissionInputsClient | Admission: GET `/internal/v1/ranking-inputs/{snapshotId}/formulas` | FormulaConfigurationResponse list | Same snapshot's capacities, declarative parameters, strategy/formula versions; no executable expressions |
+| Ranking: RankingSnapshotClient | Admission: POST `/internal/v1/ranking-inputs` | RankingRequest → RankingSnapshotEnvelope | Implemented Phase 09: immutable complete source under owning transaction lock; dedicated scope and stable UUID/hash |
 | Admission: ScoreCalculationClient | Ranking: POST `/internal/v1/score-previews` | ScorePreviewBatchRequest → ScorePreviewBatchResponse | Implemented Phase 08: scoped structured batch through the pure engine; no persistence/publication side effect |
 | Admission: RankingResultsClient | Ranking: GET `/internal/v1/published-results/{resultId}` | PublishedRankingResultResponse | Published results only; constrained caller scope plus business authorization as applicable; no draft result leakage |
 
-Subject path segments are escaped. Preview validation/calculation, snapshot consistency/hash verification, run/publication semantics and producer contracts remain later-phase acceptance items; these clients do not pretend to implement them. Current tests validate typed serialization, stable request ID, cancellation and no automatic retry after a failed POST.
+Subject path segments are escaped. Provisioning, identity lookup, score previews and complete immutable source snapshots are implemented in Phases 04–09. The published-results consumer row remains reserved; implemented Candidate results use the owning Ranking /api/rankings/me API. Tests verify real producers plus typed serialization, stable request IDs, cancellation and no automatic POST retry.
 
 ## Configuration and resilience
 

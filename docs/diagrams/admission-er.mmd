@@ -12,6 +12,7 @@ erDiagram
     CandidateProfiles ||--o{ Applications : owns
     AdmissionCampaigns ||--o{ Applications : one_per_candidate
     AdmissionStages ||--o{ Applications : same_campaign
+    AdmissionStages ||--o{ AdmissionRankingSnapshot : frozen_source_exports
     Applications ||--o{ ExamResults : academic_inputs
     ExamSubjects ||--o{ ExamResults : configured_scale
     Applications ||--o{ ApplicationPreferences : ordered
@@ -199,6 +200,17 @@ erDiagram
         datetimeoffset StartedUtc
         datetimeoffset CompletedUtc "nullable until completed"
         rowversion RowVersion
+    }
+    AdmissionRankingSnapshot {
+        guid Id PK
+        guid RequestId UK
+        int CampaignId FK "composite StageId CampaignId"
+        int StageId FK
+        int Version "source schema version 1"
+        string RequestHash
+        string Sha256
+        string PayloadJson "immutable approved source, configuration and policy"
+        datetimeoffset CreatedUtc
     }
     AuditLogs {
         long Id PK
