@@ -1,0 +1,33 @@
+# Requires deployment-managed trusted TLS, signing/scoped credentials and a production SQL license.
+# Replace generated development env files/certificates before deployment; this override alone is not production certification.
+services:
+  identity-api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  admission-api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  ranking-api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  api-gateway:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  identity-migrate:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  admission-migrate:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  ranking-migrate:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  identity-db:
+    environment:
+      MSSQL_PID: ${MSSQL_PRODUCTION_PID:?Set your licensed production SQL edition}
+  admission-db:
+    environment:
+      MSSQL_PID: ${MSSQL_PRODUCTION_PID:?Set your licensed production SQL edition}
+  ranking-db:
+    environment:
+      MSSQL_PID: ${MSSQL_PRODUCTION_PID:?Set your licensed production SQL edition}

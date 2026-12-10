@@ -1,0 +1,232 @@
+name: eduapply
+services:
+  identity-db:
+    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:ea23d20f3e6130217a2e6228930dab47d061774b116d9ddda4a524d6b6085df1
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+      MSSQL_SA_PASSWORD: ${IDENTITY_SA_PASSWORD:?Set a unique identity migration password in .env}
+    volumes: [identity-data:/var/opt/mssql]
+    networks: [identity-db-network]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\" -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+  identity-migrate:
+    image: eduapply-identity:local
+    build:
+      context: .
+      dockerfile: src/services/Identity/EduApply.Identity.API/Dockerfile
+    restart: "no"
+    command: ["--migrate"]
+    healthcheck:
+      disable: true
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      DevelopmentAccounts__Administrator__Email: ${EDUAPPLY_DEV_ADMIN_EMAIL:-}
+      DevelopmentAccounts__Administrator__Password: ${EDUAPPLY_DEV_ADMIN_PASSWORD:-}
+      DevelopmentAccounts__CommissionMember__Email: ${EDUAPPLY_DEV_COMMISSION_EMAIL:-}
+      DevelopmentAccounts__CommissionMember__Password: ${EDUAPPLY_DEV_COMMISSION_PASSWORD:-}
+      Database__ConnectionString: "Server=identity-db;Database=IdentityDb;User Id=eduapply_identity;Password=${IDENTITY_APP_PASSWORD:?Set a unique identity runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
+      Migration__ConnectionString: "Server=identity-db;Database=IdentityDb;User Id=sa;Password=${IDENTITY_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3"
+    networks:
+      identity-db-network: {}
+    depends_on:
+      identity-db:
+        condition: service_healthy
+  identity-api:
+    image: eduapply-identity:local
+    build:
+      context: .
+      dockerfile: src/services/Identity/EduApply.Identity.API/Dockerfile
+    restart: unless-stopped
+    env_file: [./.local/security/identity.env]
+    volumes: [./.local/security/identity:/run/security:ro, identity-keys:/var/lib/eduapply/keys]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__ConnectionString: "Server=identity-db;Database=IdentityDb;User Id=eduapply_identity;Password=${IDENTITY_APP_PASSWORD:?Set a unique identity runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
+      AllowedHosts: "localhost;127.0.0.1;identity-api"
+      Forwarding__KnownProxies__0: "172.30.1.2"
+    networks:
+      identity-db-network: {}
+      services-network: {}
+    depends_on:
+      identity-db:
+        condition: service_healthy
+      identity-migrate:
+        condition: service_completed_successfully
+  admission-db:
+    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:ea23d20f3e6130217a2e6228930dab47d061774b116d9ddda4a524d6b6085df1
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+      MSSQL_SA_PASSWORD: ${ADMISSION_SA_PASSWORD:?Set a unique admission migration password in .env}
+    volumes: [admission-data:/var/opt/mssql]
+    networks: [admission-db-network]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\" -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+  admission-migrate:
+    image: eduapply-admission:local
+    build:
+      context: .
+      dockerfile: src/services/Admission/EduApply.Admission.API/Dockerfile
+    restart: "no"
+    command: ["--migrate"]
+    healthcheck:
+      disable: true
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__ConnectionString: "Server=admission-db;Database=AdmissionDb;User Id=eduapply_admission;Password=${ADMISSION_APP_PASSWORD:?Set a unique admission runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
+      Migration__ConnectionString: "Server=admission-db;Database=AdmissionDb;User Id=sa;Password=${ADMISSION_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3"
+    networks:
+      admission-db-network: {}
+    depends_on:
+      admission-db:
+        condition: service_healthy
+  admission-api:
+    image: eduapply-admission:local
+    build:
+      context: .
+      dockerfile: src/services/Admission/EduApply.Admission.API/Dockerfile
+    restart: unless-stopped
+    env_file: [./.local/security/admission.env]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__ConnectionString: "Server=admission-db;Database=AdmissionDb;User Id=eduapply_admission;Password=${ADMISSION_APP_PASSWORD:?Set a unique admission runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
+      AllowedHosts: "localhost;127.0.0.1;admission-api"
+      Forwarding__KnownProxies__0: "172.30.1.2"
+      Documents__RootPath: /var/lib/eduapply/documents
+    volumes: [candidate-documents:/var/lib/eduapply/documents, ./.local/security/admission:/run/security:ro]
+    networks:
+      admission-db-network: {}
+      services-network: {}
+    depends_on:
+      admission-db:
+        condition: service_healthy
+      admission-migrate:
+        condition: service_completed_successfully
+  ranking-db:
+    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:ea23d20f3e6130217a2e6228930dab47d061774b116d9ddda4a524d6b6085df1
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+      MSSQL_SA_PASSWORD: ${RANKING_SA_PASSWORD:?Set a unique ranking migration password in .env}
+    volumes: [ranking-data:/var/opt/mssql]
+    networks: [ranking-db-network]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\" -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+  ranking-migrate:
+    image: eduapply-ranking:local
+    build:
+      context: .
+      dockerfile: src/services/Ranking/EduApply.Ranking.API/Dockerfile
+    restart: "no"
+    command: ["--migrate"]
+    healthcheck:
+      disable: true
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__ConnectionString: "Server=ranking-db;Database=RankingDb;User Id=eduapply_ranking;Password=${RANKING_APP_PASSWORD:?Set a unique ranking runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
+      Migration__ConnectionString: "Server=ranking-db;Database=RankingDb;User Id=sa;Password=${RANKING_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3"
+    networks:
+      ranking-db-network: {}
+    depends_on:
+      ranking-db:
+        condition: service_healthy
+  ranking-api:
+    image: eduapply-ranking:local
+    build:
+      context: .
+      dockerfile: src/services/Ranking/EduApply.Ranking.API/Dockerfile
+    restart: unless-stopped
+    env_file: [./.local/security/ranking.env]
+    volumes: [./.local/security/ranking:/run/security:ro]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__ConnectionString: "Server=ranking-db;Database=RankingDb;User Id=eduapply_ranking;Password=${RANKING_APP_PASSWORD:?Set a unique ranking runtime password};Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;ConnectRetryCount=3;ConnectRetryInterval=2"
+      AllowedHosts: "localhost;127.0.0.1;ranking-api"
+      Forwarding__KnownProxies__0: "172.30.1.2"
+    networks:
+      ranking-db-network: {}
+      services-network: {}
+    depends_on:
+      ranking-db:
+        condition: service_healthy
+      ranking-migrate:
+        condition: service_completed_successfully
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/gateway/EduApply.Gateway/Dockerfile
+    restart: unless-stopped
+    env_file: [./.local/security/gateway.env]
+    volumes: [./.local/security/gateway:/run/security:ro]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      AllowedHosts: "${GATEWAY_ALLOWED_HOSTS:-localhost;127.0.0.1}"
+      Forwarding__KnownProxies__0: "172.30.0.3"
+    ports: ["127.0.0.1:${GATEWAY_PORT:-8081}:8080"]
+    networks:
+      frontend-network:
+        ipv4_address: 172.30.0.2
+      services-network:
+        ipv4_address: 172.30.1.2
+    depends_on:
+      identity-api:
+        condition: service_healthy
+      admission-api:
+        condition: service_healthy
+      ranking-api:
+        condition: service_healthy
+  frontend:
+    build:
+      context: .
+      dockerfile: src/frontend/Dockerfile
+    restart: unless-stopped
+    ports: ["127.0.0.1:${FRONTEND_PORT:-8080}:8080", "127.0.0.1:8443:8443"]
+    volumes: [./.local/security/frontend:/run/security:ro, ./.local/security/gateway/tls.crt:/etc/nginx/gateway.crt:ro]
+    networks:
+      frontend-network:
+        ipv4_address: 172.30.0.3
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+networks:
+  frontend-network:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  services-network:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.1.0/24
+          ip_range: 172.30.1.128/25
+  identity-db-network:
+    internal: true
+  admission-db-network:
+    internal: true
+  ranking-db-network:
+    internal: true
+volumes:
+  identity-data:
+  admission-data:
+  ranking-data:
+  candidate-documents:
+  identity-keys:

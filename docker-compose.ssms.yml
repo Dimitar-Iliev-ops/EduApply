@@ -1,0 +1,8 @@
+# Explicit opt-in; binds SQL ports to localhost, never all host interfaces.
+services:
+  identity-db:
+    ports: ["127.0.0.1:14331:1433"]
+  admission-db:
+    ports: ["127.0.0.1:14332:1433"]
+  ranking-db:
+    ports: ["127.0.0.1:14333:1433"]

@@ -290,6 +290,15 @@ ServiceFabricBackup/
 # SQL Server files
 *.mdf
 *.ldf
+
+# Environment variants, private documents and database backups
+.env*
+!.env.example
+**/candidate-documents/
+**/uploads/
+*.bak
+*.bacpac
+*.dacpac
 *.ndf
 
 # Business Intelligence projects
