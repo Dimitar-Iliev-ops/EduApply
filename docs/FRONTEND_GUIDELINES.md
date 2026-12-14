@@ -1,18 +1,54 @@
 # EduApply frontend guidelines
 
+## Phase 10 foundation
+
+The React app preserves the green and teal EduApply identity. The public home uses a generated illustrative school photograph, typography in self-hosted Inter with Cyrillic coverage, white surfaces and restrained green status accents. Shared CSS variables define foreground/background, interactive, semantic and focus colors, with consistent 44 px controls and responsive layout thresholds. Reduced-motion preferences are respected. Responsive tables scroll within their own labeled region. The visual reference is the actual application at 375, 768, 1024 and 1440 px, with evidence recorded in progress.
+
+| Route | Layout and data |
+| --- | --- |
+| `/` | Public landing and admission overview |
+| `/campaigns`, `/campaigns/:id` | Public searchable, paged operational catalog and real stage and class details through Admission |
+| `/login`, `/register` | Authentication layout, RHF and Zod, real Identity login and Candidate registration |
+| `/candidate` | Candidate shell and own application totals, status and paged summaries |
+| `/commission` | Commission shell and real authorized workload aggregates |
+| `/admin` | Administrator shell and real paged Ranking run history |
+| `/forbidden`, unmatched routes | Role-denial and not-found states |
+| `/dev/components` | Vite development-only fictional component showcase, including keyboard drag and an accessible chart description |
+
+Feature contracts and Zod schemas live beside auth and campaign features. The app owns the query client, routes own guards, layouts own navigation and shared components hold reusable presentation. Route modules load on demand. Server data and mutation state use TanStack Query. Private query keys include the authenticated subject and private entries are removed on logout, expiry or account invalidation. Retain the same cache convention and use scoped invalidation after future business writes. Phase 11–13 supply the full workflow screens.
+
+| Component area | Reusable inventory |
+| --- | --- |
+| Layout | AppShell, Sidebar, Topbar, Breadcrumbs, PageHeader, SectionHeader, public and auth layouts |
+| Tables | DataTable, DataTableToolbar, SearchInput, FilterPanel, Pagination. Sort events and pagination belong to the owning server query. |
+| Forms | FormField, SelectField, DateTimePicker, FileUploader. The date input models a Sofia wall time for the caller to validate and convert to UTC before submitting. |
+| States and feedback | EmptyState, ErrorState, SkeletonLoader, shadcn/Radix ConfirmationDialog and Button, Sonner toasts |
+| Data display | StatusBadge, StatisticsCard, StepIndicator, Timeline, ProgressIndicator, ScoreBreakdown and CapacityIndicator |
+
+Use native label associations and link error text with aria-describedby. Keep focus inside modal/drawer primitives and return it to their triggers. Use a Bulgarian accessible name for icon-only buttons. Display indeterminate/loading, empty and error outcomes explicitly. Preserve published-result privacy and keep mathematical calculations on the backend.
+
+## Native frontend verification
+
+Run npm commands from the repository root with `npm --prefix src/frontend`. `npm ci` uses the committed package lock. Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` and `npm run e2e` using that prefix. Install Playwright Chromium with `npx playwright install chromium` from `src/frontend`. Browser screenshots and reports live under ignored `.local/phase10`.
+
+Default Vite on `http://127.0.0.1:5173` proxies public requests to native YARP HTTP and retains a catalog-only development entry. For full authentication, initialize the repository's existing development TLS material, start the Identity, Admission, Ranking and gateway hosts with their private native configurations, and trust the local frontend certificate using normal browser/OS trust. Set `EDUAPPLY_FRONTEND_HTTPS=1` before `npm --prefix src/frontend run dev` for `https://localhost:5174`. Vite reads the ignored frontend TLS files and verifies the gateway with its specific development CA certificate. Compose continues to serve through its same-origin HTTPS frontend. `VITE_API_BASE_URL` is an optional same-origin path prefix with default `/api`. Never use it for credentials or internal endpoints.
+
+Set `EDUAPPLY_FRONTEND_E2E_LIVE=1` and `EDUAPPLY_FRONTEND_HTTPS=1` to exercise real synthetic accounts over HTTPS. On the shared default local Identity rate limit, run filters `-- --grep 'real candidate|real operational'` and `-- --grep 'real administrator'` in separate one-minute windows. The staff scenario reads the existing ignored Phase 06 admin fixture only for functional login, then provisions a synthetic CommissionMember. The browser test trusts the specific frontend development certificate public-key fingerprint. Neither token is written to browser storage. Test-created synthetic accounts remain in the owned development databases.
+
+
 Phase 09 [Ranking contracts](architecture/ranking-algorithm.md) are ready for later role screens: readiness with source ID/hash, status/version/rowVersion, persisted paged results, class occupancy/statistics/history and separate publish. Show Failed status/failureCode even when an execute command returns HTTP 200; it is not a successful allocation. Use preserved per-class breakdowns and the adopted project comparator/null policy, never a React allocator. Candidate /api/rankings/me exposes only own published outcomes. Clearly explain FirstStageOnly-v1 and blocked later-stage/rerun actions after publication; no confirmation/enrollment action exists yet. Keep source snapshot/admin evidence inaccessible from Candidate navigation. No React page is implemented in Phase 09.
 
 Phase 08 [score previews](architecture/score-strategy.md) are ready for later role screens. Use server-calculated total, breakdown, humanReadableFormula, issues, pinned formula/strategy/policy versions and observed application revision; never implement scoring in React. Missing optional terms are null/OmittedOptional, not recorded zero. IsEligible covers AcademicInputsOnly, not application approval/allocation. Show current Draft/Returned data separately from submitted/staff frozen revisions. Admin unsaved examples use the actual registry/validator and do not save formula content. Refresh stale application observations; preserve the Bulgarian UI and EduApply branding. No React scoring editor/pages were implemented in Phase 08.
 
 Phase 07 [Commission contracts](COMMISSION_REVIEWS.md) are ready for Phase 12: real scoped queue/filter/sort/page/dashboard, saved submission details/files, claimed review and approval/return with mandatory persistent comments. Retain both application and review rowVersions, show ownership/action flags and refresh on 409. Never display editable unsubmitted candidate corrections as reviewed evidence. Private historical files require the authorized submissionRevision, not public paths. Administrator has no implicit commission access. scorePreviewInputs are metadata/academic inputs until Phase 08 supplies actual breakdowns; no fabricated score/statistics. Candidate own reviews endpoint supplies persistent return feedback.
 
-Phase 06 [Candidate contracts](CANDIDATE_APPLICATIONS.md) define future Phase 11 integration: own profile/live Identity names, application summary plus immutable lastSubmission, full-list preference/result replacement, multipart file + category + rowVersion, structured completeness issues and canSubmitNow/canResubmitNow. Keep the latest rowVersion after every child change; generate a submit requestId once per intent and reuse it for uncertain retries. Display ReturnedForCorrection/UnderReview distinctly in Bulgarian and preserve approval status separately from published ranking outcome. Download private bytes with authenticated requests, never public storage URLs. Current React is still the preserved demo.
+Phase 06 [Candidate contracts](CANDIDATE_APPLICATIONS.md) define future Phase 11 integration: own profile/live Identity names, application summary plus immutable lastSubmission, full-list preference/result replacement, multipart file + category + rowVersion, structured completeness issues and canSubmitNow/canResubmitNow. Keep the latest rowVersion after every child change; generate a submit requestId once per intent and reuse it for uncertain retries. Display ReturnedForCorrection/UnderReview distinctly in Bulgarian and preserve approval status separately from published ranking outcome. Download private bytes with authenticated requests, never public storage URLs. The Phase 10 portal shows a real summary. Phase 11 adds the complete workflow.
 
-Phase 05 adds the operational SQL catalog and administrator configuration contracts in [ADMISSION_ADMINISTRATION.md](ADMISSION_ADMINISTRATION.md). The current demo UI remains on its labeled compatibility alias. Future screens must use public DTOs, configured capacities, rowVersion conflict handling, new formula-version IDs and UTC/Europe-Sofia conversion; they must never treat publication timing as published results or invent remaining-seat counts.
+Phase 05 adds the operational SQL catalog and administrator configuration contracts in [ADMISSION_ADMINISTRATION.md](ADMISSION_ADMINISTRATION.md). The compatibility demo API remains available for regression checks. Phase 10 React reads the operational catalog. Future screens must use public DTOs, configured capacities, rowVersion conflict handling, new formula-version IDs and UTC/Europe-Sofia conversion; they must never treat publication timing as published results or invent remaining-seat counts.
 
 ## Identity, language, and quality
 
-Frontend quality is a major acceptance priority. Deliver a professional educational SaaS platform with coherent workflows and careful typography, spacing and feedback. Preserve **EduApply**, author attribution and existing branding. The React demo already uses green/teal accents, neutral green backgrounds and clean white panels in `src/frontend/src/index.css`; the MVC baseline uses teal/navy text in `src/EduApply.Web/wwwroot/css/site.css`. Carry these recognizable cues into shared tokens. Do not apply a new navy/blue identity merely because it was offered as a fallback for projects without branding.
+Frontend quality is a major acceptance priority. Deliver a professional educational SaaS platform with coherent workflows and careful typography, spacing and feedback. Preserve **EduApply**, author attribution and existing branding. The Phase 10 React foundation carries the established green/teal accents, neutral green backgrounds and white panels in `src/frontend/src/styles/index.css`. The MVC baseline uses teal/navy text in `src/EduApply.Web/wwwroot/css/site.css`. Do not apply a new navy/blue identity merely because it was offered as a fallback for projects without branding.
 
 All user-facing screens, form errors, toasts, empty states and accessibility labels are Bulgarian; use `lang="bg"` and Bulgarian locale formatting. Source code, API contracts, technical documentation and commits remain English. Persist dates in UTC and display Europe/Sofia explicitly, including DST. Explain timezone/deadlines where ambiguity matters; never interpret an unqualified local timestamp using the server timezone.
 
@@ -31,7 +67,7 @@ All user-facing screens, form errors, toasts, empty states and accessibility lab
 | Vitest + React Testing Library | Component/form interaction and state tests |
 | Playwright | Role workflows, ownership failures, browser/responsive/keyboard acceptance |
 
-Select compatible supported versions and preserve `package-lock.json`. The baseline only installs React/React DOM plus Vite/TypeScript tooling; the remaining stack and explicit strict settings are planned work. Introduce libraries through functional frontend phases, with reproducible builds and tests. Do not weaken strictness, add pervasive any, or suppress errors to make the migration appear complete.
+Select compatible supported versions and preserve `package-lock.json`. Phase 10 installs the required stack and enables strict TypeScript for the app and tooling. Introduce libraries through functional frontend phases, with reproducible builds and tests. Do not weaken strictness, add pervasive any, or suppress errors to make the migration appear complete.
 
 ## Layout and components
 

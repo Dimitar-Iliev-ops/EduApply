@@ -34,21 +34,21 @@ Document keys: REQ = [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md); ARCH = 
 
 | ID | Supplied requirement | Status and observed evidence | Planned backend / infrastructure | Planned frontend | Verification / documentation / phase |
 | --- | --- | --- | --- | --- | --- |
-| F01 | React | Implemented and verified: React demo serves/builds | Preserve public catalog contract until transition | Extend existing React app | Current build/HTTP; future browser flows; UI; 10–13 |
-| F02 | TypeScript strict mode | Requires refactoring: absent setting; strict diagnostic passes | Typed contracts | Enable strict in app/tooling config | Config and strict CI checks; UI; 10 |
-| F03 | Vite | Implemented and verified: build and proxies work | Replace direct service proxies with gateway | Preserve Vite toolchain | Build/dev proxy checks; UI; 03,10 |
-| F04 | React Router | Missing: hash links only | Route-compatible APIs | Public and role layouts/routes from AUDIT | Route/refresh/denial/not-found tests; UI; 10–13 |
-| F05 | Tailwind CSS | Missing: handwritten CSS | — | Extract branding tokens/utilities | Build/responsive/contrast review; UI; 10 |
-| F06 | shadcn/ui | Missing | — | Adapt accessible controls/dialogs/tables | Keyboard/form/dialog tests; UI; 10 |
-| F07 | Lucide React | Missing | — | Consistent labeled icons | Accessible-name checks; UI; 10 |
-| F08 | TanStack Query | Missing: fetch/useEffect | Real query/mutation endpoints | Query cache/invalidation/states | Loading/failure/mutation tests; UI; 10–13 |
-| F09 | React Hook Form | Missing | Validated request contracts | Accessible typed forms | Interaction/backend error tests; UI; 10–13 |
-| F10 | Zod | Missing: getJson casts response types | Backend authoritative validation | Client/input/response schemas as needed | Invalid payload/form tests; UI; 10–13 |
-| F11 | dnd-kit | Missing | Atomic preference reorder | Drag/keyboard/button reorder | Persistence/keyboard/concurrency tests; UI/BR; 11 |
-| F12 | Recharts where appropriate | Missing; no useful chart implemented | Authorized real aggregates | Add only meaningful charts plus text alternative | API/data/a11y checks; UI; 13 |
-| F13 | Vitest | Missing; no test script | — | Component/logic test runner | Executed suite evidence; TEST; 10–14 |
-| F14 | React Testing Library | Missing | — | User-interaction component tests | Form/navigation/state assertions; TEST; 10–14 |
-| F15 | Playwright | Missing | Synthetic integrated test setup | Real role/browser/responsive journeys | Executed E2E matrix; TEST; 10–14 |
+| F01 | React | Implemented and verified for Phase 10 scope: React role and public routes build and run | Preserve public catalog contract until transition | Extend existing React app | Current build/HTTP; future browser flows; UI; 10–13 |
+| F02 | TypeScript strict mode | Implemented and verified for Phase 10 scope: TypeScript strict mode enabled for app and tooling | Typed contracts | Enable strict in app/tooling config | Config and strict CI checks; UI; 10 |
+| F03 | Vite | Implemented and verified for Phase 10 scope: Vite builds static frontend and serves native HTTP and HTTPS gateway proxies | Replace direct service proxies with gateway | Preserve Vite toolchain | Build/dev proxy checks; UI; 03,10 |
+| F04 | React Router | Implemented and verified for Phase 10 scope: React Router route groups with protected Candidate, Commission and Administrator workspaces | Route-compatible APIs | Public and role layouts/routes from AUDIT | Route/refresh/denial/not-found tests; UI; 10–13 |
+| F05 | Tailwind CSS | Implemented and verified for Phase 10 scope: Tailwind CSS v4 with centralized EduApply tokens | — | Extract branding tokens/utilities | Build/responsive/contrast review; UI; 10 |
+| F06 | shadcn/ui | Implemented and verified for Phase 10 scope: Local shadcn Button and Radix dialogs, drawer and profile menu | — | Adapt accessible controls/dialogs/tables | Keyboard/form/dialog tests; UI; 10 |
+| F07 | Lucide React | Implemented and verified for Phase 10 scope: Lucide icon set with Bulgarian control names | — | Consistent labeled icons | Accessible-name checks; UI; 10 |
+| F08 | TanStack Query | Implemented and verified for Phase 10 scope: TanStack Query with subject-scoped private queries, server paging and auth mutations | Real query/mutation endpoints | Query cache/invalidation/states | Loading/failure/mutation tests; UI; 10–13 |
+| F09 | React Hook Form | Implemented and verified for Phase 10 scope: React Hook Form login and registration, with server field error mapping | Validated request contracts | Accessible typed forms | Interaction/backend error tests; UI; 10–13 |
+| F10 | Zod | Implemented and verified for Phase 10 scope: Zod request and response schemas including auth and ProblemDetails | Backend authoritative validation | Client/input/response schemas as needed | Invalid payload/form tests; UI; 10–13 |
+| F11 | dnd-kit | Implemented and verified for Phase 10 scope: dnd-kit pointer and keyboard foundation in the development showcase. Persistent preference reorder remains Phase 11 | Atomic preference reorder | Drag/keyboard/button reorder | Persistence/keyboard/concurrency tests; UI/BR; 11 |
+| F12 | Recharts where appropriate | Implemented and verified for Phase 10 scope: Recharts validated in the fictional development showcase. Operational charts remain a later UI choice | Authorized real aggregates | Add only meaningful charts plus text alternative | API/data/a11y checks; UI; 13 |
+| F13 | Vitest | Implemented and verified for Phase 10 scope: Vitest executed for 14 tests | — | Component/logic test runner | Executed suite evidence; TEST; 10–14 |
+| F14 | React Testing Library | Implemented and verified for Phase 10 scope: React Testing Library covers component interactions and protected routing | — | User-interaction component tests | Form/navigation/state assertions; TEST; 10–14 |
+| F15 | Playwright | Implemented and verified for Phase 10 scope: Playwright covers Chromium widths, keyboard dialog behavior and real HTTPS roles and catalog | Synthetic integrated test setup | Real role/browser/responsive journeys | Executed E2E matrix; TEST; 10–14 |
 
 ## Infrastructure
 
@@ -114,20 +114,20 @@ Document keys: REQ = [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md); ARCH = 
 
 | ID | Supplied requirement | Status and observed evidence | Planned backend / infrastructure | Planned frontend | Verification / documentation / phase |
 | --- | --- | --- | --- | --- | --- |
-| U01 | Professional educational SaaS; preserve branding or use fallback if absent | Partially implemented: existing coherent green/teal demo | Functional contracts | Preserve brand, strengthen real workflow design | Visual review/real actions; UI/ADR-009; 10–13 |
-| U02 | Bulgarian UI; English code/contracts/technical docs/commits; Bulgarian academic docs | Partially implemented: Bulgarian demo, English standard Identity UI | English API contracts/error codes | Bulgarian pages/errors/a11y labels | Locale/text review; UI/REQ; 04,10–15 |
-| U03 | Responsive mobile/tablet/desktop | Implemented but unverified: responsive CSS exists, no browser matrix | — | Full role layouts/tables/forms | 360/768/1440, zoom/browser evidence; UI/TEST; 10–14 |
-| U04 | Role-specific navigation | Requires refactoring: MVC partial role links; React none | Role policies | Consistent role shells/guards | Role-route matrix; UI; 10–13 |
-| U05 | Reusable components | Partially implemented: ServiceStatus/shared MVC layout only | — | Shared form/table/dialog/status/upload patterns | Component interaction tests; UI; 10 |
-| U06 | Accessible forms | Missing for target workflows | Field-level validation contracts | Labels/errors/focus summaries | Keyboard/RTL/browser tests; UI; 10–13 |
-| U07 | Professional data tables | Missing | Filter/sort/page APIs | Accessible meaningful tables/actions | Query/sort/pagination/a11y tests; UI; 12–13 |
-| U08 | Consistent loading, empty and error states | Partially implemented: catalog states only | Stable errors and retry semantics | Shared states everywhere | Failure/retry/empty tests; UI; 10–13 |
-| U09 | Confirmation dialogs | Missing | Idempotent/concurrent mutation rules | Consequential-action dialogs | Focus/cancel/confirm tests; UI; 10–13 |
-| U10 | Toast notifications | Missing | Confirmed mutation responses | Bulgarian success/error feedback | No premature success assertions; UI; 10–13 |
-| U11 | Real API dashboard statistics | Missing | Authorized owner-specific aggregates | Real counts/empty/error states | API provenance/access tests; UI; 11–13 |
-| U12 | Every visible action functional; no fake stats/testimonials/decorative buttons | Partially implemented: retry works; future cards labeled, workflows absent | Implement endpoints before actions | Only functional/clearly explained actions | Route/action inventory and E2E; UI; 10–14 |
-| U13 | Keyboard accessibility | Partially implemented: native controls/focus; no workflow checks | — | Skip/focus/keyboard/dnd alternatives | Full keyboard journeys; UI/TEST; 10–14 |
-| U14 | Purposeful animations/feedback | Partially implemented: text status, no shared/reduced-motion convention | Real operation status | Pending feedback/reduced-motion transitions | Reduced-motion/pending state tests; UI; 10–13 |
+| U01 | Professional educational SaaS; preserve branding or use fallback if absent | Implemented and verified for Phase 10 scope: preserved institutional green and teal, Inter and shared hierarchy | Functional contracts | Preserve brand, strengthen real workflow design | Visual review/real actions; UI/ADR-009; 10–13 |
+| U02 | Bulgarian UI; English code/contracts/technical docs/commits; Bulgarian academic docs | Implemented and verified for Phase 10 scope: Bulgarian React UI and culture-aware Europe/Sofia formatting | English API contracts/error codes | Bulgarian pages/errors/a11y labels | Locale/text review; UI/REQ; 04,10–15 |
+| U03 | Responsive mobile/tablet/desktop | Implemented and verified for Phase 10 scope: 375, 768, 1024 and 1440 px Chromium checks | — | Full role layouts/tables/forms | 360/768/1440, zoom/browser evidence; UI/TEST; 10–14 |
+| U04 | Role-specific navigation | Implemented and verified for Phase 10 scope: role-specific routes and sidebar, mobile drawer and profile menu | Role policies | Consistent role shells/guards | Role-route matrix; UI; 10–13 |
+| U05 | Reusable components | Implemented and verified for Phase 10 scope: shared layout, form, table, status and feedback components | — | Shared form/table/dialog/status/upload patterns | Component interaction tests; UI; 10 |
+| U06 | Accessible forms | Implemented and verified for Phase 10 scope: labeled forms, associated validation and native controls | Field-level validation contracts | Labels/errors/focus summaries | Keyboard/RTL/browser tests; UI; 10–13 |
+| U07 | Professional data tables | Implemented and verified for Phase 10 scope: semantic data tables and server paging and sorting contracts | Filter/sort/page APIs | Accessible meaningful tables/actions | Query/sort/pagination/a11y tests; UI; 12–13 |
+| U08 | Consistent loading, empty and error states | Implemented and verified for Phase 10 scope: shared skeleton, retryable error and empty states | Stable errors and retry semantics | Shared states everywhere | Failure/retry/empty tests; UI; 10–13 |
+| U09 | Confirmation dialogs | Implemented and verified for Phase 10 scope: Radix confirmation dialog with keyboard focus evidence | Idempotent/concurrent mutation rules | Consequential-action dialogs | Focus/cancel/confirm tests; UI; 10–13 |
+| U10 | Toast notifications | Implemented and verified for Phase 10 scope: Bulgarian mutation success and failure toasts | Confirmed mutation responses | Bulgarian success/error feedback | No premature success assertions; UI; 10–13 |
+| U11 | Real API dashboard statistics | Implemented and verified for Phase 10 scope: real authorized application counts, review aggregates and ranking data | Authorized owner-specific aggregates | Real counts/empty/error states | API provenance/access tests; UI; 11–13 |
+| U12 | Every visible action functional; no fake stats/testimonials/decorative buttons | Implemented and verified for Phase 10 scope: visible links and operations use real routes and APIs | Implement endpoints before actions | Only functional/clearly explained actions | Route/action inventory and E2E; UI; 10–14 |
+| U13 | Keyboard accessibility | Implemented and verified for Phase 10 scope: keyboard focus, skip links, modal escape and responsive navigation | — | Skip/focus/keyboard/dnd alternatives | Full keyboard journeys; UI/TEST; 10–14 |
+| U14 | Purposeful animations/feedback | Implemented and verified for Phase 10 scope: reduced-motion CSS, pending states and subtle control transitions | Real operation status | Pending feedback/reduced-motion transitions | Reduced-motion/pending state tests; UI; 10–13 |
 
 ## Documentation, Git, academic delivery and audit process
 

@@ -74,6 +74,8 @@ Phase 09 delivers the backend ranking journey in [ranking-algorithm.md](architec
 
 Prerequisites: gateway/auth contracts from Phases 03–04; may proceed once those are stable. Acceptance: required foundation libraries, explicit TypeScript strict settings, shared EduApply tokens/components, Bulgarian text, React Router role layouts, typed gateway client, TanStack Query integration, accessible form/error/toast/dialog patterns and tests. Login/refresh/logout work with the documented token transport. Verify responsive/keyboard behavior and real loading/empty/error states. No nonfunctional dashboard actions or invented statistics.
 
+Phase 10 delivers the responsive Bulgarian design system, public operational catalog, login and registration, protected role summaries and the shared HTTPS gateway session client. The Candidate, Commission and Administrator workflow screens continue in their dedicated phases. Refer to [the frontend guidelines](FRONTEND_GUIDELINES.md) for routes, component contracts and verification.
+
 ## Phase 11 — Candidate frontend
 
 Prerequisites: Phase 10 and candidate/review/ranking APIs as each flow requires. Acceptance: real API-backed profile/application workflow, exam results, private document management, dnd-kit preferences plus keyboard/button reordering, period-aware submission, returned reasons/corrections and published results. Playwright verifies candidate journey, form errors, mobile behavior and ownership denial. No placeholder action counts as delivered behavior.

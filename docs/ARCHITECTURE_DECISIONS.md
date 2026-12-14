@@ -1,5 +1,11 @@
 # EduApply architecture decisions
 
+## ADR-020 — React route groups and same-origin browser sessions
+
+Phase 10, 2026-12-14. Preserve the EduApply green and teal identity and implement route groups for public, auth, Candidate, CommissionMember and Administrator screens. Share form, table, feedback and navigation components while placing API schemas by feature. Use TanStack Query for gateway data and Zod to validate its shape, with subject-specific private cache keys. Stage 1 and the labeled compatibility API remain available. Full role workflows remain in their corresponding phases.
+
+Use the existing same-origin cookie and CSRF flow over HTTPS. Store access tokens in memory and leave refresh cookies under Identity control. Acquire the Web Lock before fetching CSRF and mutating session cookies, including initial restore across tabs. Broadcast invalidation events without credentials. Coordinate protected read refresh within a tab and replay once. Surface write failures to the caller. The native HTTPS Vite proxy validates its specific gateway certificate and uses the existing frontend development certificate. Use the existing same-origin HTTPS ingress in Compose.
+
 ## ADR-019 — Frozen ranking input, strict priorities, SQL leases and reserved publication
 
 Status: implemented Phase 09, 2026-12-10; executed evidence in progress. This supersedes ADR-006's proposed comparator gate: the supplied Phase 09 request explicitly says to use the proposed five-level policy when no existing supervisor-approved policy is available. None was found. Adopt ScoreMathBulgarianGradeRegistration-v1 as a project policy under that instruction, without inventing supervisor approval/legal authority. Freeze the literal score/Math/Bulgarian/class-grade descending and registration ascending criteria, selected subject metadata and RankBelowPresent optional-null rule. Use one comparator and Phase 08 canonical decimal policy for engine, replay, tests and explanations.
