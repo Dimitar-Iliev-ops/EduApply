@@ -1,0 +1,20 @@
+import { defineConfig, devices } from '@playwright/test'
+import { X509Certificate, createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+
+const live = process.env.EDUAPPLY_FRONTEND_E2E_LIVE === '1'
+const fixtureTls = process.env.EDUAPPLY_FRONTEND_HTTPS === '1'
+const pin = fixtureTls ? createHash('sha256').update(new X509Certificate(readFileSync('../../.local/security/frontend/tls.crt'))
+  .publicKey.export({ type: 'spki', format: 'der' })).digest('base64') : undefined
+const baseURL = fixtureTls ? 'https://localhost:5174' : 'http://127.0.0.1:5173'
+
+export default defineConfig({
+  testDir: './e2e',
+  testMatch: live ? '**/live.spec.ts' : '**/foundation.spec.ts',
+  workers: 1,
+  reporter: 'list',
+  outputDir: '../../.local/phase10/playwright-results',
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], baseURL,
+    launchOptions: { args: pin ? ['--ignore-certificate-errors-spki-list=' + pin] : [] } } }],
+  webServer: { command: 'npm run dev', port: fixtureTls ? 5174 : 5173, reuseExistingServer: true },
+})
