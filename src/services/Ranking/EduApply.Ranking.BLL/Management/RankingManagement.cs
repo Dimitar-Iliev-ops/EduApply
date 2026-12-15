@@ -79,8 +79,8 @@ public sealed class RankingManagement(IRequestActor actor,RankingStore store,IRa
  public async Task<PageResponse<RankingResultResponse>> ResultsAsync(Guid id,RankingResultsQuery q,CancellationToken ct)
  {
   actor.RequireRole("Administrator");_ = await Find(id,ct);Page(q.Page,q.PageSize);
-  if(q.ClassId is <=0||q.RegistrationNumber is <=0||q.PreferencePosition is <1 or >100||q.MinimumAssignedScore is <0 or >1000000) throw new ApiFailureException(400,"invalid_result_filter","Use valid class, preference, registration and score filters.");
-  var results=await store.ResultsAsync(id,new(q.Page,q.PageSize,q.ClassId,q.Assigned,q.RegistrationNumber,q.PreferencePosition,q.MinimumAssignedScore),ct);
+  if(q.ClassIds.Length>200 || q.ClassIds.Any(id=>id<=0) || q.ClassId is <=0||q.RegistrationNumber is <=0||q.PreferencePosition is <1 or >100||q.MinimumAssignedScore is <0 or >1000000) throw new ApiFailureException(400,"invalid_result_filter","Use valid class, preference, registration and score filters.");
+  var results=await store.ResultsAsync(id,new(q.Page,q.PageSize,q.ClassId,q.Assigned,q.RegistrationNumber,q.PreferencePosition,q.MinimumAssignedScore,q.ClassIds.Distinct().ToArray()),ct);
   return new(await ResultRows(id,results.Items,ct),q.Page,q.PageSize,results.Total);
  }
  public async Task<IReadOnlyList<RankingClassResponse>> ClassesAsync(Guid id,CancellationToken ct)

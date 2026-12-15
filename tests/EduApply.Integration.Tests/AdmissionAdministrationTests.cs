@@ -89,11 +89,41 @@ public sealed class AdmissionAdministrationTests : IClassFixture<AuthenticationF
             }
             Assert.Equal(HttpStatusCode.OK,(await admin.GetAsync("/api/admin/"+resource)).StatusCode);
         }
+        foreach (var route in new[] { "dashboard", "applications", "applications/1", "audit" })
+        {
+            var path = "/api/admin/reports/" + route;
+            Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(path)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await candidate.GetAsync(path)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await commission.GetAsync(path)).StatusCode);
+        }
+        var roles = await BodyAsync(await adminIdentity.GetAsync("/api/admin/users?role=CommissionMember&search=" + commissionEmail), HttpStatusCode.OK);
+        Assert.Equal(commissionEmail, Assert.Single(roles.GetProperty("items").EnumerateArray()).GetProperty("email").GetString());
         using var scope=fixture.Admission.Services.CreateScope();
         // The real RequestActor also guards direct BLL invocation outside an authenticated request.
         await Assert.ThrowsAsync<EduApply.ServiceDefaults.Security.ApiFailureException>(()=>scope.ServiceProvider.GetRequiredService<EduApply.Admission.BLL.Administration.ISchoolAdministrationService>()
             .ListAsync(new(),CancellationToken.None));
     }
+    [SqlServerFact]
+    public async Task AdministratorReportsExposeOwnedCountsAndOnlySafeAuditMetadata()
+    {
+        using var admin = await AdminAsync();
+        var graph = await GraphAsync(admin);
+        await ActivateAsync(admin, graph);
+        var campaign = Id(graph.Campaign);
+        var dashboard = await BodyAsync(await admin.GetAsync("/api/admin/reports/dashboard"), HttpStatusCode.OK);
+        Assert.True(dashboard.GetProperty("activeCampaigns").GetInt64() >= 1);
+        Assert.True(dashboard.GetProperty("availablePlaces").GetInt64() >= 26);
+        var counts = dashboard.GetProperty("campaigns").EnumerateArray().Single(item => item.GetProperty("id").GetInt32() == campaign);
+        Assert.Equal(1, counts.GetProperty("stageCount").GetInt32());
+        var audit = await BodyAsync(await admin.GetAsync("/api/admin/reports/audit?operation=Activate"), HttpStatusCode.OK);
+        var entry = audit.GetProperty("items").EnumerateArray().First();
+        Assert.Equal("Activate", entry.GetProperty("operation").GetString());
+        Assert.False(entry.TryGetProperty("changeInformation", out _));
+        Assert.False(entry.TryGetProperty("correlationId", out _));
+        var empty = await BodyAsync(await admin.GetAsync("/api/admin/reports/applications?applicationIds=2147483647"), HttpStatusCode.OK);
+        Assert.Equal(0, empty.GetProperty("totalCount").GetInt64());
+    }
+
     [SqlServerFact]
     public async Task EveryConfigurationTypePersistsAndSupportsSafeEdits()
     {

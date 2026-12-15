@@ -10,8 +10,8 @@ namespace EduApply.Identity.API.Controllers;
 public sealed class AdminUsersController(IUserAdministrationService service) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<UserPageResponse>> List(CancellationToken ct, int page = 1, int pageSize = 20, string? search = null, bool? active = null) =>
-        await service.ListAsync(page, pageSize, search, active, ct);
+    public async Task<ActionResult<UserPageResponse>> List(CancellationToken ct, int page = 1, int pageSize = 20, string? search = null, bool? active = null, string? role = null) =>
+        await service.ListAsync(page, pageSize, search, active, ct, role);
     [HttpGet("{id}")]
     public async Task<ActionResult<UserResponse>> Get(string id, CancellationToken ct) => await service.GetAsync(id, ct);
     [HttpPost("commission")]

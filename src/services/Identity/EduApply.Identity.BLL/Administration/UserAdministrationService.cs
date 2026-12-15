@@ -6,12 +6,14 @@ namespace EduApply.Identity.BLL.Administration;
 public sealed class UserAdministrationService(UserManager<ApplicationUser> users, IdentityStore store,
     AuthenticationService authentication, IRequestActor actor) : IUserAdministrationService
 {
-    public async Task<UserPageResponse> ListAsync(int page, int pageSize, string? search, bool? active, CancellationToken ct)
+    public async Task<UserPageResponse> ListAsync(int page, int pageSize, string? search, bool? active, CancellationToken ct, string? role = null)
     {
         actor.RequireRole("Administrator");
         if (page < 1 || pageSize is < 1 or > 100 || search?.Length > 254)
             throw new ApiFailureException(400, "invalid_pagination", "Page must be positive, pageSize 1–100, and search at most 254 characters.");
-        var result = await store.ListAsync(page, pageSize, search, active, ct);
+        if (role is not (null or "Candidate" or "CommissionMember" or "Administrator"))
+            throw new ApiFailureException(400, "invalid_role", "Select a recognized admission role.");
+        var result = await store.ListAsync(page, pageSize, search, active, ct, role?.ToUpperInvariant());
         var items = new List<UserResponse>();
         foreach (var user in result.Users) items.Add(await authentication.ResponseAsync(user, ct));
         return new(items, result.Total, page, pageSize);

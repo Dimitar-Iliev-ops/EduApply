@@ -1,3 +1,4 @@
+using EduApply.Admission.DAL.Administration;
 using EduApply.Admission.BLL.Candidates;
 using EduApply.Admission.DAL.Applications;
 using EduApply.Admission.DAL.Documents;
@@ -42,6 +43,8 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ConfigurationUnitOfWork>();
         services.AddScoped<ConfigurationGuard>();
+        services.AddScoped<AdminAdmissionReadStore>();
+        services.AddScoped<IAdminAdmissionReports, AdminAdmissionReports>();
         services.AddScoped<StageSchedule>();
         services.AddScoped<PublicCatalogStore>();
         services.AddScoped<Catalog.IPublicAdmissionCatalog, Catalog.PublicAdmissionCatalog>();

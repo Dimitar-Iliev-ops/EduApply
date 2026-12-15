@@ -78,6 +78,7 @@ public sealed class RankingStore(RankingDbContext db)
    &&(!f.PreferencePosition.HasValue||x.PreferencePosition==f.PreferencePosition)
    &&(!f.RegistrationNumber.HasValue||db.Candidates.Any(c=>c.RunId==id&&c.ApplicationId==x.ApplicationId&&c.RegistrationNumber==f.RegistrationNumber))
    &&(!f.MinimumAssignedScore.HasValue||db.Scores.Any(s=>s.RunId==id&&s.ApplicationId==x.ApplicationId&&s.ClassId==x.ClassId&&s.Score>=f.MinimumAssignedScore)));
+  if (f.ClassIds is { Length: > 0 } ids) q=q.Where(row=>row.ClassId.HasValue && ids.Contains(row.ClassId.Value));
   var count=await q.LongCountAsync(ct);long offset=((long)f.Page-1)*f.PageSize;
   return(offset>int.MaxValue?[]:await q.OrderBy(x=>x.ApplicationId).Skip((int)offset).Take(f.PageSize).ToListAsync(ct),count);
  }

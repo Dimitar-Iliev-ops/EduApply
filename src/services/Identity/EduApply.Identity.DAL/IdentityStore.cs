@@ -71,11 +71,14 @@ public sealed class IdentityStore(IdentityDbContext db)
         (from user in db.Users join membership in db.UserRoles on user.Id equals membership.UserId
          join role in db.Roles on membership.RoleId equals role.Id
          where role.Name == "Administrator" && user.IsActive && user.RegistrationCompleted select user.Id).CountAsync(ct);
-    public async Task<(List<ApplicationUser> Users, long Total)> ListAsync(int page, int size, string? search, bool? active, CancellationToken ct)
+    public async Task<(List<ApplicationUser> Users, long Total)> ListAsync(int page, int size, string? search, bool? active, CancellationToken ct, string? normalizedRole = null)
     {
         var query = db.Users.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(search)) query = query.Where(x => x.Email!.Contains(search));
         if (active.HasValue) query = query.Where(x => x.IsActive == active);
+        if (normalizedRole is not null)
+            query = query.Where(user => db.UserRoles.Any(link => link.UserId == user.Id &&
+                db.Roles.Any(role => role.Id == link.RoleId && role.NormalizedName == normalizedRole)));
         var count = await query.LongCountAsync(ct);
         var offset = ((long)page - 1) * size;
         return (offset > int.MaxValue ? [] : await query.OrderBy(x => x.Id).Skip((int)offset).Take(size).ToListAsync(ct), count);
