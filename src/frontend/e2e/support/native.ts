@@ -44,7 +44,7 @@ export class NativeApi {
   async refresh() { await this.token(); this.accept(await this.send<{ accessToken: string; expiresUtc: string }>('POST', '/api/auth/refresh')) }
 }
 type Entity = { id: number; rowVersion: string }
-export async function nativeScenario() {
+export async function nativeScenario(reviewOpen = 150) {
   const admin = new NativeApi()
   await admin.signIn(JSON.parse(readFileSync('../../.local/security/phase06-smoke-admin.json', 'utf8')))
   const tag = randomUUID().slice(0, 8).toUpperCase()
@@ -61,12 +61,12 @@ export async function nativeScenario() {
   const now = Date.now()
   const stageInput: Record<string, unknown> = { campaignId: campaign.id, name: 'Първи етап', sequence: 1 }
   // Real UTC gates; no application clock override. Enough time for an interactive browser journey.
-  for (const [field, seconds] of Object.entries({ applicationsOpenUtc: 10, applicationsCloseUtc: 150, reviewOpenUtc: 150, correctionDeadlineUtc: 270, reviewCloseUtc: 300, rankingAvailableUtc: 300, publicationNotBeforeUtc: 315 })) stageInput[field] = new Date(now + seconds * 1000).toISOString()
+  for (const [field, seconds] of Object.entries({ applicationsOpenUtc: 10, applicationsCloseUtc: reviewOpen, reviewOpenUtc: reviewOpen, correctionDeadlineUtc: 270, reviewCloseUtc: 300, rankingAvailableUtc: 300, publicationNotBeforeUtc: 315 })) stageInput[field] = new Date(now + seconds * 1000).toISOString()
   const stage = await create('stages', stageInput)
   await admin.send('POST', '/api/admin/campaigns/' + campaign.id + '/activate', { rowVersion: campaign.rowVersion })
   const account = { firstName: 'Synthetic', lastName: 'Reviewer', email: 'phase11-review-' + tag + '@example.test', password: 'Synthetic!aA1-' + randomUUID() }
   await admin.send('POST', '/api/admin/users/commission', account, 201)
   const member = new NativeApi()
   await member.signIn(account)
-  return { admin, member, campaign, stage, stageInput, classes, math, bg, grade, tag }
+  return { admin, member, campaign, stage, stageInput, classes, math, bg, grade, tag, reviewerAccount: { email: account.email, password: account.password } }
 }

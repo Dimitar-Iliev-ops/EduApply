@@ -27,7 +27,7 @@ export const documentSchema = z.object({ id: z.guid(), category, fileName: z.str
 export const applicationContent = z.object({
   previousSchoolName: z.string(), additionalInformation: z.string(), examResults: z.array(examSchema), preferences: z.array(preferenceSchema), documents: z.array(documentSchema),
 })
-const submissionSchema = z.object({ revision: z.number(), createdUtc: instant, payload: applicationContent.extend({ personalInformation: personal }) })
+export const submissionSchema = z.object({ revision: z.number(), createdUtc: instant, payload: applicationContent.extend({ personalInformation: personal }) })
 export const applicationSchema = applicationContent.extend({ application: applicationSummary, lastSubmission: submissionSchema.nullable() })
 export const applicationPage = pageOf(applicationSummary)
 export const issueSchema = z.object({ code: z.string(), field: z.string(), message: z.string() })

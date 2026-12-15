@@ -268,3 +268,41 @@ progress { accent-color: var(--primary); width: 100%; }
   .document-list li > div { flex-basis: 75%; }
   .profile-identity { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+.commission-search { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.commission-search .field { flex: 1 1 16rem; }
+.commission-statistics { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.commission-dashboard-grid, .commission-review-grid { display: grid; align-items: start; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.commission-review-grid { grid-template-columns: minmax(0, 1fr) minmax(15rem, 23%); }
+.commission-action-panel { position: sticky; top: 5rem; }
+.commission-events, .commission-file-list, .commission-cards, .commission-legend { padding: 0; list-style: none; }
+.commission-events li { border-bottom: 1px solid var(--line); padding-block: .8rem; overflow-wrap: anywhere; }
+.commission-events small, .commission-file-list small { display: block; color: var(--muted); }
+.commission-events .badge { margin-inline-start: .5rem; }
+.commission-chart { display: flex; min-height: 1.2rem; border-radius: .4rem; overflow: hidden; margin-block: 1rem; gap: 2px; }
+.commission-chart span { flex-basis: 0; }
+.commission-legend { display: flex; flex-wrap: wrap; gap: .65rem 1rem; }
+.commission-legend span { display: inline-block; width: .75rem; height: .75rem; border-radius: .15rem; margin-inline-end: .4rem; }
+.commission-chart .pending, .commission-legend .pending { background: #537183; }
+.commission-chart .active, .commission-legend .active { background: #396594; }
+.commission-chart .approved, .commission-legend .approved { background: #247658; }
+.commission-chart .returned, .commission-legend .returned { background: #b66b27; }
+.commission-cards { display: none; }
+.commission-sections { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 1px solid var(--line); padding-bottom: .8rem; margin-bottom: 1.25rem; }
+.commission-documents { display: grid; grid-template-columns: minmax(9rem, 25%) minmax(0, 1fr); gap: 1rem; }
+.commission-file-list li { margin-bottom: .75rem; overflow-wrap: anywhere; }
+.commission-file-list button { width: 100%; overflow-wrap: anywhere; }
+.commission-preview iframe, .commission-preview img { width: 100%; min-height: 22rem; margin-top: .8rem; border: 1px solid var(--line); border-radius: .4rem; }
+.commission-preview iframe { height: min(65vh, 52rem); }
+.commission-preview img { max-height: 65vh; object-fit: contain; }
+.review-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 63.99rem) {
+  .commission-review-grid { grid-template-columns: minmax(0, 1fr); }
+  .commission-action-panel { position: static; }
+}
+@media (max-width: 47.99rem) {
+  .commission-table { display: none; }
+  .commission-cards { display: block; }
+  .commission-dashboard-grid, .commission-documents { grid-template-columns: minmax(0, 1fr); }
+}

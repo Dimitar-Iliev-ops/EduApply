@@ -17,6 +17,10 @@ const ApplicationsPage = lazy(() => import('@/features/candidate/overview').then
 const ProfilePage = lazy(() => import('@/features/candidate/profile-page').then(module => ({ default: module.ProfilePage })))
 const ApplicationPage = lazy(() => import('@/features/candidate/application-page').then(module => ({ default: module.ApplicationPage })))
 const ResultsPage = lazy(() => import('@/features/candidate/results-page').then(module => ({ default: module.ResultsPage })))
+const CommissionDashboard = lazy(() => import('@/features/commission/dashboard').then(module => ({ default: module.CommissionDashboard })))
+const CommissionProfile = lazy(() => import('@/features/commission/dashboard').then(module => ({ default: module.CommissionProfile })))
+const QueuePage = lazy(() => import('@/features/commission/queue').then(module => ({ default: module.QueuePage })))
+const CommissionReview = lazy(() => import('@/features/commission/review').then(module => ({ default: module.CommissionReview })))
 const Showcase = import.meta.env.DEV ? lazy(() => import('@/pages/design-preview')) : null
 function RouteMessage({ denied = false }: { denied?: boolean }) {
   return <section className="container standalone"><h1>{denied ? 'Достъпът е ограничен' : 'Страницата не е намерена'}</h1>
@@ -38,8 +42,16 @@ export function AppRoutes() {
     {([['candidate', 'Candidate'], ['commission', 'CommissionMember'], ['admin', 'Administrator']] as const).map(([path, role]) =>
       <Route key={role} element={<ProtectedRoute role={role} />}>
         <Route path={path} element={<AppShell role={role} />}>
-          <Route index element={role === 'Candidate' ? <ApplicationsPage dashboard /> : <WorkspaceHome role={role} />} />
-          {role === 'Candidate' && <><Route path="dashboard" element={<ApplicationsPage dashboard />} /><Route path="profile" element={<ProfilePage />} /><Route path="applications" element={<ApplicationsPage />} /><Route path="applications/:id" element={<ApplicationPage />} /><Route path="applications/:id/edit" element={<ApplicationPage edit />} /><Route path="results" element={<ResultsPage />} /></>}<Route path="*" element={<RouteMessage />} />
+          <Route index element={role === 'Candidate' ? <ApplicationsPage dashboard /> : role === 'CommissionMember' ? <CommissionDashboard /> : <WorkspaceHome role={role} />} />
+          {role === 'Candidate' && <><Route path="dashboard" element={<ApplicationsPage dashboard />} /><Route path="profile" element={<ProfilePage />} /><Route path="applications" element={<ApplicationsPage />} /><Route path="applications/:id" element={<ApplicationPage />} /><Route path="applications/:id/edit" element={<ApplicationPage edit />} /><Route path="results" element={<ResultsPage />} /></>}
+          {role === 'CommissionMember' && <>
+            <Route path="applications" element={<QueuePage />} />
+            <Route path="applications/:id" element={<CommissionReview />} />
+            <Route path="review" element={<QueuePage pending />} />
+            <Route path="history" element={<CommissionDashboard history />} />
+            <Route path="profile" element={<CommissionProfile />} />
+          </>}
+          <Route path="*" element={<RouteMessage />} />
         </Route>
       </Route>)}
     {Showcase && <Route path="/dev/components" element={<Suspense fallback={<SkeletonLoader />}><Showcase /></Suspense>} />}

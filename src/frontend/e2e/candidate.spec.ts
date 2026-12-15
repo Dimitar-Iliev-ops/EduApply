@@ -2,13 +2,18 @@ import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { nativeScenario, NativeApi } from './support/native.ts'
 
+import { approveInWorkspace, openReviewer, returnInWorkspace } from './support/commission.ts'
+
+const commission = process.env.EDUAPPLY_FRONTEND_E2E_COMMISSION === '1'
+
 type Review = { application: { rowVersion: string }; reviews: { rowVersion: string }[] }
-test('real candidate browser journey, private files, return, resubmission and published assignment', async ({ page }) => {
+for (const flow of commission ? ['approve', 'return'] : ['publication']) {
+test(flow === 'approve' ? 'commission approves a browser-submitted application' : flow === 'return' ? 'commission returns, candidate corrects, and commission approves the new submission' : 'real candidate browser journey, private files, return, resubmission and published assignment', async ({ page, browser }) => {
   test.setTimeout(450_000)
   page.setDefaultTimeout(12_000)
   console.log('Allowing the existing Identity rate-limit window to clear before live verification.')
   await new Promise(resolve => setTimeout(resolve, 60_000))
-  const scenario = await nativeScenario()
+  const scenario = await nativeScenario(commission ? 75 : 150)
   const exceptions: string[] = []
   const network: string[] = []
   page.on('pageerror', error => exceptions.push(error.message))
@@ -103,9 +108,9 @@ test('real candidate browser journey, private files, return, resubmission and pu
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
   await page.evaluate(() => { (document.activeElement as HTMLElement)?.blur(); window.scrollTo(0, 0) })
-  await page.screenshot({ path: '../../.local/phase11/screenshots/preferences-1440.png', fullPage: true, mask: [page.locator('.account-trigger')], maskColor: '#e8f2eb' })
+  await page.screenshot({ path: (commission ? '../../.local/phase12/screenshots' : '../../.local/phase11/screenshots') + '/preferences-1440.png', fullPage: true, mask: [page.locator('.account-trigger')], maskColor: '#e8f2eb' })
   await page.setViewportSize({ width: 375, height: 850 })
-  await page.screenshot({ path: '../../.local/phase11/screenshots/preferences-375.png', fullPage: true, mask: [page.locator('.account-trigger')], maskColor: '#e8f2eb' })
+  await page.screenshot({ path: (commission ? '../../.local/phase12/screenshots' : '../../.local/phase11/screenshots') + '/preferences-375.png', fullPage: true, mask: [page.locator('.account-trigger')], maskColor: '#e8f2eb' })
   await page.setViewportSize({ width: 1440, height: 950 })
   await page.reload()
   await expect(items.first()).toContainText('Паралелка 2')
@@ -123,6 +128,7 @@ test('real candidate browser journey, private files, return, resubmission and pu
     return { id, heading: element?.textContent }
   }, id)
   expect(ownerDocument.heading).toContain('Заявление №')
+  const verifyLate = commission ? undefined : await (async () => {
   const other = new NativeApi()
   await other.token()
   const otherAccount = { firstName: 'Synthetic', lastName: 'Other', email: 'phase11-other-' + randomUUID() + '@example.test', password: 'Synthetic!aA1-' + randomUUID() }
@@ -132,16 +138,40 @@ test('real candidate browser journey, private files, return, resubmission and pu
   const lateDraft = await other.send<{ application: { id: number; rowVersion: string } }>('POST', '/api/applications', { campaignId: scenario.campaign.id, stageId: scenario.stage.id }, 201)
   await other.send('GET', '/api/applications/' + id + '/documents/' + uploadedDocument.id + '?preview=true', undefined, 404)
   await scenario.admin.send('GET', '/api/commission/applications/' + id, undefined, 403)
+    return () => other.send('POST', '/api/applications/' + lateDraft.application.id + '/submit', { rowVersion: lateDraft.application.rowVersion, requestId: randomUUID() }, 409)
+  })()
   const waitUntil = async (value: unknown) => {
     while (Date.now() < Date.parse(String(value)) + 200) await new Promise(resolve => setTimeout(resolve, Math.min(10_000, Date.parse(String(value)) + 250 - Date.now())))
   }
   console.log('Candidate submission verified; waiting for the real review window.')
   await waitUntil(scenario.stageInput.reviewOpenUtc)
-  await other.send('POST', '/api/applications/' + lateDraft.application.id + '/submit', { rowVersion: lateDraft.application.rowVersion, requestId: randomUUID() }, 409)
+  await verifyLate?.()
   const reviewPath = '/api/commission/applications/' + id
+  const reviewContext = commission ? await browser.newContext({ baseURL: 'https://localhost:5174' }) : undefined
+  const reviewPage = await reviewContext?.newPage()
+  if (reviewPage) {
+    await page.goto('/commission')
+    await expect(page.getByRole('heading', { name: 'Достъпът е ограничен' })).toBeVisible()
+    await page.goto('/candidate/applications/' + id + '/edit?step=4')
+    await openReviewer(reviewPage, scenario.reviewerAccount, scenario.campaign.id, scenario.stage.id, id)
+    if (flow === 'approve') {
+      await approveInWorkspace(reviewPage)
+      await reviewContext?.close()
+      await page.reload()
+      await expect(page.getByText('Одобрено', { exact: true })).toBeVisible()
+      expect(network).toEqual([])
+      return
+    }
+    const queueDetail = await scenario.member.send<Review>('GET', reviewPath)
+    await scenario.member.send('POST', reviewPath + '/start-review', { rowVersion: queueDetail.application.rowVersion })
+    await reviewPage.getByRole('button', { name: 'Започни преглед' }).click()
+    await expect(reviewPage.getByRole('alert')).toContainText('Проверете обновения статус')
+    await returnInWorkspace(reviewPage)
+  } else {
   const queueDetail = await scenario.member.send<Review>('GET', reviewPath)
   const started = await scenario.member.send<Review>('POST', reviewPath + '/start-review', { rowVersion: queueDetail.application.rowVersion })
   await scenario.member.send('POST', reviewPath + '/return', { rowVersion: started.application.rowVersion, reviewRowVersion: started.reviews.at(-1)!.rowVersion, comment: 'Поправете името на предишното училище.' })
+  }
   await page.reload()
   await expect(page.getByText('Поправете името на предишното училище.')).toBeVisible()
   await page.getByRole('link', { name: /1\s*Лични данни/ }).click()
@@ -152,6 +182,20 @@ test('real candidate browser journey, private files, return, resubmission and pu
   await page.getByRole('button', { name: 'Изпращане на корекцията' }).click()
   await page.getByRole('button', { name: 'Потвърждавам и изпращам' }).click()
   await expect(page.getByText('Подадено', { exact: true })).toBeVisible()
+  if (reviewPage) {
+    await approveInWorkspace(reviewPage)
+    await reviewPage.getByRole('button', { name: 'История', exact: true }).click()
+    await expect(reviewPage.getByText('Подадена корекция', { exact: true })).toBeVisible()
+    await expect(reviewPage.getByText('Поправете името на предишното училище.')).toBeVisible()
+    await reviewPage.getByRole('link', { name: 'Табло', exact: true }).first().click()
+    await reviewPage.getByLabel('Кампания', { exact: true }).selectOption(String(scenario.campaign.id))
+    await expect(reviewPage.locator('.commission-statistics .statistic').filter({ hasText: 'Одобрени заявления' })).toContainText('1')
+    await reviewContext?.close()
+    await page.reload()
+    await expect(page.getByText('Одобрено', { exact: true })).toBeVisible()
+    expect(network).toEqual([])
+    return
+  }
   const corrected = await scenario.member.send<Review>('GET', reviewPath)
   const again = await scenario.member.send<Review>('POST', reviewPath + '/start-review', { rowVersion: corrected.application.rowVersion })
   await scenario.member.send('POST', reviewPath + '/approve', { rowVersion: again.application.rowVersion, reviewRowVersion: again.reviews.at(-1)!.rowVersion, comment: 'Данните са проверени.' })
@@ -176,3 +220,4 @@ test('real candidate browser journey, private files, return, resubmission and pu
   expect(exceptions).toEqual([])
   expect(network).toEqual([])
 })
+}
