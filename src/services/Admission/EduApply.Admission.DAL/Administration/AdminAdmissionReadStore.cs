@@ -49,11 +49,16 @@ public sealed class AdminAdmissionReadStore(AdmissionDbContext db)
         .Include(a => a.History).AsSplitQuery().SingleOrDefaultAsync(a => a.Id == id, ct);
 
     public async Task<(IReadOnlyList<AuditLog> Items, long Total)> AuditAsync(int page, int size, string? operation,
-        string? search, bool descending, CancellationToken ct)
+        string? search, bool descending, bool administrativeOnly, CancellationToken ct)
     {
         var rows = db.AuditLogs.AsNoTracking().Where(row => (operation == null || row.Operation == operation) &&
             (search == null || row.Operation.Contains(search) || row.ResourceType.Contains(search) ||
             row.ResourceId.Contains(search) || row.ActorId.Contains(search)));
+        if (administrativeOnly)
+        {
+            string[] configurationOperations = ["Create", "Update", "Activate", "Archive", "CreateVersion", "SetStatus"];
+            rows = rows.Where(row => configurationOperations.Contains(row.Operation));
+        }
         var count = await rows.LongCountAsync(ct);
         var ordered = descending ? rows.OrderByDescending(row => row.CreatedUtc).ThenByDescending(row => row.Id) :
             rows.OrderBy(row => row.CreatedUtc).ThenBy(row => row.Id);

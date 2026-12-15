@@ -35,12 +35,13 @@ const detail = z.object({ application, preferences: z.array(preferenceSchema),
 const operationNames: Record<string, string> = {
   Create: 'Създаване', Update: 'Редактиране', Activate: 'Активиране', Archive: 'Архивиране',
   StartReview: 'Начало на преглед', Approve: 'Одобряване', ReturnForCorrection: 'Връщане за корекция',
+  CreateVersion: 'Нова версия', SetStatus: 'Промяна на активност',
   CandidateWrite: 'Запис от кандидат', RankingSnapshotCreatedOrReplayed: 'Входна снимка за класиране',
 }
 
 export function AdministratorDashboard() {
   const overview = useQuery(useAdminQuery('/admin/reports/dashboard', totals))
-  const auditLog = useQuery(useAdminQuery('/admin/reports/audit?pageSize=6', pageOf(audit)))
+  const auditLog = useQuery(useAdminQuery('/admin/reports/audit?pageSize=6&administrativeOnly=true', pageOf(audit)))
   const recent = useQuery(useAdminQuery('/rankings?pageSize=1', pageOf(runSchema)))
   const published = useQuery(useAdminQuery('/rankings?pageSize=1&status=Published', pageOf(runSchema)))
   const last = recent.data?.items[0]
@@ -75,7 +76,7 @@ export function AdministratorDashboard() {
         {published.isError ? <ErrorState error={published.error} /> : published.isPending ? <SkeletonLoader /> : <p>{publishedRun?.publishedUtc ?
           <Link to={'/admin/rankings/' + publishedRun.id}>Последна публикация · {formatDate(publishedRun.publishedUtc)}</Link> : 'Няма публикувани класирания.'}</p>}
       </section>
-      <section className="surface candidate-panel"><SectionHeader title="Последни действия в приема"><Link to="/admin/audit">Към журнала</Link></SectionHeader>
+      <section className="surface candidate-panel"><SectionHeader title="Последни административни действия"><Link to="/admin/audit">Към журнала</Link></SectionHeader>
         {auditLog.isError ? <ErrorState error={auditLog.error} /> : !auditLog.data ? <SkeletonLoader /> : auditLog.data.items.length ?
           <ol className="commission-events">{auditLog.data.items.map(row => <li key={row.id}><strong>{operationNames[row.operation] ?? row.operation}</strong>
             <small>{row.resourceType} № {row.resourceId} · {formatDate(row.createdUtc)}</small></li>)}</ol> : <EmptyState title="Няма действия" />}

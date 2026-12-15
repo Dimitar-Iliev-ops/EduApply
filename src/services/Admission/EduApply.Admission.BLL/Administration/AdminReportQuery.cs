@@ -10,5 +10,6 @@ public sealed class AdminReportQuery
     public string? Status { get; init; }
     public string? Search { get; init; }
     public string? Operation { get; init; }
+    public bool AdministrativeOnly { get; init; }
     public bool Descending { get; init; } = true;
 }

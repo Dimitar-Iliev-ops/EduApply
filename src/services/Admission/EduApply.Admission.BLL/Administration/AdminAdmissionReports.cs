@@ -53,7 +53,7 @@ public sealed class AdminAdmissionReports(AdminAdmissionReadStore store, IReques
     {
         actor.RequireRole("Administrator");
         Validate(query);
-        var (items, total) = await store.AuditAsync(query.Page, query.PageSize, Search(query.Operation), Search(query.Search), query.Descending, ct);
+        var (items, total) = await store.AuditAsync(query.Page, query.PageSize, Search(query.Operation), Search(query.Search), query.Descending, query.AdministrativeOnly, ct);
         return new(items.Select(item => new AdminAuditResponse(item.Id, item.ActorId, item.Operation, item.ResourceType, item.ResourceId,
             item.CreatedUtc, FieldNames(item.ChangeInformation))).ToArray(), query.Page, query.PageSize, total);
     }

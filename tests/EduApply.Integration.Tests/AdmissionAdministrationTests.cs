@@ -120,6 +120,9 @@ public sealed class AdmissionAdministrationTests : IClassFixture<AuthenticationF
         Assert.Equal("Activate", entry.GetProperty("operation").GetString());
         Assert.False(entry.TryGetProperty("changeInformation", out _));
         Assert.False(entry.TryGetProperty("correlationId", out _));
+        var activity = await BodyAsync(await admin.GetAsync("/api/admin/reports/audit?administrativeOnly=true&pageSize=3"), HttpStatusCode.OK);
+        Assert.All(activity.GetProperty("items").EnumerateArray(), item =>
+            Assert.Contains(item.GetProperty("operation").GetString(), new[] { "Create", "Update", "Activate", "Archive", "CreateVersion", "SetStatus" }));
         var empty = await BodyAsync(await admin.GetAsync("/api/admin/reports/applications?applicationIds=2147483647"), HttpStatusCode.OK);
         Assert.Equal(0, empty.GetProperty("totalCount").GetInt64());
     }
