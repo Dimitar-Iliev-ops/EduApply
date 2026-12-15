@@ -249,3 +249,8 @@ Consequences: no service/database migration, shared database access, duplicate s
 ## ADR-022 — Commission workspace evidence and scope metadata
 
 Phase 12 extends only the Commission API presentation data. Admission lists activated or archived campaign/stage pairs represented in the authorized submitted cohort and returns queue counts from the exact saved submission JSON. The detail response enriches selected class IDs with the owning school/program metadata. This uses the existing Admission SQL read boundary and needs no migration. Historic score previews still select the submitted revision and call Ranking. The browser keeps file bytes in a revocable object URL and decisions use the two existing concurrency versions.
+
+
+## ADR-023 — Administrator reporting and publication boundaries
+
+Admission provides scoped operational aggregates and safe application/audit projections from its own database. Identity provides exact role filtering. Ranking keeps the existing class snapshots and adds a bounded class-ID result filter before paging. The browser combines these authorized HTTP views for presentation. Document content and private reviewer comments remain within the Candidate and Commission access policies. No schema migration or ranking algorithm change is needed. See [Administrator portal](ADMINISTRATOR_PORTAL.md).

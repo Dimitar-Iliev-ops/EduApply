@@ -88,7 +88,7 @@ All account operations require Administrator at both API and BLL boundaries:
 
 | Method and path | Request / response |
 | --- | --- |
-| GET /api/admin/users | page (default 1), pageSize (1–100, default 20), search (email substring, max 254), active (optional bool); `{ items, total, page, pageSize }` |
+| GET /api/admin/users | page (default 1), pageSize (1–100, default 20), search (email substring, max 254), active (optional bool), role (optional canonical role); `{ items, total, page, pageSize }` |
 | GET /api/admin/users/{id} | Safe UserResponse |
 | POST /api/admin/users/commission | firstName, lastName, email, password; 201 safe CommissionMember account |
 | PUT /api/admin/users/{id}/status | `{ isActive }`; 204 and all sessions revoked |

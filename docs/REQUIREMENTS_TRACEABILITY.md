@@ -263,3 +263,8 @@ SMTP delivery, browser Back/Forward interception of unsaved memory forms, archiv
 ## Phase 12 browser implementation delta
 
 The Commission workspace maps B10–B12 to the server-scoped queue, submitted evidence and private files, and claimed approval/return with mandatory comments. U03–U13 are covered by responsive queue cards and tables, role navigation, dashboard API values, feedback, accessible dialogs and confirmed decisions. Read [Commission workspace](COMMISSION_REVIEWS.md#phase-12-commission-workspace) for routes and [progress](IMPLEMENTATION_PROGRESS.md) for executed verification.
+
+
+## Phase 13 Administrator implementation delta
+
+B13–B19 map to the Administrator configuration pages, structured versioned formula builder with live previews, Identity account lifecycle, and Ranking readiness, execution, inspection and publication. Operations reporting uses owned aggregates and distinct workflow scopes. See [Administrator portal](ADMINISTRATOR_PORTAL.md) and [progress](IMPLEMENTATION_PROGRESS.md) for the route/API inventory, explicit boundaries and executed tests.

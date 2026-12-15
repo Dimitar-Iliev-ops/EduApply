@@ -101,7 +101,7 @@ All routes below are through YARP to Ranking, with equivalent /api/v1/ranking/ra
 | POST /api/rankings/execute | Administrator; same request schema with stable requestId | Run status/version/rowVersion; a recorded execution failure returns a Failed run, not fabricated success |
 | GET /api/rankings | Administrator; page/pageSize, campaignId, stageId, status | Paged persisted run history, newest first |
 | GET /api/rankings/{id} | Administrator | Run metadata, preserved exact input/policy/hash/source identity and execution log |
-| GET /api/rankings/{id}/results | Administrator; paging, classId, assigned, registrationNumber, preferencePosition, minimumAssignedScore | Paged final outcomes with all own per-class scores/breakdowns; score filter applies to the assigned class |
+| GET /api/rankings/{id}/results | Administrator; paging, classId, assigned, registrationNumber, preferencePosition, minimumAssignedScore, up to 200 repeated classIds | Paged final outcomes with all own per-class scores/breakdowns; score filter applies to the assigned class |
 | GET /api/rankings/{id}/classes | Administrator | Preserved configuration/capacity, actual occupancy/remaining places and min/max academically eligible selected scores |
 | GET /api/rankings/{id}/statistics | Administrator; Completed/Published only | Approved cohort/places/assigned/unassigned, class occupancy and preference distribution (null for unmatched) |
 | POST /api/rankings/{id}/publish | Administrator; `{rowVersion}` | Atomic Published run with actor/time and new rowVersion; no publication before timing/replay checks |

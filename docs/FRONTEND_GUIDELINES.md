@@ -1,5 +1,9 @@
 # EduApply frontend guidelines
 
+## Phase 13 Administrator workspace
+
+See [Administrator portal](ADMINISTRATOR_PORTAL.md) for the route inventory, structured versioned formula builder, separate ranking actions and data boundaries. Keep real numbers and calculation outcomes sourced through the authorized owner APIs.
+
 ## Phase 12 Commission workspace
 
 The [Commission route inventory and review contracts](COMMISSION_REVIEWS.md#phase-12-commission-workspace) describe the staff dashboard, queue, evidence viewer, decisions and history. Reuse subject-scoped queries, submitted revisions, the private blob lifecycle and both concurrency versions. Keep review status distinct from score eligibility and publication.
