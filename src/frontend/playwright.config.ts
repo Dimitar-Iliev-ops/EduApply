@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 import { X509Certificate, createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
+const admin = process.env.EDUAPPLY_FRONTEND_E2E_ADMIN === '1'
 const commission = process.env.EDUAPPLY_FRONTEND_E2E_COMMISSION === '1'
 const candidate = process.env.EDUAPPLY_FRONTEND_E2E_CANDIDATE === '1'
 const live = process.env.EDUAPPLY_FRONTEND_E2E_LIVE === '1'
@@ -12,10 +13,10 @@ const baseURL = fixtureTls ? 'https://localhost:5174' : 'http://127.0.0.1:5173'
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: commission ? '**/candidate.spec.ts' : candidate ? '**/candidate*.spec.ts' : live ? '**/live.spec.ts' : '**/foundation.spec.ts',
+  testMatch: admin ? '**/admin.spec.ts' : commission ? '**/candidate.spec.ts' : candidate ? '**/candidate*.spec.ts' : live ? '**/live.spec.ts' : '**/foundation.spec.ts',
   workers: 1,
   reporter: 'list',
-  outputDir: commission ? '../../.local/phase12/commission-results' : '../../.local/phase11/' + (candidate ? 'candidate-results' : live ? 'live-results' : 'foundation-results'),
+  outputDir: admin ? '../../.local/phase13/playwright-results' : commission ? '../../.local/phase12/commission-results' : '../../.local/phase11/' + (candidate ? 'candidate-results' : live ? 'live-results' : 'foundation-results'),
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], baseURL,
     launchOptions: { args: pin ? ['--ignore-certificate-errors-spki-list=' + pin] : [] } } }],
   webServer: { command: 'npm run dev', port: fixtureTls ? 5174 : 5173, reuseExistingServer: true },

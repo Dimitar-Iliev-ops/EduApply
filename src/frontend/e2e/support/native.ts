@@ -9,12 +9,12 @@ export class NativeApi {
   private csrf = ''
   private access = ''
   private expires = 0
-  async send<T = Record<string, unknown>>(method: string, path: string, body?: unknown, expected = 200): Promise<T> {
+  async send<T = Record<string, unknown>>(method: string, path: string, body?: unknown, expected = 200, contentType = 'application/json'): Promise<T> {
     if (this.access && Date.now() >= this.expires - 15_000 && !path.includes('/auth/')) await this.refresh()
     const headers: Record<string, string> = { Cookie: [...this.cookies.values()].join('; ') }
     if (this.csrf) headers['X-CSRF-TOKEN'] = this.csrf
     if (this.access) headers.Authorization = 'Bearer ' + this.access
-    if (body !== undefined) headers['Content-Type'] = 'application/json'
+    if (body !== undefined) headers['Content-Type'] = contentType
     return new Promise((resolve, reject) => {
       const req = request(origin + path, { method, headers, ca, timeout: 35_000 }, response => {
         for (const cookie of response.headers['set-cookie'] ?? []) {
@@ -32,7 +32,7 @@ export class NativeApi {
       })
       req.on('timeout', () => req.destroy(new Error('Native request timed out')))
       req.on('error', reject)
-      req.end(body === undefined ? undefined : JSON.stringify(body))
+      req.end(body === undefined ? undefined : contentType.startsWith('multipart/form-data') ? String(body) : JSON.stringify(body))
     })
   }
   async token() { this.csrf = (await this.send<{ requestToken: string }>('GET', '/api/auth/csrf')).requestToken }

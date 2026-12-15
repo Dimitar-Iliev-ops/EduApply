@@ -120,6 +120,7 @@ p { overflow-wrap: anywhere; }
 .overlay { position: fixed; inset: 0; z-index: 30; background: #122a2280; }
 .drawer, .dialog, .profile-menu { z-index: 31; box-shadow: var(--shadow); }
 .drawer { position: fixed; inset: 0 auto 0 0; width: min(85vw, 21rem); padding: 1rem; }
+.drawer { overflow-y: auto; }
 .drawer .sidebar-nav { margin-top: 1rem; }
 .dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(calc(100% - 2rem), 28rem); padding: 1.4rem; }
 .dialog p { margin-block: .7rem 1rem; }
@@ -306,3 +307,24 @@ progress { accent-color: var(--primary); width: 100%; }
   .commission-cards { display: block; }
   .commission-dashboard-grid, .commission-documents { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+.admin-nav-group { display: grid; gap: .15rem; margin-block: .6rem; }
+.admin-nav-group .admin-nav-label { margin: .45rem .65rem .15rem; color: var(--muted); font-weight: 650; font-size: .73rem; }
+.admin-nav-group a { min-height: 36px; }
+.desktop-sidebar:has(.admin-nav-group) { overflow-y: auto; max-height: 100dvh; }
+.admin-workspace { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.admin-workspace > * { min-width: 0; }
+.admin-chart { min-width: 0; margin-top: 1rem; }
+.admin-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.admin-toolbar > form { flex: 1 1 19rem; }
+.admin-components { list-style: none; padding: 0; }
+.admin-components > li { background: var(--soft); }
+.admin-components .form-grid { margin-block: .5rem; }
+.admin-check { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.admin-check input { accent-color: var(--primary); width: 1rem; height: 1rem; }
+.admin-timeline dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin-top: .75rem; }
+.admin-timeline dt { color: var(--muted); font-size: .85rem; }
+.admin-id { overflow-wrap: anywhere; }
+.admin-workspace .field { margin-bottom: .65rem; }
+@media (max-width: 63.99rem) { .admin-workspace { grid-template-columns: minmax(0, 1fr); } }

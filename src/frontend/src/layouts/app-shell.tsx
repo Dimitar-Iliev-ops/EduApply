@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ClipboardCheck, History, FileText, UserRound, GraduationCap, ArrowLeft, ChevronDown, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { BookOpen, Building2, CalendarDays, Calculator, ChartColumn, GraduationCap as ProgramIcon, Layers, ListChecks, Trophy, Users, ClipboardCheck, History, FileText, UserRound, GraduationCap, ArrowLeft, ChevronDown, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { Dialog, DropdownMenu } from 'radix-ui'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
@@ -13,6 +13,16 @@ import { errorMessage } from '@/services/gateway'
 import { useSession } from '@/hooks/use-session'
 
 const names: Record<Role, string> = { Candidate: 'Кандидатски портал', CommissionMember: 'Работно пространство на комисията', Administrator: 'Администраторски портал' }
+const adminSections = [
+  ['Прием', [
+    ['campaigns', 'Кампании', CalendarDays], ['stages', 'Етапи', Layers], ['schools', 'Училища', Building2],
+    ['programs', 'Специалности', ProgramIcon], ['classes', 'Паралелки', ListChecks], ['subjects', 'Учебни предмети', BookOpen], ['formulas', 'Формули за бал', Calculator],
+  ]],
+  ['Управление', [['applications', 'Заявления', FileText], ['users', 'Потребители', Users], ['commissions', 'Комисии', ClipboardCheck]]],
+  ['Класиране', [['rankings', 'Класиране', Trophy], ['rankings/results', 'Резултати', ChartColumn], ['rankings/history', 'История на класиранията', History]]],
+  ['Система', [['audit', 'Одитен журнал', BookOpen], ['profile', 'Профил', UserRound]]],
+] as const
+
 export function Sidebar({ role, onNavigate, collapsed = false }: { role: Role; onNavigate?: () => void; collapsed?: boolean }) {
   const path = { Candidate: '/candidate', CommissionMember: '/commission', Administrator: '/admin' }[role]
   return <nav className="sidebar-nav" aria-label={names[role]}>
@@ -22,6 +32,12 @@ export function Sidebar({ role, onNavigate, collapsed = false }: { role: Role; o
       ['applications', 'Заявления', FileText], ['review', 'Преглед на заявления', ClipboardCheck],
       ['history', 'История на прегледите', History], ['profile', 'Профил', UserRound],
     ] as const).map(([route, label, Icon]) => <NavLink key={route} to={'/commission/' + route} onClick={onNavigate} title={collapsed ? label : undefined}><Icon size={19} aria-hidden /><span>{label}</span></NavLink>)}
+    {role === 'Administrator' && adminSections.map(([title, links]) => <div className="admin-nav-group" key={title}>
+      {!collapsed && <span className="admin-nav-label">{title}</span>}
+      {links.map(([route, label, Icon]) => <NavLink key={route} end={route === 'rankings'} to={'/admin/' + route} onClick={onNavigate} title={collapsed ? label : undefined}>
+        <Icon size={18} aria-hidden /><span>{label}</span>
+      </NavLink>)}
+    </div>)}
     <Link to="/campaigns" onClick={onNavigate} title={collapsed ? 'Към кампаниите' : undefined}><ArrowLeft aria-hidden size={19} /><span>Към кампаниите</span></Link>
   </nav>
 }
