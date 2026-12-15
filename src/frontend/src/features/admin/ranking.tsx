@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog'
@@ -14,6 +13,8 @@ import { pageOf } from '@/services/gateway'
 import { formatDate, formatNumber } from '@/lib/format'
 import { nameOf, useAdminQuery, useAdminWrite, useLookup, writeAdmin, type Entity } from './api'
 import { fullCalculation } from './formula'
+
+const MetricChart = lazy(() => import('./metric-chart'))
 
 export const runSchema = z.object({
   id: z.guid(), campaignId: z.number(), stageId: z.number(), version: z.number(), status: z.string(),
@@ -230,9 +231,7 @@ function RunResults({ id, run, info, statistics }: { id: string; run: z.infer<ty
       <Occupancy classes={statistics.classes} inspect={classId => { change({ classId: String(classId), school: '', program: '', assigned: '' }); document.getElementById('ranking-results')?.focus() }} />
     </section>
     {!!distribution.length && <section className="surface candidate-panel"><SectionHeader title="Разпределение по желание" />
-      <div className="admin-chart" role="img" aria-label={distribution.map(item => item.name + ': ' + item.count).join(', ')}>
-        <ResponsiveContainer width="100%" height={240}><BarChart data={distribution}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis allowDecimals={false} /><Tooltip /><Bar name="Кандидати" dataKey="count" fill="#22755f" /></BarChart></ResponsiveContainer>
-      </div>
+      <Suspense fallback={<SkeletonLoader />}><MetricChart data={distribution} label="Кандидати" /></Suspense>
     </section>}
     <section className="surface candidate-panel" id="ranking-results" tabIndex={-1}>
       <SectionHeader title="Резултати" description={run.status === 'Published' ? 'Публикувани резултати' : 'Непубликувани резултати'} />

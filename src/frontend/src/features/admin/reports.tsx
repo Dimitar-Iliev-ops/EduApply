@@ -1,6 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { z } from 'zod'
 import { PageHeader, SectionHeader } from '@/components/common/headers'
 import { EmptyState, ErrorState, SkeletonLoader } from '@/components/common/states'
@@ -14,6 +14,8 @@ import { useAdminQuery, useLookup } from './api'
 import { ReferenceInput } from './configuration'
 import { reference } from './resources'
 import { Occupancy, runSchema, statsSchema } from './ranking'
+
+const MetricChart = lazy(() => import('./metric-chart'))
 
 export const totals = z.object({
   candidates: z.number(), applications: z.number(), approved: z.number(), pending: z.number(), returned: z.number(),
@@ -62,10 +64,10 @@ export function AdministratorDashboard() {
       ] as const).map(([label, value]) => <StatisticsCard key={label} label={label} value={value} />)}</div>
       <div className="commission-dashboard-grid">
         <section className="surface candidate-panel"><SectionHeader title="Нови заявления" description="Първоначални подавания през последните 30 дни по UTC." />
-          {trend.length ? <MetricChart data={trend.map(item => ({ name: item.date, count: item.count }))} /> : <EmptyState title="Няма подавания за периода" />}
+          {trend.length ? <Suspense fallback={<SkeletonLoader />}><MetricChart data={trend.map(item => ({ name: item.date, count: item.count }))} label="Заявления" /></Suspense> : <EmptyState title="Няма подавания за периода" />}
         </section>
         <section className="surface candidate-panel"><SectionHeader title="Състояние на заявленията" />
-          {data.applications ? <MetricChart data={statuses} /> : <EmptyState title="Все още няма заявления" />}
+          {data.applications ? <Suspense fallback={<SkeletonLoader />}><MetricChart data={statuses} label="Заявления" /></Suspense> : <EmptyState title="Все още няма заявления" />}
         </section>
       </div>
     </>}
@@ -87,15 +89,6 @@ export function AdministratorDashboard() {
       {statistics.isError ? <ErrorState error={statistics.error} /> : !statistics.data ? <SkeletonLoader /> : <Occupancy classes={statistics.data.classes} />}
     </section>}
   </>
-}
-
-function MetricChart({ data }: { data: { name: string; count: number }[] }) {
-  return <div className="admin-chart" role="img" aria-label={data.map(item => item.name + ': ' + item.count).join(', ')}>
-    <ResponsiveContainer width="100%" height={220}><BarChart data={data} margin={{ left: -20, right: 12 }}>
-      <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis allowDecimals={false} /><Tooltip />
-      <Bar name="Заявления" dataKey="count" fill="#22755f" radius={[4, 4, 0, 0]} />
-    </BarChart></ResponsiveContainer>
-  </div>
 }
 
 export function ReportList({ log = false }: { log?: boolean }) {
