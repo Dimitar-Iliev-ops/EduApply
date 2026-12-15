@@ -1,5 +1,9 @@
 # EduApply frontend guidelines
 
+## Phase 12 Commission workspace
+
+The [Commission route inventory and review contracts](COMMISSION_REVIEWS.md#phase-12-commission-workspace) describe the staff dashboard, queue, evidence viewer, decisions and history. Reuse subject-scoped queries, submitted revisions, the private blob lifecycle and both concurrency versions. Keep review status distinct from score eligibility and publication.
+
 ## Phase 11 candidate portal
 
 The complete public/Candidate route inventory, persistence rules, private preview handling and historical display limits are in [Candidate portal](CANDIDATE_PORTAL.md). Preserve its API-backed workflow and separate current draft data from frozen submissions. Commission and Administrator screens remain later phases. The Phase 10 inventory below describes the foundation baseline.

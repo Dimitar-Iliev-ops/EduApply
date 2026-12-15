@@ -258,3 +258,8 @@ The historical audit and backend evidence above remain intact. [Candidate portal
 | U01–U14 | Preserve EduApply tokens/Inter/branding and responsive accessible functional shared controls | Frontend type/lint/build/unit/browser checks and screenshot review; FRONTEND_GUIDELINES and progress |
 
 SMTP delivery, browser Back/Forward interception of unsaved memory forms, archived school/campaign/stage display metadata, Docker runtime and Commission/Administrator UI remain explicit limits or later work. No frontend traceability entry claims those gates passed.
+
+
+## Phase 12 browser implementation delta
+
+The Commission workspace maps B10–B12 to the server-scoped queue, submitted evidence and private files, and claimed approval/return with mandatory comments. U03–U13 are covered by responsive queue cards and tables, role navigation, dashboard API values, feedback, accessible dialogs and confirmed decisions. Read [Commission workspace](COMMISSION_REVIEWS.md#phase-12-commission-workspace) for routes and [progress](IMPLEMENTATION_PROGRESS.md) for executed verification.

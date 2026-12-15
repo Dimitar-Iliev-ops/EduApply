@@ -1,5 +1,24 @@
 # Commission review and eligibility contracts — Phase 07
 
+## Phase 12 Commission workspace
+
+| Route | Purpose |
+| --- | --- |
+| `/commission` | Five cohort totals, a status distribution, recent submissions and recent review activity |
+| `/commission/applications` | Searchable and sortable server-paged queue with campaign, stage, status and submission-day filters |
+| `/commission/review` | The same queue scoped to submitted applications awaiting review |
+| `/commission/applications/:id` | Saved Candidate evidence, Ranking score previews, private documents, decisions and complete application history |
+| `/commission/history` | Latest 20 review records in the selected campaign and stage with links to each complete application history |
+| `/commission/profile` | Current staff account identity and access to password recovery |
+
+`GET /api/commission/scope-options` lists campaign/stage pairs from the same authorized submitted cohort. Archived applications remain filterable. Queue rows include owning campaign/stage names and the document count from the exact submitted snapshot. Detail responses include names for the campaign/stage and school/program labels for its submitted classes. Admission reads these labels from its own configuration. Ranking still computes all scores. Reviewer attribution uses the Identity subject supplied by the existing contract and labels the current reviewer as “Вие”.
+
+Queue filters, sort and page are kept in the URL. The detail link carries the queue URL so returning preserves context. Submission day filters use explicitly labeled UTC dates, while displayed timestamps use Europe/Sofia. Tablet and desktop use a scrollable semantic table and smaller screens use application cards. The details workspace groups identity, academic evidence, files and history, with a separate decision panel.
+
+Document previews fetch the selected submitted revision through the authorized endpoint. Blob URLs are revoked on selection change or unmount and bytes stay outside Query caches. The current review workspace displays the latest submission evidence alongside the full decision history. Downloads use the same authorized bytes. The browser may restrict embedded PDF viewing and download remains available.
+
+Buttons honor server capabilities. Approval and return use both concurrency versions. The return dialog requires a meaningful comment and the server repeats validation. A conflict refreshes the visible detail, queue and dashboard and asks the reviewer to check the latest state. Data mutations never retry automatically. See [verification](IMPLEMENTATION_PROGRESS.md) for executed tests.
+
 ## Phase 09 approved snapshots and allocation handoff
 
 Ranking now consumes an actual immutable source captured by Admission under the same owning transaction lock as review/configuration/Candidate writes. Only current Approved submissions with an actual completed approval review are included; all other statuses and unsupported raw Approved flags are excluded. Saved evidence and file hashes are checked before complete export. This replaces live preflight pages as execution input while retaining the existing eligibility endpoint for diagnostics. Review approval remains separate from allocation/publication; CommissionMember has no ranking management/publish permission. [Snapshot/algorithm/publication contract](architecture/ranking-algorithm.md) freezes all versions and protects own-only published outcomes.

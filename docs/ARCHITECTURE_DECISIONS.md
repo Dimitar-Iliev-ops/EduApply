@@ -244,3 +244,8 @@ Use dnd-kit pointer/keyboard reordering plus explicit move buttons, followed by 
 Show frozen personal/application/calculation evidence after submission. Resolve school/campaign/stage labels from the public catalog when available; the existing Ranking snapshot does not contain every display label. Preserve explicit unavailable/ID fallbacks for archived data instead of inventing or rewriting historical records. Adding immutable display metadata is a future additive contract decision. Browser Back/Forward interception and SMTP delivery certification are outside this phase's verified behavior; explicit saves remain essential.
 
 Consequences: no service/database migration, shared database access, duplicate score algorithm, browser token storage or private public-file URL is introduced. See [Candidate portal](CANDIDATE_PORTAL.md) and [progress](IMPLEMENTATION_PROGRESS.md) for routes and actual verification.
+
+
+## ADR-022 — Commission workspace evidence and scope metadata
+
+Phase 12 extends only the Commission API presentation data. Admission lists activated or archived campaign/stage pairs represented in the authorized submitted cohort and returns queue counts from the exact saved submission JSON. The detail response enriches selected class IDs with the owning school/program metadata. This uses the existing Admission SQL read boundary and needs no migration. Historic score previews still select the submitted revision and call Ranking. The browser keeps file bytes in a revocable object URL and decisions use the two existing concurrency versions.
