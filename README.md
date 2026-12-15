@@ -1,5 +1,9 @@
 # EduApply
 
+## React frontend foundation
+
+Phase 10 adds the Bulgarian public catalog, account screens and signed-in role dashboards. Use `npm --prefix src/frontend ci` and `npm --prefix src/frontend run dev` for the public entry. For real accounts, use the native HTTPS preview at `https://localhost:5174` and run the existing gateway and services. Setup, route and verification details are in [Frontend guidelines](docs/FRONTEND_GUIDELINES.md).
+
 ## Ranking and publication backend
 
 Phase 09 implements [immutable approved snapshots, real class-specific deferred acceptance, versioned runs/statistics/history, atomic publication and own published outcomes](docs/architecture/ranking-algorithm.md). The user-requested project comparator is adopted in ADR-019; it is not an official admission regulation. FirstStageOnly-v1 blocks later stages and further execution after publication to preserve reserved places until enrollment/carry-over exists. Run `./tools/Initialize-RankingSecurity.ps1` with affected hosts stopped, build, then `python -X utf8 -u tools/verify_phase9.py` for real HTTPS/YARP/three-SQL-owner verification; it waits for actual UTC gates and retains synthetic evidence. The SQL-enabled automated suite passes 155 tests. Role React screens/Chapter 2 and unavailable Docker runtime acceptance remain later work.
