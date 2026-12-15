@@ -9,6 +9,7 @@ import { useSession } from '@/hooks/use-session'
 import { ApiError, errorMessage } from '@/services/gateway'
 import { homeFor, loginSchema, registerSchema, roleHomes, type Login, type Registration, type User } from './contracts'
 import { session } from './session'
+import { PasswordField } from './password-field'
 
 export function returnPath(user: User, candidate: unknown) {
   if (typeof candidate !== 'string' || /[\\%\s]/.test(candidate) || [...candidate].some(character => character.charCodeAt(0) < 32)) return homeFor(user)
@@ -40,9 +41,10 @@ function LoginForm() {
       <input className="control" id="email" type="email" autoComplete="username" aria-invalid={Boolean(form.formState.errors.email)} aria-describedby={form.formState.errors.email ? 'email-error' : undefined} {...form.register('email')} />
     </FormField>
     <FormField id="password" label="Парола" error={form.formState.errors.password?.message}>
-      <input className="control" id="password" type="password" autoComplete="current-password" aria-invalid={Boolean(form.formState.errors.password)} aria-describedby={form.formState.errors.password ? 'password-error' : undefined} {...form.register('password')} />
+      <PasswordField id="password" autoComplete="current-password" aria-invalid={Boolean(form.formState.errors.password)} aria-describedby={form.formState.errors.password ? 'password-error' : undefined} {...form.register('password')} />
     </FormField>
     <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Влизане…' : 'Вход'}</Button>
+    <Link to="/forgot-password">Забравена парола?</Link>
   </form>
 }
 
@@ -64,7 +66,8 @@ function RegistrationForm() {
       const error = form.formState.errors[name]?.message
       const hint = name === 'password' ? 'Поне 12 знака с главна и малка латинска буква, цифра и специален знак.' : undefined
       return <FormField key={name} id={name} label={label} error={error} hint={hint}>
-        <input className="control" id={name} type={type} autoComplete={autoComplete} aria-invalid={Boolean(error)} aria-describedby={[hint && name + '-hint', error && name + '-error'].filter(Boolean).join(' ') || undefined} {...form.register(name)} />
+        {type === 'password' ? <PasswordField id={name} autoComplete={autoComplete} aria-invalid={Boolean(error)} aria-describedby={[hint && name + '-hint', error && name + '-error'].filter(Boolean).join(' ') || undefined} {...form.register(name)} /> :
+          <input className="control" id={name} type={type} autoComplete={autoComplete} aria-invalid={Boolean(error)} aria-describedby={error ? name + '-error' : undefined} {...form.register(name)} />}
       </FormField>
     })}
     <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Създаване…' : 'Създаване на профил'}</Button>

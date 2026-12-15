@@ -26,6 +26,7 @@ export function errorMessage(error: unknown) {
   if (!(error instanceof ApiError)) return 'Връзката е прекъсната. Опитайте отново.'
   if (error.code === 'registration_pending') return 'Профилът се подготвя. Опитайте отново със същите данни.'
   if (error.code === 'browser_security_required') return 'Отворете защитената версия на сайта в актуален браузър.'
+  if (['submission_closed', 'correction_closed', 'application_locked', 'submission_window_closed', 'correction_window_closed'].includes(error.code ?? '')) return 'Срокът за това действие е изтекъл. Презаредете заявлението.'
   switch (error.status) {
     case 400: return 'Проверете въведените данни.'
     case 401: return 'Проверете данните за вход или влезте отново.'
@@ -42,17 +43,22 @@ if (!/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(base)) {
   throw new Error('VITE_API_BASE_URL must be a same-origin path such as /api')
 }
 
-export async function gateway<T>(path: string, schema: z.ZodType<T>, options: RequestInit = {}): Promise<T> {
+export async function gatewayResponse(path: string, options: RequestInit = {}, accept = 'application/json, application/problem+json'): Promise<Response> {
   if (!/^\/(?!\/)/.test(path) || path.includes('\\')) throw new Error('Expected a gateway path')
   const target = new URL(base + path, window.location.origin)
   if (target.origin !== window.location.origin || !target.pathname.startsWith(base + '/')) {
     throw new Error('Request escaped the configured gateway path')
   }
   const headers = new Headers(options.headers)
-  headers.set('Accept', 'application/json, application/problem+json')
+  headers.set('Accept', accept)
   const signal = options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(35_000)]) : AbortSignal.timeout(35_000)
   const response = await fetch(target, { ...options, signal, headers, credentials: 'same-origin', redirect: 'error' })
   if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => undefined))
+  return response
+}
+
+export async function gateway<T>(path: string, schema: z.ZodType<T>, options: RequestInit = {}): Promise<T> {
+  const response = await gatewayResponse(path, options)
   const parsed = schema.safeParse(response.status === 204 ? undefined : await response.json().catch(() => null))
   if (!parsed.success) throw new ApiError(502)
   return parsed.data

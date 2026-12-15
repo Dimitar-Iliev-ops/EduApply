@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ChevronDown, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { FileText, UserRound, GraduationCap, ArrowLeft, ChevronDown, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { Dialog, DropdownMenu } from 'radix-ui'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
@@ -17,6 +17,7 @@ export function Sidebar({ role, onNavigate, collapsed = false }: { role: Role; o
   const path = { Candidate: '/candidate', CommissionMember: '/commission', Administrator: '/admin' }[role]
   return <nav className="sidebar-nav" aria-label={names[role]}>
     <NavLink end to={path} onClick={onNavigate} title={collapsed ? 'Табло' : undefined}><LayoutDashboard aria-hidden size={19} /><span>Табло</span></NavLink>
+    {role === 'Candidate' && <><NavLink to="/candidate/applications" onClick={onNavigate} title={collapsed ? 'Заявления' : undefined}><FileText size={19} aria-hidden /><span>Заявления</span></NavLink><NavLink to="/candidate/results" onClick={onNavigate} title={collapsed ? 'Резултати' : undefined}><GraduationCap size={19} aria-hidden /><span>Резултати</span></NavLink><NavLink to="/candidate/profile" onClick={onNavigate} title={collapsed ? 'Моят профил' : undefined}><UserRound size={19} aria-hidden /><span>Моят профил</span></NavLink></>}
     <Link to="/campaigns" onClick={onNavigate} title={collapsed ? 'Към кампаниите' : undefined}><ArrowLeft aria-hidden size={19} /><span>Към кампаниите</span></Link>
   </nav>
 }

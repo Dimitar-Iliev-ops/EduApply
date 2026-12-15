@@ -14,10 +14,10 @@ export function PublicLayout() {
     <a className="skip" href="#main">Към съдържанието</a>
     <header className="public-bar"><div className="container public-nav">
       <Brand />
-      <nav className="public-links" aria-label="Основна навигация"><NavLink to="/" end>Начало</NavLink><NavLink to="/campaigns">Кампании</NavLink></nav>
+      <nav className="public-links" aria-label="Основна навигация"><NavLink to="/" end>Начало</NavLink><NavLink to="/campaigns">Кампании</NavLink><NavLink to="/programs">Училища и програми</NavLink></nav>
       <Button asChild variant="outline"><Link to={destination}>{account.kind === 'authenticated' ? 'Моят портал' : 'Вход'}</Link></Button>
       <details className="public-mobile"><summary aria-label="Навигация"><Menu size={21} aria-hidden /></summary>
-        <nav aria-label="Мобилна навигация"><Link to="/">Начало</Link><Link to="/campaigns">Кампании</Link></nav>
+        <nav aria-label="Мобилна навигация"><Link to="/">Начало</Link><Link to="/campaigns">Кампании</Link><Link to="/programs">Училища и програми</Link></nav>
       </details>
     </div></header>
     <main id="main" tabIndex={-1}><Outlet /></main>
