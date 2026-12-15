@@ -240,3 +240,21 @@ B22–B27 retain their existing allocation/snapshot/publication gaps. Proposed e
 | Complete backend journey and tests | Real register/submit/reviewer approve -> frozen ranking -> admin inspect/publish -> owned result, three SQL stores | Browser E2E remains later work | Exact executed commands/limits/commits in progress; stop at Phase 09 |
 
 Role frontend/accessible browser E2E, Docker runtime and final Bulgarian Chapter 2 remain their own acceptance gates. First-stage backend ranking completion never claims unsupported multi-stage enrollment/notification delivery.
+
+
+## Phase 11 browser implementation delta
+
+The historical audit and backend evidence above remain intact. [Candidate portal](CANDIDATE_PORTAL.md) is the current public/Candidate route and API inventory. Exact runtime acceptance is in [progress](IMPLEMENTATION_PROGRESS.md).
+
+| Requirement IDs | Implemented frontend and backend mapping | Verification and documentation |
+| --- | --- | --- |
+| B02, F04, F09, F10, U02, U06 | Identity Candidate-only registration, login/role redirects, password visibility and RHF/Zod recovery forms | Existing session/route tests, Candidate browser registration, controlled recovery-form tests; AUTHENTICATION and CANDIDATE_PORTAL |
+| B03, U04, U08, U11 | Owned dashboard/history/comments, profile, paged applications, explicit persistent wizard saves | Real own Admission APIs; strict contracts, draft reload, client/backend validation, pending/error feedback; CANDIDATE_APPLICATIONS |
+| B04, F08, U06 | Configured exam/grade inputs, inclusive bounds, four decimal comma/point input; real Strategy previews | Boundary/invalid input unit tests, real persisted result and 90.87 score in browser; score-strategy |
+| B05, E08, U09 | Private multipart upload, category, limits, authorized blob preview/download and confirmed removal | Type/size tests, revoked preview URLs, real upload/preview and other-user document denial; CANDIDATE_PORTAL |
+| B06, F11, U03, U13 | Two-pane class search/filter, duplicate prevention, pointer/keyboard/up-down sorting and atomic save | Actual dnd-kit pointer/keyboard/remove/re-add plus reload; 375/768/1024/1440 layouts; CANDIDATE_PORTAL |
+| B07, B08, U09, U10 | Server readiness/window checks, confirmation, immutable registration, read-only submitted evidence, returned comments/correction/resubmit | Real UTC close denial and review integration, frozen submission/reviews preserved; ADR-021 and progress |
+| B09, U08, U11 | Own published assignment/preference and preserved score/formula with waiting/unassigned states | Real executed-unpublished versus published result flow; ranking-algorithm, historical display limits in CANDIDATE_PORTAL |
+| U01–U14 | Preserve EduApply tokens/Inter/branding and responsive accessible functional shared controls | Frontend type/lint/build/unit/browser checks and screenshot review; FRONTEND_GUIDELINES and progress |
+
+SMTP delivery, browser Back/Forward interception of unsaved memory forms, archived school/campaign/stage display metadata, Docker runtime and Commission/Administrator UI remain explicit limits or later work. No frontend traceability entry claims those gates passed.

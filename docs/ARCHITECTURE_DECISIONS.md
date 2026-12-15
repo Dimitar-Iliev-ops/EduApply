@@ -231,3 +231,16 @@ Formula edits always create immutable family versions; classes pin an explicit v
 Serialize configuration writes with an owning SQL application lock/local transaction plus rowVersion client checks; commit non-sensitive field-name audit metadata with the entity write. This deliberately favors correctness over concurrent admin throughput; future submission/snapshot consistency must respect the same boundary or implement a tested revision protocol. Dedicated per-domain stores/services keep EF in DAL, validation/permissions in BLL and controllers thin without a generic repository.
 
 Operational public reads use SQL and return only active referenced campaign data, dates, capacities and human-readable formula metadata. The unchanged React demo retains its explicitly labeled /api/catalog/campaigns compatibility route. The versioned campaign route now means operational data, with empty pages or 503 instead of fallback samples; this is an intentional contract transition. No candidate/private-profile/audit/concurrency information is public.
+
+
+## ADR-021 — Candidate browser persistence and historical presentation
+
+Status: Accepted for Phase 11 (2026-12-14).
+
+Use the Phase 10 same-origin HTTPS/memory-session client for all Candidate reads, JSON mutations and authenticated private bytes. Persist wizard sections explicitly through the existing Admission operations; replace the application rowVersion after every child write and invalidate dependent observations. Official scores and submission windows come from the backend. Retain one requestId per submission intent/version for an uncertain retry, without generic write retries. Keep unsaved private values in memory, with link/unload warnings and visible saved/unsaved states.
+
+Use dnd-kit pointer/keyboard reordering plus explicit move buttons, followed by atomic ordered-list replacement. Accept .NET GUID response values without requiring an RFC UUID variant: the existing EF SQL sequential GUIDs are legitimate route identifiers. Request idempotency IDs still use crypto.randomUUID().
+
+Show frozen personal/application/calculation evidence after submission. Resolve school/campaign/stage labels from the public catalog when available; the existing Ranking snapshot does not contain every display label. Preserve explicit unavailable/ID fallbacks for archived data instead of inventing or rewriting historical records. Adding immutable display metadata is a future additive contract decision. Browser Back/Forward interception and SMTP delivery certification are outside this phase's verified behavior; explicit saves remain essential.
+
+Consequences: no service/database migration, shared database access, duplicate score algorithm, browser token storage or private public-file URL is introduced. See [Candidate portal](CANDIDATE_PORTAL.md) and [progress](IMPLEMENTATION_PROGRESS.md) for routes and actual verification.

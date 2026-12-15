@@ -237,3 +237,8 @@ Current `/api/catalog/*` and `/api/applications/health` remain compatible during
 9. **Rollback:** before new writes, revert routing/configuration to the intact source if gates fail. After accepting target writes, never point users back to stale source data: pause writes, preserve target backups and reconcile/reverse-import through a separately validated plan. No destructive reset, default database recreation or dual-write shortcut.
 
 Phase 02 readiness is for additive architecture work only. Image availability/metadata does not prove an upgraded build or running containers. Docker daemon/resource remediation is required before Phase 03 runtime acceptance; remaining business policies gate their dependent workflows. See the audit and plan for exact evidence and risks.
+
+
+## Phase 11 browser integration
+
+The Candidate portal extends the Phase 10 React app through the existing same-origin gateway. Identity owns account/CSRF/recovery; Admission owns profiles, application revisions, private files, review feedback and real Strategy previews; Ranking owns only the Candidate's published outcomes. React never reads owner databases or computes official scores. Explicit wizard saves update the root rowVersion and invalidate dependent queries. Authenticated blob previews are short-lived and revoked. No backend project, database ownership or API contract migration is part of Phase 11. [Candidate portal](CANDIDATE_PORTAL.md) records routes, current-versus-frozen evidence and historical label limits; ADR-021 records the persistence decisions.
