@@ -53,6 +53,8 @@ Started from `782bf5c` on `codex/phase12-commission-workspace`, after GitHub mer
 
 Reviewer attribution uses the service-provided subject ID for other reviewers. The staff history landing page shows the latest 20 review records and each application has its full history. The file viewer shows the current submitted revision and uses sandboxed PDF framing with an authorized download alternative. `docker compose config --quiet`, `python tools/verify_documentation.py` and `git diff --check` passed. No new Docker runtime evidence is claimed. Phase 13 remains unstarted.
 
+Phase 12 was pushed to `origin/codex/phase12-commission-workspace` and opened as [draft PR #10](https://github.com/Dimitar-Iliev-ops/EduApply/pull/10) against `main`. Verification documentation commit: `138e341`. The synchronization note uses the commit subject `docs: record phase twelve GitHub synchronization`.
+
 ## Phase 11 public website and Candidate portal (2026-12-14–15)
 
 Implemented on `codex/phase11-candidate-portal` from Phase 10 `e9ae758`. Source commit **fa71b69** (`feat: implement public website and candidate portal`) preserves EduApply branding, Stage 1 and all backend owners/migrations. [Candidate portal](CANDIDATE_PORTAL.md) lists the implemented routes, API contracts, saved/frozen evidence and limitations. ADR-021 records the browser persistence decisions.
