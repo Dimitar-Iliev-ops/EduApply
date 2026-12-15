@@ -17,11 +17,12 @@ public sealed class SubmissionEvidence(CandidateApplicationStore store,Applicati
         var subjects=await store.SubjectsAsync(payload.ExamResults.Select(x=>x.SubjectId).ToArray(),ct);
         return completeness.InspectSubmission(payload,classes,subjects,app.Documents.ToArray(),app.CampaignId);
     }
-    public async Task<IReadOnlyList<ApplicationScorePreviewInput>> PreviewInputsAsync(Application app,SubmissionPayload payload,CancellationToken ct)
+    public async Task<(IReadOnlyList<ApplicationScorePreviewInput> Scores, IReadOnlyList<ReviewClassResponse> Classes)> PreviewInputsAsync(Application app,SubmissionPayload payload,CancellationToken ct)
     {
         var classes=await store.ClassesAsync(payload.Preferences.Select(x=>x.ClassId).ToArray(),ct);
-        return payload.Preferences.OrderBy(x=>x.Position).Select(p=>ScorePreviewInputFactory.Create(app.Id,app.Revision,p.ClassId,
+        var scores = payload.Preferences.OrderBy(x=>x.Position).Select(p=>ScorePreviewInputFactory.Create(app.Id,app.Revision,p.ClassId,
             classes.Single(x=>x.Id==p.ClassId).ScoreFormula,payload.ExamResults)).ToArray();
+        return (scores, classes.Select(item => new ReviewClassResponse(item.Id, item.School.Name, item.Program.Name)).ToArray());
     }
     public async Task<DocumentContent> DocumentAsync(Application app,Guid id,int? revision,CancellationToken ct)
     {

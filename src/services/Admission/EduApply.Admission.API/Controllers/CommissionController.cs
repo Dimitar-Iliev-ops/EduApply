@@ -7,6 +7,10 @@ namespace EduApply.Admission.API.Controllers;
 [ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public sealed class CommissionController(ICommissionReviews reviews) : ControllerBase
 {
+    [HttpGet("scope-options")]
+    public async Task<ActionResult<IReadOnlyList<ReviewScopeResponse>>> ScopeOptions(CancellationToken ct)
+        => Ok(await reviews.ScopeOptionsAsync(ct));
+
     [HttpGet("dashboard")] public async Task<ActionResult<CommissionDashboardResponse>> Dashboard([FromQuery] CommissionDashboardRequest query,CancellationToken ct)=>await reviews.DashboardAsync(query,ct);
     [HttpGet("applications")] public async Task<ActionResult<PageResponse<CommissionQueueItemResponse>>> Queue([FromQuery] CommissionQueueRequest query,CancellationToken ct)=>await reviews.QueueAsync(query,ct);
     [HttpGet("applications/{id:int}")] public async Task<ActionResult<ReviewDetailsResponse>> Get(int id,CancellationToken ct)=>await reviews.GetAsync(id,ct);

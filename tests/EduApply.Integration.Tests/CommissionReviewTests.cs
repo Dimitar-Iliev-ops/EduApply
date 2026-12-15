@@ -29,6 +29,14 @@ public sealed class CommissionReviewTests(AuthenticationFixture fixture) : Candi
     public async Task RealReturnCorrectionResubmissionAndApprovalPreserveBothReviews()
     {
         using var candidate=await Candidate();using var member=await Member();var (app,campaign,stage)=await Submitted(candidate);var id=Id(app);
+        var queue = await Body(await member.GetAsync($"/api/commission/applications?campaignId={campaign}&stageId={stage}"));
+        var row = Assert.Single(queue.GetProperty("items").EnumerateArray());
+        Assert.Equal(1, row.GetProperty("documentCount").GetInt32());
+        Assert.False(string.IsNullOrWhiteSpace(row.GetProperty("campaignName").GetString()));
+        Assert.False(string.IsNullOrWhiteSpace(row.GetProperty("stageName").GetString()));
+        var scopes = await Body(await member.GetAsync("/api/commission/scope-options"));
+        Assert.Contains(scopes.EnumerateArray(), item => item.GetProperty("campaignId").GetInt32() == campaign && item.GetProperty("stageId").GetInt32() == stage);
+        Assert.Equal(HttpStatusCode.Forbidden, (await candidate.GetAsync("/api/commission/scope-options")).StatusCode);
         fixture.AdmissionClock.Now=Open.AddDays(1);var started=await Start(member,app);
         Assert.Equal("UnderReview",started.GetProperty("application").GetProperty("status").GetString());Assert.True(started.GetProperty("canReturn").GetBoolean());
         var file=started.GetProperty("submission").GetProperty("payload").GetProperty("documents")[0].GetProperty("id").GetString();

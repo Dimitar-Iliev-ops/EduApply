@@ -13,6 +13,16 @@ public sealed class CommissionReviews(ReviewAccess access,CommissionReviewStore 
         _=access.Reviewer;var filter=ReviewAccess.Filter(request);
         return await access.ReadAsync(async ()=>{var page=await store.QueueAsync(filter,ct);return new PageResponse<CommissionQueueItemResponse>(page.Items.Select(ReviewResponses.Queue).ToArray(),request.Page,request.PageSize,page.Total);},ct);
     }
+    public Task<IReadOnlyList<ReviewScopeResponse>> ScopeOptionsAsync(CancellationToken ct)
+    {
+        _ = access.Reviewer;
+        return access.ReadAsync<IReadOnlyList<ReviewScopeResponse>>(async () =>
+        {
+            var rows = await store.ScopeOptionsAsync(ct);
+            return rows.Select(row => new ReviewScopeResponse(row.CampaignId, row.CampaignName, row.StageId, row.StageName)).ToArray();
+        }, ct);
+    }
+
     public async Task<CommissionDashboardResponse> DashboardAsync(CommissionDashboardRequest request,CancellationToken ct)
     {
         _=access.Reviewer;ConfigurationGuard.Validate(request);
@@ -29,9 +39,10 @@ public sealed class CommissionReviews(ReviewAccess access,CommissionReviewStore 
         var submission=SubmissionEvidence.Read(app);var window=schedule.Window(app.Stage,app.Campaign.Status==CampaignStatus.Active);
         var review=app.Reviews.SingleOrDefault(x=>x.SubmissionRevision==app.SubmissionRevision);
         var owns=review is {Status:ReviewStatus.InProgress}&&review.ReviewerId==access.Reviewer;
+        var preview = await evidence.PreviewInputsAsync(app, submission.Payload, ct);
         return new(CandidateResponses.Summary(app),submission,app.Reviews.OrderBy(x=>x.SubmissionRevision).Select(ReviewResponses.Review).ToArray(),
             app.History.OrderBy(x=>x.Id).Select(x=>new HistoryResponse(x.FromStatus?.ToString(),x.ToStatus.ToString(),x.ActorId,x.CreatedUtc,x.Reason,x.ApplicationRevision)).ToArray(),
-            await evidence.PreviewInputsAsync(app,submission.Payload,ct),app.Status==ApplicationStatus.Submitted&&window.CanReview,app.Status==ApplicationStatus.UnderReview&&owns&&window.CanReview,app.Status==ApplicationStatus.UnderReview&&owns&&window.CanReview&&window.CanCorrect);
+            preview.Scores,app.Status==ApplicationStatus.Submitted&&window.CanReview,app.Status==ApplicationStatus.UnderReview&&owns&&window.CanReview,app.Status==ApplicationStatus.UnderReview&&owns&&window.CanReview&&window.CanCorrect,app.Campaign.Name,app.Stage.Name,preview.Classes);
     }
     public async Task<ReviewDetailsResponse> StartAsync(int id,StartReviewRequest request,CancellationToken ct)
     {

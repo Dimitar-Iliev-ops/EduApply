@@ -1,3 +1,3 @@
 using EduApply.Admission.BLL.Candidates;
 namespace EduApply.Admission.BLL.Reviews;
-public sealed record ReviewDetailsResponse(ApplicationSummaryResponse Application,SubmissionResponse Submission,IReadOnlyList<ApplicationReviewResponse> Reviews,IReadOnlyList<HistoryResponse> History,IReadOnlyList<ApplicationScorePreviewInput> ScorePreviewInputs,bool CanStartReview,bool CanApprove,bool CanReturn);
+public sealed record ReviewDetailsResponse(ApplicationSummaryResponse Application,SubmissionResponse Submission,IReadOnlyList<ApplicationReviewResponse> Reviews,IReadOnlyList<HistoryResponse> History,IReadOnlyList<ApplicationScorePreviewInput> ScorePreviewInputs,bool CanStartReview,bool CanApprove,bool CanReturn,string CampaignName,string StageName,IReadOnlyList<ReviewClassResponse> Classes);

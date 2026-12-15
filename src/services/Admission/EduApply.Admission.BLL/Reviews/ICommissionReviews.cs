@@ -4,6 +4,7 @@ namespace EduApply.Admission.BLL.Reviews;
 public interface ICommissionReviews
 {
     Task<PageResponse<CommissionQueueItemResponse>> QueueAsync(CommissionQueueRequest request,CancellationToken ct);
+    Task<IReadOnlyList<ReviewScopeResponse>> ScopeOptionsAsync(CancellationToken ct);
     Task<CommissionDashboardResponse> DashboardAsync(CommissionDashboardRequest request,CancellationToken ct);
     Task<ReviewDetailsResponse> GetAsync(int id,CancellationToken ct);
     Task<ReviewDetailsResponse> StartAsync(int id,StartReviewRequest request,CancellationToken ct);
