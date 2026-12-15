@@ -2,22 +2,15 @@ import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowRight, CalendarDays } from 'lucide-react'
 import { Link, useParams } from 'react-router'
-import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Breadcrumbs, PageHeader, SectionHeader } from '@/components/common/headers'
 import { EmptyState, ErrorState, SkeletonLoader } from '@/components/common/states'
 import { StatusBadge } from '@/components/common/indicators'
 import { DataTable, DataTableToolbar, Pagination, SearchInput } from '@/components/tables/data-table'
 import { formatDate, formatNumber } from '@/lib/format'
-import { gateway, pageOf } from '@/services/gateway'
+import { gateway } from '@/services/gateway'
 
-const stageSchema = z.object({ id: z.number(), name: z.string(), applicationsOpenUtc: z.iso.datetime({ offset: true }),
-  applicationsCloseUtc: z.iso.datetime({ offset: true }), window: z.object({ canSubmit: z.boolean() }) })
-const campaignSchema = z.object({ id: z.number(), name: z.string(), schoolYear: z.string(),
-  admissionInformation: z.string(), stages: z.array(stageSchema), isDemo: z.literal(false) })
-const classSchema = z.object({ id: z.number(), name: z.string(), schoolName: z.string(), programName: z.string(), capacity: z.number() })
-const campaignPage = pageOf(campaignSchema)
-const classPage = pageOf(classSchema)
+import { stageToStart, campaignSchema, campaignPage, classPage } from './contracts'
 
 export function CampaignsPage() {
   const [page, setPage] = useState(1)
@@ -56,19 +49,20 @@ export function CampaignDetail() {
     <Breadcrumbs trail={[{ title: 'Начало', to: '/' }, { title: 'Кампании', to: '/campaigns' }, { title: campaign.data?.name ?? 'Кампания' }]} />
     {!valid ? <EmptyState title="Кампанията не е намерена" /> : campaign.isError ? <ErrorState error={campaign.error} retry={() => void campaign.refetch()} />
       : !campaign.data ? <SkeletonLoader /> : <>
-        <PageHeader title={campaign.data.name} description={campaign.data.schoolYear} />
+        <PageHeader title={campaign.data.name} description={campaign.data.schoolYear}>{stageToStart(campaign.data) && <Button asChild><Link to={"/candidate/applications?campaign=" + campaign.data.id}>Кандидатствайте сега</Link></Button>}</PageHeader>
         {campaign.data.admissionInformation && <p className="campaign-info">{campaign.data.admissionInformation}</p>}
         <SectionHeader title="Срокове за кандидатстване" description="Датите са в местно време за София." />
         <div className="catalog-grid">{campaign.data.stages.map(stage => <article className="surface campaign-card" key={stage.id}>
           <h3>{stage.name}</h3><p>Начало <time dateTime={stage.applicationsOpenUtc}>{formatDate(stage.applicationsOpenUtc)}</time></p>
-          <p>Край <time dateTime={stage.applicationsCloseUtc}>{formatDate(stage.applicationsCloseUtc)}</time></p>
+          <p>Край <time dateTime={stage.applicationsCloseUtc}>{formatDate(stage.applicationsCloseUtc)}</time></p><p>Корекции до {formatDate(stage.correctionDeadlineUtc)}</p><p>Публикуване не преди {formatDate(stage.publicationNotBeforeUtc)}</p>
         </article>)}</div>
         <SectionHeader title="Паралелки" />
         {classes.isError ? <ErrorState error={classes.error} retry={() => void classes.refetch()} /> : !classes.data ? <SkeletonLoader />
           : classes.data.items.length === 0 ? <EmptyState title="Няма обявени паралелки" /> : <>
             <DataTable label="Паралелки" rowId={row => row.id} rows={classes.data.items} columns={[
-              { id: 'name', title: 'Паралелка', render: row => row.name }, { id: 'school', title: 'Училище', render: row => row.schoolName },
+              { id: 'name', title: 'Паралелка', render: row => <><strong>{row.name}</strong><br />{row.code}</> }, { id: 'school', title: 'Училище', render: row => row.schoolName },
               { id: 'program', title: 'Програма', render: row => row.programName }, { id: 'capacity', title: 'Обявени места', render: row => formatNumber(row.capacity) },
+              { id: 'formula', title: 'Балообразуване', render: row => <details><summary>{row.formula.name}</summary><p>{row.formula.description}</p><p>Максимум {formatNumber(row.formula.maximumScore)} точки</p><ul>{row.formula.components.map(component => <li key={component.subjectId}>{component.subjectName} × {formatNumber(component.coefficient)}</li>)}</ul></details> },
             ]} />
             <Pagination page={page} pageSize={classes.data.pageSize} total={classes.data.totalCount} onPage={setPage} />
           </>}

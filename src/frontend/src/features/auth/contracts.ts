@@ -20,8 +20,8 @@ export function homeFor(user: User) {
   const role = user.roles[0]
   return role ? roleHomes[role] : '/forbidden'
 }
-const email = z.email('Въведете валиден имейл.').max(254, 'Имейлът трябва да е до 254 знака.')
-const password = z.string().min(12, 'Използвайте поне 12 знака.').max(128, 'Паролата трябва да е до 128 знака.')
+export const email = z.email('Въведете валиден имейл.').max(254, 'Имейлът трябва да е до 254 знака.')
+export const password = z.string().min(12, 'Използвайте поне 12 знака.').max(128, 'Паролата трябва да е до 128 знака.')
   .regex(/[A-Z]/, 'Добавете главна латинска буква.')
   .regex(/[a-z]/, 'Добавете малка латинска буква.')
   .regex(/[0-9]/, 'Добавете цифра.')

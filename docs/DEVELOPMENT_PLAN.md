@@ -80,6 +80,8 @@ Phase 10 delivers the responsive Bulgarian design system, public operational cat
 
 Prerequisites: Phase 10 and candidate/review/ranking APIs as each flow requires. Acceptance: real API-backed profile/application workflow, exam results, private document management, dnd-kit preferences plus keyboard/button reordering, period-aware submission, returned reasons/corrections and published results. Playwright verifies candidate journey, form errors, mobile behavior and ownership denial. No placeholder action counts as delivered behavior.
 
+Phase 11 implementation and validation are recorded in [progress](IMPLEMENTATION_PROGRESS.md), with the complete page/API inventory in [Candidate portal](CANDIDATE_PORTAL.md). Stop after Candidate acceptance; Commission/Administrator workflows remain later phases.
+
 ## Phase 12 — Commission frontend
 
 Prerequisites: Phases 07 and 10. Acceptance: real review queue/table/filter states, private document inspection, clear submitted data and history, approval/return with mandatory comment, confirmations and concurrency feedback. Keyboard and responsive acceptance plus component/E2E review workflows pass.

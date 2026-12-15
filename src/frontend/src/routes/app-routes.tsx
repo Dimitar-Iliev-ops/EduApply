@@ -11,6 +11,12 @@ const AuthPage = lazy(() => import('@/features/auth/auth-page').then(module => (
 const CampaignDetail = lazy(() => import('@/features/campaigns/catalog').then(module => ({ default: module.CampaignDetail })))
 const CampaignsPage = lazy(() => import('@/features/campaigns/catalog').then(module => ({ default: module.CampaignsPage })))
 const WorkspaceHome = lazy(() => import('@/pages/workspace-home').then(module => ({ default: module.WorkspaceHome })))
+const RecoveryPage = lazy(() => import('@/features/auth/recovery-page').then(module => ({ default: module.RecoveryPage })))
+const ProgramsPage = lazy(() => import('@/features/campaigns/programs-page').then(module => ({ default: module.ProgramsPage })))
+const ApplicationsPage = lazy(() => import('@/features/candidate/overview').then(module => ({ default: module.ApplicationsPage })))
+const ProfilePage = lazy(() => import('@/features/candidate/profile-page').then(module => ({ default: module.ProfilePage })))
+const ApplicationPage = lazy(() => import('@/features/candidate/application-page').then(module => ({ default: module.ApplicationPage })))
+const ResultsPage = lazy(() => import('@/features/candidate/results-page').then(module => ({ default: module.ResultsPage })))
 const Showcase = import.meta.env.DEV ? lazy(() => import('@/pages/design-preview')) : null
 function RouteMessage({ denied = false }: { denied?: boolean }) {
   return <section className="container standalone"><h1>{denied ? 'Достъпът е ограничен' : 'Страницата не е намерена'}</h1>
@@ -26,13 +32,14 @@ export function AppRoutes() {
   return <Suspense fallback={<main className="container standalone"><SkeletonLoader /></main>}><Routes>
     <Route element={<PublicLayout />}><Route index element={<HomePage />} />
       <Route path="campaigns" element={<CampaignsPage />} /><Route path="campaigns/:id" element={<CampaignDetailRoute />} />
-      <Route path="forbidden" element={<RouteMessage denied />} /><Route path="*" element={<RouteMessage />} />
+      <Route path="programs" element={<ProgramsPage />} /><Route path="unauthorized" element={<RouteMessage denied />} /><Route path="forbidden" element={<RouteMessage denied />} /><Route path="*" element={<RouteMessage />} />
     </Route>
-    <Route element={<AuthLayout />}><Route path="login" element={<AuthPage />} /><Route path="register" element={<AuthPage register />} /></Route>
+    <Route element={<AuthLayout />}><Route path="login" element={<AuthPage />} /><Route path="register" element={<AuthPage register />} /><Route path="forgot-password" element={<RecoveryPage />} /><Route path="reset-password" element={<RecoveryPage replace />} /></Route>
     {([['candidate', 'Candidate'], ['commission', 'CommissionMember'], ['admin', 'Administrator']] as const).map(([path, role]) =>
       <Route key={role} element={<ProtectedRoute role={role} />}>
         <Route path={path} element={<AppShell role={role} />}>
-          <Route index element={<WorkspaceHome role={role} />} /><Route path="*" element={<RouteMessage />} />
+          <Route index element={role === 'Candidate' ? <ApplicationsPage dashboard /> : <WorkspaceHome role={role} />} />
+          {role === 'Candidate' && <><Route path="dashboard" element={<ApplicationsPage dashboard />} /><Route path="profile" element={<ProfilePage />} /><Route path="applications" element={<ApplicationsPage />} /><Route path="applications/:id" element={<ApplicationPage />} /><Route path="applications/:id/edit" element={<ApplicationPage edit />} /><Route path="results" element={<ResultsPage />} /></>}<Route path="*" element={<RouteMessage />} />
         </Route>
       </Route>)}
     {Showcase && <Route path="/dev/components" element={<Suspense fallback={<SkeletonLoader />}><Showcase /></Suspense>} />}

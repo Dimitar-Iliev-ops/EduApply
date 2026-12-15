@@ -1,5 +1,9 @@
 # EduApply frontend guidelines
 
+## Phase 11 candidate portal
+
+The complete public/Candidate route inventory, persistence rules, private preview handling and historical display limits are in [Candidate portal](CANDIDATE_PORTAL.md). Preserve its API-backed workflow and separate current draft data from frozen submissions. Commission and Administrator screens remain later phases. The Phase 10 inventory below describes the foundation baseline.
+
 ## Phase 10 foundation
 
 The React app preserves the green and teal EduApply identity. The public home uses a generated illustrative school photograph, typography in self-hosted Inter with Cyrillic coverage, white surfaces and restrained green status accents. Shared CSS variables define foreground/background, interactive, semantic and focus colors, with consistent 44 px controls and responsive layout thresholds. Reduced-motion preferences are respected. Responsive tables scroll within their own labeled region. The visual reference is the actual application at 375, 768, 1024 and 1440 px, with evidence recorded in progress.

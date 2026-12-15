@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ApiError, gateway } from '@/services/gateway'
+import { ApiError, gateway, gatewayResponse } from '@/services/gateway'
 import { accessSchema, type Login, type Registration, type User } from './contracts'
 
 type SessionState =
@@ -98,6 +98,16 @@ export const session = {
   async register(input: Registration) {
     await serialized(() => authPost('register', z.object({ userId: z.string(), status: z.literal('completed') }), input))
   },
+  async forgotPassword(email: string) {
+    await serialized(() => authPost('forgot-password', z.object({ message: z.string() }), { email }))
+  },
+  async resetPassword(input: { email: string; token: string; newPassword: string; confirmPassword: string }) {
+    await serialized(async () => {
+      await authPost('reset-password', z.undefined(), input)
+      clear(guest)
+      channel?.postMessage('changed')
+    })
+  },
   async logout() {
     await serialized(async () => {
       await authPost('logout', z.undefined())
@@ -107,7 +117,20 @@ export const session = {
   },
 }
 
-export async function protectedRequest<T>(path: string, schema: z.ZodType<T>, options: RequestInit = {}): Promise<T> {
+export function protectedRequest<T>(path: string, schema: z.ZodType<T>, options: RequestInit = {}): Promise<T> {
+  return withAccess(options, request => gateway(path, schema, request))
+}
+
+export function protectedDocument(path: string, options: RequestInit): Promise<Blob> {
+  return withAccess(options, async request => {
+    const response = await gatewayResponse(path, request, 'application/pdf, image/png, image/jpeg, application/problem+json')
+    const type = response.headers.get('Content-Type')?.split(';')[0]
+    if (!type || !['application/pdf', 'image/png', 'image/jpeg'].includes(type)) throw new ApiError(502)
+    return response.blob()
+  })
+}
+
+async function withAccess<T>(options: RequestInit, sendRequest: (options: RequestInit) => Promise<T>): Promise<T> {
   const userId = access?.user.id
   if (access && Date.parse(access.expiresUtc) - Date.now() <= 15_000) await refresh(false, access.accessToken)
   options.signal?.throwIfAborted()
@@ -116,7 +139,7 @@ export async function protectedRequest<T>(path: string, schema: z.ZodType<T>, op
   const send = (bearer: string) => {
     const headers = new Headers(options.headers)
     headers.set('Authorization', 'Bearer ' + bearer)
-    return gateway(path, schema, { ...options, headers, cache: 'no-store' })
+    return sendRequest({ ...options, headers, cache: 'no-store' })
   }
   try {
     return await send(token)
