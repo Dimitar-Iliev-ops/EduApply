@@ -1,6 +1,6 @@
 # EduApply implementation progress
 
-Last updated: 2026-12-15 (Europe/Sofia). Stage 2 submission deadline: **2026-12-18**. This file records facts and outstanding work, not planned features as completed functionality.
+Last updated: 2026-12-16 (Europe/Sofia). Stage 2 submission deadline: **2026-12-18**. This file records facts and outstanding work, not planned features as completed functionality.
 
 ## Phase 00 baseline and inspection (historical)
 
@@ -34,8 +34,14 @@ Every row records status, actual features, evidence, decisions, unresolved issue
 | 11 — Candidate frontend | Complete for current owner API scope | Public/auth/profile, persistent application wizard, private files, ordered preferences, correction and own published outcomes | TypeScript/lint/build, 20 unit tests, six foundation and three Candidate Chromium scenarios passed | ADR-020/021; existing owner contracts | Historical display labels, browser history unsaved-warning limit, SMTP/Docker gates documented | fa71b69; completion subject: docs: record phase eleven portal verification |
 | 12 — Commission frontend | Complete | Dashboard, queue, submitted evidence, secure preview, approval/return and history | 155 backend tests, 21 frontend tests and two real browser review workflows | ADR-017/022 | Other reviewers appear by subject ID. Embedded PDF viewing depends on browser support. | 1afb6f4, 97d7e92. Completion subject: docs: record phase twelve commission verification |
 | 13 — Administrator frontend | Complete | Dashboard, configuration, formula builder, users, reports, ranking and publication | 156 backend tests, 24 frontend tests, six foundation checks and one live administrator Chromium workflow passed | ADR-015/018/019/023 | Application file categories only within Administrator scope. Admission audit scope documented. | dfecd6a, 4bbff78, 202fe88. Completion subject: docs: record phase thirteen portal verification |
-| 14 — Integration and quality assurance | Not started | None; historical Stage 1 checks are separate | Not run | All applicable ADRs | End-to-end, security, SQL/infrastructure, ranking and UI evidence | None |
+| 14 — Integration and quality assurance | Complete for local development acceptance | Full real browser and correction coverage, ranking invariants, reproducible Compose startup, idempotent demo and restart verification, responsive fixes, chart lazy loading and localized ranking journal | 157 backend, 24 frontend, six foundation browser tests and two live role workflows passed. Eight healthy containers, three successful migration jobs, SQL permission and restart persistence checks passed. | ADR-013, ADR-014, ADR-019 and ADR-023 remain in force. | Phase 15 delivery pending. Deployment-specific limits and FirstStageOnly-v1 remain documented. | `72f2539`, `e767b4e`, `6a20b07`, `31e41e1`, `43d3450`, `a8b1c29`. Completion subject: `docs: record phase fourteen integration verification` |
 | 15 — Chapter 2 and final delivery | Not started | None; Stage 1 notes are not Chapter 2 | Not run | Actual delivered ADRs required | Bulgarian chapter, actual ER/UML/code, final delivery evidence | None |
+
+## Phase 14 integration and quality assurance (2026-12-15 to 2026-12-16)
+
+Phase 14 starts from Phase 13 at `7b8573e`. The [test report](qa/TEST_REPORT.md) records exact outcomes, timeouts, retries and performance measurements. The [security review](qa/SECURITY_REVIEW.md) records trust boundaries, negative cases and deployment limits. The [visual review](qa/VISUAL_REVIEW.md) inventories browser artifacts at 375, 768, 1024 and 1440 px. The [requirements traceability](REQUIREMENTS_TRACEABILITY.md) maps all 115 baseline IDs to current code, tests and documentation.
+
+The engine-only synthetic ranking result was 99.47 ms for 1,200 candidates and 7,200 preferences across 16 classes. The new invariant test checks stability, capacity, uniqueness and deterministic results. The ranking route chunk is 22.32 kB raw after separating Recharts into a lazily loaded 416.65 kB shared chunk. Container testing used isolated development volumes. Exact browser and persistence outcomes are recorded in the QA report.
 
 ## Phase 13 Administrator portal (2026-12-15)
 
