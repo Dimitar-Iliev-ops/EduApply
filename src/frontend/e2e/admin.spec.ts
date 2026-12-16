@@ -240,6 +240,7 @@ test(integration ? 'all three roles complete admission, review and publication t
   if (integration) await inspectWidths(page, 'ranking-history')
   await page.goto(runUrl)
   await expect(page.getByText('Публикувани резултати', { exact: true })).toBeVisible()
+  await expect(page.locator('.commission-events').getByText('Публикувано', { exact: true })).toBeVisible()
   for (const width of [375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)

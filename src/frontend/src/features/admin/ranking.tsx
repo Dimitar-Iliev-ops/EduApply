@@ -325,7 +325,10 @@ export function RankingRun() {
     </section>
     {completed && (stats.isError ? <ErrorState error={stats.error} /> : !stats.data ? <SkeletonLoader /> : <RunResults id={id} run={run} info={query.data} statistics={stats.data} />)}
     <section className="surface candidate-panel"><SectionHeader title="Журнал на изпълнението" />
-      <ol className="commission-events">{query.data.executionLog.map((row, index) => <li key={index}>{row.event} · {formatDate(row.createdUtc)}<small>{row.actorId}</small></li>)}</ol>
+      <ol className="commission-events">{query.data.executionLog.map((row, index) => <li key={index}>
+        <StatusBadge status={row.event} /> <time dateTime={row.createdUtc}>{formatDate(row.createdUtc)}</time>
+        <small>{row.actorId}</small>
+      </li>)}</ol>
     </section>
   </>
 }
