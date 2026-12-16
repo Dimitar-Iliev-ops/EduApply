@@ -183,6 +183,7 @@ test(flow === 'approve' ? 'commission approves a browser-submitted application' 
   await page.getByRole('button', { name: 'Потвърждавам и изпращам' }).click()
   await expect(page.getByText('Подадено', { exact: true })).toBeVisible()
   if (reviewPage) {
+    await reviewPage.reload()
     await approveInWorkspace(reviewPage)
     await reviewPage.getByRole('button', { name: 'История', exact: true }).click()
     await expect(reviewPage.getByText('Подадена корекция', { exact: true })).toBeVisible()

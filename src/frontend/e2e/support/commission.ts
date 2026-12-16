@@ -43,7 +43,6 @@ export async function returnInWorkspace(page: Page) {
 }
 
 export async function approveInWorkspace(page: Page) {
-  await page.reload()
   await page.getByRole('button', { name: 'Започни преглед' }).click()
   await page.getByRole('button', { name: 'Одобри', exact: true }).click()
   const dialog = page.getByRole('dialog')
