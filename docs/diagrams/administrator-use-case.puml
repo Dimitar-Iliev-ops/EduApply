@@ -1,0 +1,24 @@
+@startuml
+title Администратор — EduApply
+left to right direction
+skinparam defaultFontName DejaVu Sans
+actor "Администратор" as Actor
+rectangle "EduApply" {
+  usecase "Управлява кампании и етапи" as UC0
+  usecase "Управлява училища, програми и паралелки" as UC1
+  usecase "Настройва предмети и капацитет" as UC2
+  usecase "Версионира и проверява формули" as UC3
+  usecase "Управлява потребители и комисия" as UC4
+  usecase "Проверява готовност и изпълнява класиране" as UC5
+  usecase "Преглежда резултати и история" as UC6
+  usecase "Публикува класиране" as UC7
+}
+Actor --> UC0
+Actor --> UC1
+Actor --> UC2
+Actor --> UC3
+Actor --> UC4
+Actor --> UC5
+Actor --> UC6
+Actor --> UC7
+@enduml

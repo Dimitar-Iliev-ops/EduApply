@@ -1,0 +1,11 @@
+flowchart TB
+  U["Кандидат · Член на комисия · Администратор"] --> F["React + TypeScript / Nginx"]
+  F -->|HTTPS| G["EduApply.Gateway / YARP"]
+  G --> I & A & R
+  I["Identity Service<br/>EduApply.Identity.API<br/>↓<br/>EduApply.Identity.BLL<br/>↓<br/>EduApply.Identity.DAL"]
+  A["Admission Service<br/>EduApply.Admission.API<br/>↓<br/>EduApply.Admission.BLL<br/>↓<br/>EduApply.Admission.DAL"]
+  R["Ranking Service<br/>EduApply.Ranking.API<br/>↓<br/>EduApply.Ranking.BLL<br/>↓<br/>EduApply.Ranking.DAL"]
+  I --> IS[("IdentityDb")]
+  A --> AS[("AdmissionDb")]
+  R --> RS[("RankingDb")]
+  A -.- REST["Вътрешен HTTPS<br/>Identity → Admission: профил<br/>Admission → Ranking: формули и бал<br/>Ranking → Admission: замразен вход<br/>Шлюз и услуги → Identity: активна сесия"]

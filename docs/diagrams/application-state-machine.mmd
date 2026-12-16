@@ -1,0 +1,12 @@
+stateDiagram-v2
+  state "Чернова" as Draft
+  state "Подадено" as Submitted
+  state "В преглед" as UnderReview
+  state "За корекция" as ReturnedForCorrection
+  state "Одобрено" as Approved
+  [*] --> Draft
+  Draft --> Submitted: подаване в срок
+  Submitted --> UnderReview: заявяване на преглед
+  UnderReview --> ReturnedForCorrection: връщане с коментар
+  ReturnedForCorrection --> Submitted: корекция в срок
+  UnderReview --> Approved: одобрение

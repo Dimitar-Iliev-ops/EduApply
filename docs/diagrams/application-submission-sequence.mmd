@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor C as Кандидат
+  participant UI as React / Nginx
+  participant G as YARP
+  participant I as Identity API
+  participant A as Admission API
+  participant B as CandidateApplications
+  participant D as Admission DAL / SQL
+  C->>UI: Потвърждава подаване
+  UI->>G: POST /api/applications/{id}/submit
+  G->>I: Проверка за активна сесия
+  G->>A: Публична заявка с JWT
+  A->>B: SubmitAsync
+  B->>D: Зареждане на собствено заявление
+  B->>B: Версия, статус, срок и комплектност
+  B->>D: Транзакция за копие и история
+  D-->>B: Потвърдена транзакция
+  B-->>UI: Договор с подадена версия
+  UI-->>C: Подадено

@@ -1,0 +1,24 @@
+@startuml
+title Кандидат — EduApply
+left to right direction
+skinparam defaultFontName DejaVu Sans
+actor "Кандидат" as Actor
+rectangle "EduApply" {
+  usecase "Регистрира се и влиза" as UC0
+  usecase "Попълва профил" as UC1
+  usecase "Създава заявление" as UC2
+  usecase "Въвежда резултати и документи" as UC3
+  usecase "Подрежда желания" as UC4
+  usecase "Подава заявление" as UC5
+  usecase "Коригира и подава повторно" as UC6
+  usecase "Вижда собствен публикуван резултат" as UC7
+}
+Actor --> UC0
+Actor --> UC1
+Actor --> UC2
+Actor --> UC3
+Actor --> UC4
+Actor --> UC5
+Actor --> UC6
+Actor --> UC7
+@enduml

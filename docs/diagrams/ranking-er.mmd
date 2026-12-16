@@ -2,7 +2,7 @@ erDiagram
     RankingRuns ||--o| InputSnapshots : frozen_source
     RankingRuns ||--o{ RankingCandidateSnapshots : approved_cohort
     RankingRuns ||--o{ RankingClassSnapshots : available_capacity
-    RankingRuns ||--|{ ExecutionLogs : lifecycle_audit
+    RankingRuns ||--o{ ExecutionLogs : lifecycle_audit
     RankingCandidateSnapshots ||--o{ CalculatedScores : class_specific
     RankingClassSnapshots ||--o{ CalculatedScores : same_run
     RankingCandidateSnapshots ||--o| RankingResults : one_outcome

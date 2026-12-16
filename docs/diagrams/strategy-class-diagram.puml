@@ -1,5 +1,5 @@
 @startuml
-title EduApply Phase 08 - actual score Strategy classes
+title EduApply — класове за балообразуване
 skinparam classAttributeIconSize 0
 package "Ranking BLL - Scoring" {
   interface IScoreCalculationStrategy {
@@ -24,6 +24,7 @@ package "Ranking BLL - Scoring" {
     Validate(formula) : FormulaValidationResult
     Calculate(request) : ScoreCalculationResult
   }
+  class DeferredAcceptanceEngine
   class ScorePreviewService
   class ScoringRegistration
   class ScoreFormulaDefinition
@@ -48,7 +49,8 @@ package "Ranking BLL - Scoring" {
   ScoreCalculationService --> ScoreRoundingPolicy : final rounding only
   ScoreCalculationService --> ValidatedScoreFormula : validates and creates
   ScoreCalculationService --> ScoreCalculationResult : returns
-  ScorePreviewService --> IScoreCalculationService : same calculator as future runs
+  DeferredAcceptanceEngine --> IScoreCalculationService : evaluates each preference
+  ScorePreviewService --> IScoreCalculationService : uses canonical calculator
   ScoringRegistration ..> IScoreCalculationStrategy : singleton implementations
   ScoringRegistration ..> ScoreStrategyResolver : singleton resolver
   ScoreFormulaDefinition *-- "1..32" ScoreFormulaComponentDefinition
@@ -72,7 +74,6 @@ package "Admission BLL" {
 ScoreCalculationClient ..> ScorePreviewService : scoped typed HTTPS / independent DTOs
 note bottom of ScoreCalculationService
   Pure decimal mathematics; no database access.
-  Preview is implemented. Phase 09 execution,
-  immutable run snapshots and persistence remain future work.
+  Preview and ranking use this same calculator.
 end note
 @enduml

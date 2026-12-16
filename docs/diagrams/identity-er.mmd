@@ -1,0 +1,65 @@
+erDiagram
+  AspNetUsers ||--o| UserProfiles : UserId
+  AspNetUsers ||--o{ RefreshTokens : UserId
+  AspNetUsers o|--o{ AuthenticationAuditLogs : UserId
+  AspNetUsers ||--o{ AspNetUserRoles : UserId
+  AspNetRoles ||--o{ AspNetUserRoles : RoleId
+  AspNetRoles ||--o{ AspNetRoleClaims : RoleId
+  AspNetUsers ||--o{ AspNetUserClaims : UserId
+  AspNetUsers ||--o{ AspNetUserLogins : UserId
+  AspNetUsers ||--o{ AspNetUserTokens : UserId
+  AspNetUsers {
+    string Id PK
+    string NormalizedUserName UK
+    string NormalizedEmail
+    string PasswordHash
+    int AuthVersion
+    bool IsActive
+  }
+  AspNetRoles {
+    string Id PK
+    string NormalizedName UK
+  }
+  UserProfiles {
+    string UserId PK,FK
+    string FirstName
+    string LastName
+    datetimeoffset ProvisionedUtc
+  }
+  RefreshTokens {
+    guid Id PK
+    string UserId FK
+    guid SessionId
+    string TokenHash UK
+    guid ReplacedById
+    datetimeoffset ExpiresUtc
+    datetimeoffset RevokedUtc
+  }
+  AuthenticationAuditLogs {
+    long Id PK
+    string UserId FK
+    string Event
+    bool Success
+  }
+  AspNetUserRoles {
+    string UserId PK,FK
+    string RoleId PK,FK
+  }
+  AspNetRoleClaims {
+    int Id PK
+    string RoleId FK
+  }
+  AspNetUserClaims {
+    int Id PK
+    string UserId FK
+  }
+  AspNetUserLogins {
+    string LoginProvider PK
+    string ProviderKey PK
+    string UserId FK
+  }
+  AspNetUserTokens {
+    string UserId PK,FK
+    string LoginProvider PK
+    string Name PK
+  }

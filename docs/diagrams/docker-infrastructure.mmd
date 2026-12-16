@@ -1,0 +1,25 @@
+flowchart TB
+  B["Локален браузър"] -->|"127.0.0.1:8443"| F
+  subgraph FRONT["frontend-network"]
+    F["frontend / Nginx"] --> G["api-gateway / YARP"]
+  end
+  subgraph SERVICES["services-network · internal"]
+    G --> I["identity-api"] & A["admission-api"] & R["ranking-api"]
+  end
+  subgraph I_NET["identity-db-network · internal"]
+    I --> I_DB[("identity-db")]
+    IM["identity-migrate"] --> I_DB
+  end
+  subgraph A_NET["admission-db-network · internal"]
+    A --> A_DB[("admission-db")]
+    AM["admission-migrate"] --> A_DB
+  end
+  subgraph R_NET["ranking-db-network · internal"]
+    R --> R_DB[("ranking-db")]
+    RM["ranking-migrate"] --> R_DB
+  end
+  I_DB --- IV["identity-data"]
+  A_DB --- AV["admission-data"]
+  R_DB --- RV["ranking-data"]
+  A --- DOC["candidate-documents"]
+  I --- KEY["identity-keys"]

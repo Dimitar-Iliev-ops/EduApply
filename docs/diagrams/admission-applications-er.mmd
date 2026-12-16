@@ -1,0 +1,91 @@
+erDiagram
+    CandidateProfiles ||--o{ Applications : owns
+    AdmissionCampaigns ||--o{ Applications : one_per_candidate
+    AdmissionStages ||--o{ Applications : same_campaign
+    AdmissionStages ||--o{ AdmissionRankingSnapshot : frozen_source_exports
+    Applications ||--o{ ExamResults : academic_inputs
+    ExamSubjects ||--o{ ExamResults : configured_scale
+    Applications ||--o{ ApplicationPreferences : ordered
+    SchoolClasses ||--o{ ApplicationPreferences : same_campaign
+    Applications ||--o{ ApplicationDocuments : private_metadata
+    Applications ||--o{ ApplicationStatusHistory : transitions
+    Applications ||--o{ ApplicationSubmissionSnapshots : frozen_revisions
+    Applications ||--o{ ApplicationReviews : review_history
+    ApplicationSubmissionSnapshots ||--o| ApplicationReviews : exact_submitted_revision
+    AdmissionCampaigns {
+        int Id PK
+        string Name
+        int AcademicYearStart
+    }
+    AdmissionStages {
+        int Id PK
+        int CampaignId FK
+        string Name
+    }
+    SchoolClasses {
+        int Id PK
+        int CampaignId FK
+        int SchoolId FK
+        int ProgramId FK "composite ProgramId SchoolId"
+        int ScoreFormulaId FK
+        int EligibilitySubjectId FK "nullable"
+    }
+    ExamSubjects {
+        int Id PK
+        string Code UK
+        string Name
+    }
+    CandidateProfiles {
+        int Id PK
+        string IdentitySubjectId UK "external value, no cross-service FK"
+        string FullName "legacy provisioning value"
+    }
+    Applications {
+        int Id PK
+        bigint RegistrationNumber UK "immutable global SQL sequence"
+        int CandidateProfileId FK "unique with CampaignId"
+        int CampaignId FK "alternate key with Id"
+        int StageId FK "composite StageId CampaignId"
+    }
+    ExamResults {
+        int Id PK
+        int ApplicationId FK "unique with SubjectId"
+        int SubjectId FK
+    }
+    ApplicationPreferences {
+        int Id PK
+        int ApplicationId FK "composite ApplicationId CampaignId"
+        int CampaignId FK
+        int ClassId FK "composite ClassId CampaignId; unique per application"
+    }
+    ApplicationDocuments {
+        guid Id PK
+        int ApplicationId FK
+        guid StorageKey UK "private object identifier, never public"
+    }
+    ApplicationStatusHistory {
+        bigint Id PK
+        int ApplicationId FK
+        string FromStatus "nullable initial state"
+    }
+    ApplicationSubmissionSnapshots {
+        int Id PK
+        int ApplicationId FK
+        int Revision "unique per application"
+    }
+    ApplicationReviews {
+        int Id PK
+        int ApplicationId FK "unique with SubmissionRevision"
+        int SubmissionRevision FK "composite ApplicationId SubmissionRevision"
+    }
+    AdmissionRankingSnapshot {
+        guid Id PK
+        guid RequestId UK
+        int CampaignId FK "composite StageId CampaignId"
+        int StageId FK
+    }
+    AuditLogs {
+        long Id PK
+        string ResourceId "polymorphic value, no FK"
+        string ActorId "external identity value"
+    }

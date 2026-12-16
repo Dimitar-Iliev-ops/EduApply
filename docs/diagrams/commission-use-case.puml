@@ -1,0 +1,22 @@
+@startuml
+title Член на комисия — EduApply
+left to right direction
+skinparam defaultFontName DejaVu Sans
+actor "Член на комисия" as Actor
+rectangle "EduApply" {
+  usecase "Влиза в работното пространство" as UC0
+  usecase "Търси подадени заявления" as UC1
+  usecase "Започва преглед" as UC2
+  usecase "Проверява подадените данни и документи" as UC3
+  usecase "Одобрява заявление" as UC4
+  usecase "Връща с мотивиран коментар" as UC5
+  usecase "Преглежда историята" as UC6
+}
+Actor --> UC0
+Actor --> UC1
+Actor --> UC2
+Actor --> UC3
+Actor --> UC4
+Actor --> UC5
+Actor --> UC6
+@enduml
