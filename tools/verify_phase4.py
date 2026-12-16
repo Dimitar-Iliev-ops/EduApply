@@ -67,10 +67,11 @@ def stop(owner):
         except subprocess.TimeoutExpired: process.kill(); process.wait(timeout=5)
 
 class Browser:
-    def __init__(self, owner='gateway'):
+    def __init__(self, owner='gateway', port=None, timeout=15):
         context = ssl.create_default_context(cafile=str(SECURITY / owner / 'tls.crt'))
         self.opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-        self.origin = 'https://localhost:' + str(PORTS[owner][1])
+        self.origin = 'https://localhost:' + str(port if port is not None else PORTS[owner][1])
+        self.timeout = timeout
         self.csrf = None
     def send(self, method, path, body=None, access=None):
         headers = {}
@@ -80,7 +81,7 @@ class Browser:
         if data: headers['Content-Type'] = 'application/json'
         request = urllib.request.Request(self.origin + path, data=data, headers=headers, method=method)
         try:
-            with self.opener.open(request, timeout=15) as response:
+            with self.opener.open(request, timeout=self.timeout) as response:
                 payload = response.read()
                 return response.status, json.loads(payload) if payload and 'json' in response.headers.get('Content-Type','') else None
         except urllib.error.HTTPError as error:
