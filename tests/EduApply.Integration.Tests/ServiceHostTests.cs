@@ -10,9 +10,15 @@ using System.Text.Json;
 namespace EduApply.Integration.Tests;
 public sealed class ServiceHostTests
 {
-    private static WebApplicationFactory<T> Host<T>() where T : class => new WebApplicationFactory<T>()
+    private static WebApplicationFactory<T> Host<T>(string? upstream = null) where T : class => new WebApplicationFactory<T>()
         .WithWebHostBuilder(builder => builder.UseEnvironment("Development").ConfigureAppConfiguration((_, configuration) =>
-            configuration.AddInMemoryCollection(new Dictionary<string,string?> { ["Database:ConnectionString"] = "" })));
+        {
+            var settings = new Dictionary<string, string?> { ["Database:ConnectionString"] = "" };
+            if (upstream is not null)
+                foreach (var owner in new[] { "identity", "admission", "ranking" })
+                    settings[$"ReverseProxy:Clusters:{owner}:Destinations:service:Address"] = upstream;
+            configuration.AddInMemoryCollection(settings);
+        }));
 
     [Fact]
     public async Task OpenApiDistinguishesUserAndScopedServiceAuthorization()
@@ -34,11 +40,13 @@ public sealed class ServiceHostTests
     public async Task AllHostsStartAndDistinguishLivenessFromReadiness()
     {
         await CheckHost<IdentityApiMarker>(); await CheckHost<AdmissionApiMarker>();
-        await CheckHost<RankingApiMarker>(); await CheckHost<GatewayApiMarker>();
+        await CheckHost<RankingApiMarker>();
+        await using var unavailableOwner = await GatewayUpstream.StartAsync(ready: false);
+        await CheckHost<GatewayApiMarker>(unavailableOwner.Address);
     }
-    private static async Task CheckHost<T>() where T:class
+    private static async Task CheckHost<T>(string? upstream = null) where T:class
     {
-        await using var host=Host<T>(); using var client=host.CreateClient(new() {BaseAddress=new Uri("https://localhost")});
+        await using var host=Host<T>(upstream); using var client=host.CreateClient(new() {BaseAddress=new Uri("https://localhost")});
         Assert.Equal(HttpStatusCode.OK,(await client.GetAsync("/health/live")).StatusCode);
         Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.GetAsync("/health/ready")).StatusCode);
         if(typeof(T)==typeof(AdmissionApiMarker))

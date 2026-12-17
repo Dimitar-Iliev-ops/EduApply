@@ -9,12 +9,12 @@ public sealed class GatewayUpstream : IAsyncDisposable
     private readonly WebApplication app;
     public string Address => app.Urls.Single();
     private GatewayUpstream(WebApplication app) => this.app = app;
-    public static async Task<GatewayUpstream> StartAsync()
+    public static async Task<GatewayUpstream> StartAsync(bool ready = true)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         var app = builder.Build();
-        app.MapGet("/health/ready", () => Results.Ok());
+        app.MapGet("/health/ready", () => Results.StatusCode(ready ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable));
         app.Map("/{**path}", (HttpContext context) => Results.Json(new
         {
             path = context.Request.Path.Value,
