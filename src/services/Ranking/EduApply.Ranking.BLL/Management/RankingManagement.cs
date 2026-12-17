@@ -84,11 +84,11 @@ public sealed class RankingManagement(IRequestActor actor,RankingStore store,IRa
   return new(await ResultRows(id,results.Items,ct),q.Page,q.PageSize,results.Total);
  }
  public async Task<IReadOnlyList<RankingClassResponse>> ClassesAsync(Guid id,CancellationToken ct)
- {actor.RequireRole("Administrator");_ = await Find(id,ct);return await ClassRows(id,ct);}
+ {actor.RequireRole("Administrator");_ = await Find(id,ct);return await ClassRows(id,await store.AllResultsAsync(id,ct),ct);}
  public async Task<RankingStatisticsResponse> StatisticsAsync(Guid id,CancellationToken ct)
  {
   actor.RequireRole("Administrator");var run=await Find(id,ct);if(run.Status is not ("Completed" or "Published")) throw Conflict("ranking_not_completed");
-  var results=await store.AllResultsAsync(id,ct);var classes=await ClassRows(id,ct);var assigned=results.Count(x=>x.ClassId.HasValue);
+  var results=await store.AllResultsAsync(id,ct);var classes=await ClassRows(id,results,ct);var assigned=results.Count(x=>x.ClassId.HasValue);
   return new(results.Count,classes.Sum(x=>x.AvailableCapacity),assigned,results.Count-assigned,classes,results.GroupBy(x=>x.PreferencePosition).OrderBy(x=>x.Key).Select(g=>new PreferenceAssignmentCount(g.Key,g.Count())).ToArray());
  }
  public async Task<PageResponse<PublishedOutcomeResponse>> MineAsync(RankingQuery q,CancellationToken ct)
@@ -109,10 +109,10 @@ public sealed class RankingManagement(IRequestActor actor,RankingStore store,IRa
   return results.Select(r=>new RankingResultResponse(r.ApplicationId,candidates[r.ApplicationId].RegistrationNumber,r.ClassId,r.ClassId.HasValue?classes[r.ClassId.Value].Name:null,r.PreferencePosition,r.Reason,
    scores[r.ApplicationId].Select(s=>new CalculatedScoreResponse(s.ClassId,s.PreferencePosition,s.Score,s.IsEligible,s.Mathematics,s.Bulgarian,s.Grade,JsonSerializer.Deserialize<Scoring.ScoreCalculationResult>(s.BreakdownJson)!)).ToArray())).ToArray();
  }
- private async Task<IReadOnlyList<RankingClassResponse>> ClassRows(Guid id,CancellationToken ct)
+ private async Task<IReadOnlyList<RankingClassResponse>> ClassRows(Guid id,IReadOnlyList<RankingResult> results,CancellationToken ct)
  {
-  var classes=await store.ClassesAsync(id,ct);var results=(await store.AllResultsAsync(id,ct)).Where(x=>x.ClassId.HasValue).ToLookup(x=>x.ClassId!.Value);var ranges=(await store.RangesAsync(id,ct)).ToDictionary(x=>x.ClassId);
-  return classes.Select(c=>new RankingClassResponse(c.ClassId,c.Name,c.AvailableCapacity,results[c.ClassId].Count(),c.AvailableCapacity-results[c.ClassId].Count(),ranges.GetValueOrDefault(c.ClassId)?.Minimum,ranges.GetValueOrDefault(c.ClassId)?.Maximum,JsonSerializer.Deserialize<RankingClassInput>(c.InputJson)!)).ToArray();
+  var classes=await store.ClassesAsync(id,ct);var assignedByClass=results.Where(x=>x.ClassId.HasValue).ToLookup(x=>x.ClassId!.Value);var ranges=(await store.RangesAsync(id,ct)).ToDictionary(x=>x.ClassId);
+  return classes.Select(c=>new RankingClassResponse(c.ClassId,c.Name,c.AvailableCapacity,assignedByClass[c.ClassId].Count(),c.AvailableCapacity-assignedByClass[c.ClassId].Count(),ranges.GetValueOrDefault(c.ClassId)?.Minimum,ranges.GetValueOrDefault(c.ClassId)?.Maximum,JsonSerializer.Deserialize<RankingClassInput>(c.InputJson)!)).ToArray();
  }
  private async Task<RankingRun> Find(Guid id,CancellationToken ct)=>await store.FindAsync(id,ct)??throw new ApiFailureException(404,"ranking_not_found","The ranking run was not found.");
  private async Task Acquire(int campaign,CancellationToken ct) {try {await store.AcquireAsync(campaign,ct);} catch(RankingConflictException) {throw Conflict("ranking_execution_conflict");} catch(RankingPersistenceUnavailableException) {throw new ApiFailureException(503,"ranking_database_unavailable","Ranking storage is not configured.");}}

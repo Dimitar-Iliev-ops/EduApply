@@ -98,4 +98,12 @@ public sealed class DeferredAcceptanceTests
   Assert.Equal("invalid_class_eligibility",Assert.Throws<RankingDataException>(()=>Engine().Calculate(input with {Candidates=[],Classes=[room,input.Classes[1]]})).Code);
  }
 
+ [Fact] public void NullClassGradeEntryIsReportedAsInvalidTieConfiguration()
+ {
+  var input = RankingFixtureData.Worked();
+  var policy = input.TiePolicy with { GradeSubjects = [null!, input.TiePolicy.GradeSubjects[1]] };
+  var error = Assert.Throws<RankingDataException>(() => Engine().Calculate(input with { TiePolicy = policy }));
+  Assert.Equal("invalid_grade_tie_configuration", error.Code);
+ }
+
 }

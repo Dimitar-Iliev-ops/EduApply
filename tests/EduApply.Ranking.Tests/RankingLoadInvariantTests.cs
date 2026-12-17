@@ -9,10 +9,14 @@ namespace EduApply.Ranking.Tests;
 
 public sealed class RankingLoadInvariantTests(ITestOutputHelper output)
 {
-    [Fact]
-    public void SyntheticCohortPreservesCapacityAndStabilityUnderHeavyCompetition()
+    [Theory]
+    [InlineData(100)]
+    [InlineData(1000)]
+    [InlineData(2000)]
+    [InlineData(5000)]
+    [InlineData(10000)]
+    public void SyntheticCohortPreservesCapacityAndStabilityUnderHeavyCompetition(int candidates)
     {
-        const int candidates = 1200;
         const int classes = 16;
         const int preferences = 6;
         var random = new Random(1414);
@@ -37,15 +41,23 @@ public sealed class RankingLoadInvariantTests(ITestOutputHelper output)
         var comparer = new RankingPriorityComparer();
         var engine = new DeferredAcceptanceEngine(services.GetRequiredService<IScoreCalculationService>(), comparer);
         _ = engine.Calculate(baseline);
+        if (candidates > 2000)
+        {
+            var rejection = Stopwatch.StartNew();
+            Assert.Equal("input_limit", Assert.Throws<RankingDataException>(() => engine.Calculate(input)).Code);
+            output.WriteLine($"Engine rejected {candidates} candidates at the supported input limit in {rejection.Elapsed.TotalMilliseconds:F2} ms.");
+            return;
+        }
         var watch = Stopwatch.StartNew();
         var result = engine.Calculate(input);
         watch.Stop();
-        output.WriteLine($"Engine only, 1200 candidates, 16 classes, 7200 preferences: {watch.Elapsed.TotalMilliseconds:F2} ms, " +
+        output.WriteLine($"Engine only, {candidates} candidates, {classes} classes, {candidates * preferences} preferences: {watch.Elapsed.TotalMilliseconds:F2} ms, " +
             $"{result.ProposalCount} proposals, {result.DisplacementCount} displacements.");
 
         var outcomes = result.Outcomes.ToDictionary(item => item.ApplicationId);
         Assert.Equal(candidates, outcomes.Count);
-        Assert.Contains(result.Outcomes, item => item.Reason == "PreferencesExhausted");
+        if (candidates > rooms.Sum(room => room.AvailableCapacity))
+            Assert.Contains(result.Outcomes, item => item.Reason == "PreferencesExhausted");
         Assert.True(result.ProposalCount <= candidates * preferences);
         var scores = result.Scores.ToDictionary(item => (item.ApplicationId, item.ClassId));
         var assignment = result.Outcomes.Where(item => item.ClassId.HasValue)
