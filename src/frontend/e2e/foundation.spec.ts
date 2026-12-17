@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-for (const width of [375, 768, 1024, 1440]) {
+for (const width of [375, 390, 768, 1024, 1280, 1440, 1920]) {
   test(`public foundation at ${width}px`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
@@ -39,4 +39,17 @@ test('dialog traps focus and returns it on Escape', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(page.getByRole('alertdialog')).toHaveCount(0)
   await expect(trigger).toBeFocused()
+})
+
+test('confirmation content stays within short viewports', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 170 })
+  await page.goto('/dev/components')
+  await page.getByRole('button', { name: 'Преглед на потвърждение' }).click()
+  const dialog = page.getByRole('alertdialog')
+  await expect(dialog).toBeVisible()
+  await expect.poll(() => dialog.evaluate(element => {
+    const box = element.getBoundingClientRect()
+    return box.top >= 0 && box.bottom <= innerHeight && element.scrollHeight > element.clientHeight
+  })).toBe(true)
+  await expect(dialog.getByRole('button', { name: 'Отказ', exact: true })).toBeFocused()
 })

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { NativeApi } from './support/native.ts'
-import { approveCandidate, inspectWidths, integration, login, prepareCandidate, submitCandidate, watchFailures } from './support/integration.ts'
+import { acceptanceWidths, compose, inspectWidths, integration, login, prepareCandidate, reviewCandidate, submitCandidate, watchFailures } from './support/integration.ts'
 
 type Entity = { id: number; rowVersion: string }
 type Application = { application: Entity & { registrationNumber: number }; reviews: Entity[] }
@@ -19,20 +19,26 @@ async function waitFor(time: number) {
   while (Date.now() < time + 300) await new Promise(resolve => setTimeout(resolve, Math.min(8000, Math.max(100, time + 300 - Date.now()))))
 }
 
-test(integration ? 'all three roles complete admission, review and publication through the browser' : 'administrator configures admission, validates and executes ranking, and publishes from the browser', async ({ page, browser }) => {
+test(integration ? 'all three roles complete admission, correction and publication through the browser' : 'administrator configures admission, validates and executes ranking, and publishes from the browser', async ({ page, browser, baseURL }) => {
   test.setTimeout(integration ? 650_000 : 520_000)
   page.setDefaultTimeout(integration ? 25_000 : 13_000)
   const tag = randomUUID().slice(0, 8).toUpperCase()
   const network: string[] = []
   page.on('pageerror', error => network.push(error.message))
   page.on('response', response => { if (response.status() >= 500) network.push(new URL(response.url()).pathname + ' ' + response.status()) })
-  const administrator = JSON.parse(readFileSync('../../.local/security/phase06-smoke-admin.json', 'utf8')) as { email: string; password: string }
+  const fixture = compose ? 'phase14-compose-admin.json' : 'phase06-smoke-admin.json'
+  const administrator = JSON.parse(readFileSync('../../.local/security/' + fixture, 'utf8')) as { email: string; password: string }
   await new Promise(resolve => setTimeout(resolve, 60_000))
   if (integration) {
     await page.goto('/')
     await inspectWidths(page, 'public-home')
     await page.goto('/login')
     await inspectWidths(page, 'login')
+    await page.goto('/forgot-password')
+    await inspectWidths(page, 'forgot-password')
+    await page.goto('/reset-password')
+    await inspectWidths(page, 'reset-password')
+    await page.goto('/login')
   } else await page.goto('/login')
   await page.getByLabel('Имейл', { exact: true }).fill(administrator.email)
   await page.getByLabel('Парола', { exact: true }).fill(administrator.password)
@@ -133,7 +139,7 @@ test(integration ? 'all three roles complete admission, review and publication t
 
   const opening = Math.floor(Date.now() / 60000) * 60000 + 120000
   const review = opening + 60000
-  const ranking = review + 60000
+  const ranking = review + (integration ? 120000 : 60000)
   const sofia = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Sofia', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
   await createFromList('Етапи')
   await page.getByLabel('Кампания *', { exact: true }).selectOption(String(campaign.id))
@@ -151,24 +157,26 @@ test(integration ? 'all three roles complete admission, review and publication t
   await expect(page.getByText('Активна', { exact: true })).toBeVisible()
   const candidateAccount = { email: 'acceptance-candidate-' + tag + '@example.test', password: 'Synthetic!aA1-' + randomUUID() }
   let registrationNumber: number
+  let browserEvidence: { applicationId: number; documentId: string } | undefined
   if (integration) {
-    const candidateContext = await browser.newContext({ baseURL: 'https://localhost:5174', viewport: { width: 1440, height: 900 } })
+    const candidateContext = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } })
     const candidate = await candidateContext.newPage()
     watchFailures(candidate, network)
     const application = await prepareCandidate(candidate, candidateAccount, campaign.id, tag)
     registrationNumber = application.registrationNumber
+    browserEvidence = { applicationId: application.id, documentId: application.documentId }
     await waitFor(opening)
     await submitCandidate(candidate)
     await inspectWidths(candidate, 'candidate-submitted')
     console.log('Candidate submitted through the browser. Waiting for the review window.')
     await waitFor(review)
-    const reviewerContext = await browser.newContext({ baseURL: 'https://localhost:5174', viewport: { width: 1440, height: 900 } })
+    const reviewerContext = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } })
     const member = await reviewerContext.newPage()
     watchFailures(member, network)
-    await approveCandidate(member, reviewer, campaign.id, registrationNumber)
+    await reviewCandidate(member, candidate, reviewer, campaign.id, registrationNumber)
     await reviewerContext.close()
     await candidateContext.close()
-    console.log('Commission approved through the browser. Waiting for the ranking window.')
+    console.log('Correction was resubmitted and approved through the browser. Waiting for the ranking window.')
   } else {
     // The Candidate and Commission APIs create approved evidence for the administrator browser workflow.
     const candidate = new NativeApi()
@@ -241,13 +249,13 @@ test(integration ? 'all three roles complete admission, review and publication t
   await page.goto(runUrl)
   await expect(page.getByText('Публикувани резултати', { exact: true })).toBeVisible()
   await expect(page.locator('.commission-events').getByText('Публикувано', { exact: true })).toBeVisible()
-  for (const width of [375, 768, 1024, 1440]) {
+  for (const width of acceptanceWidths) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
   if (integration) {
     await inspectWidths(page, 'ranking-published')
-    const resultContext = await browser.newContext({ baseURL: 'https://localhost:5174', viewport: { width: 1440, height: 900 } })
+    const resultContext = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } })
     const resultPage = await resultContext.newPage()
     watchFailures(resultPage, network)
     await login(resultPage, candidateAccount, 'Candidate')
@@ -262,4 +270,10 @@ test(integration ? 'all three roles complete admission, review and publication t
     await page.screenshot({ path: '../../.local/phase13/screenshots/ranking-mobile.png', fullPage: true })
   }
   expect(network).toEqual([])
+  if (compose && browserEvidence) {
+    const runId = new URL(runUrl).pathname.split('/').at(-1)
+    writeFileSync('../../.local/security/phase14-demo-compose-browser-v16.json', JSON.stringify({
+      ...browserEvidence, campaignId: campaign.id, runId, candidates: [candidateAccount],
+    }), { encoding: 'utf8', mode: 0o600 })
+  }
 })

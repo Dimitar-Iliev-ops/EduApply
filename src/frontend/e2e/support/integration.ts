@@ -1,7 +1,9 @@
 import { expect, type Page } from '@playwright/test'
-import { approveInWorkspace } from './commission.ts'
+import { approveInWorkspace, returnInWorkspace } from './commission.ts'
 
 export const integration = process.env.EDUAPPLY_FRONTEND_E2E_INTEGRATION === '1'
+export const compose = integration && process.env.EDUAPPLY_FRONTEND_E2E_COMPOSE === '1'
+export const acceptanceWidths = [375, 390, 768, 1024, 1280, 1440, 1920]
 
 export function watchFailures(page: Page, failures: string[]) {
   page.setDefaultTimeout(25_000)
@@ -13,7 +15,7 @@ export function watchFailures(page: Page, failures: string[]) {
 }
 
 export async function inspectWidths(page: Page, name: string) {
-  for (const width of [375, 768, 1024, 1440]) {
+  for (const width of acceptanceWidths) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => page.evaluate(() => ({
       viewport: innerWidth,
@@ -22,7 +24,7 @@ export async function inspectWidths(page: Page, name: string) {
         svg.getBoundingClientRect().width <= (svg.closest('.admin-chart')?.getBoundingClientRect().width ?? 0) + 1),
     }))).toEqual({ viewport: width, document: width, chartsFit: true })
     await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); window.scrollTo(0, 0) })
-    await page.screenshot({ path: '../../.local/phase14/screenshots/' + name + '-' + width + '.png', fullPage: true,
+    await page.screenshot({ path: '../../.local/phase16/screenshots/' + name + '-' + width + '.png', fullPage: true,
       animations: 'disabled', mask: [page.locator('.account-trigger')], maskColor: '#e8f2eb' })
   }
 }
@@ -64,6 +66,16 @@ export async function prepareCandidate(page: Page, account: { email: string; pas
   const response = await created
   expect(response.status()).toBe(201)
   const { application } = await response.json() as { application: { id: number; registrationNumber: number } }
+  const editor = '/candidate/applications/' + application.id + '/edit'
+  await page.getByRole('link', { name: 'Всички заявления' }).click()
+  await expect(page.getByText('Заявление № ' + application.registrationNumber, { exact: true })).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(new RegExp(editor + '$'))
+  // Change the URL within the active session so this route regression does not use another Identity rate-limit slot.
+  await page.evaluate(() => {
+    history.replaceState(history.state, '', location.pathname + '?step=2.5')
+    window.dispatchEvent(new PopStateEvent('popstate', { state: history.state }))
+  })
   await page.getByLabel('Предишно училище').fill('Примерно училище')
   await page.getByRole('button', { name: 'Запазване на данните' }).click()
   await expect(page.getByRole('button', { name: 'Запазване на данните' })).toBeDisabled()
@@ -78,8 +90,15 @@ export async function prepareCandidate(page: Page, account: { email: string; pas
     name: 'education.png', mimeType: 'image/png',
     buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNQKYsAAAG0APPBAtnpAAAAAElFTkSuQmCC', 'base64'),
   })
+  const uploaded = page.waitForResponse(item => item.request().method() === 'POST' && item.url().endsWith(`/api/applications/${application.id}/documents`))
   await page.getByRole('button', { name: 'Качване на документа' }).click()
+  const uploadResponse = await uploaded
+  expect(uploadResponse.status()).toBe(200)
+  const { documents } = await uploadResponse.json() as { documents: { id: string }[] }
   await expect(page.getByRole('button', { name: 'Преглед', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Преглед', exact: true }).click()
+  await expect.poll(() => page.getByRole('dialog').locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Затваряне на документа' }).click()
   await page.getByRole('link', { name: 'Следваща стъпка' }).click()
   await page.getByRole('button', { name: 'Добавяне на желание', exact: true }).first().click()
   await page.getByRole('button', { name: 'Добавяне на желание', exact: true }).first().click()
@@ -93,7 +112,7 @@ export async function prepareCandidate(page: Page, account: { email: string; pas
   await inspectWidths(page, 'candidate-preferences')
   await page.getByRole('link', { name: 'Следваща стъпка' }).click()
   await expect(page.getByText('Всички задължителни данни са попълнени.')).toBeVisible()
-  return application
+  return { ...application, documentId: documents[0].id }
 }
 
 export async function submitCandidate(page: Page) {
@@ -103,7 +122,7 @@ export async function submitCandidate(page: Page) {
   await expect(page.getByText('Подадено', { exact: true })).toBeVisible()
 }
 
-export async function approveCandidate(page: Page, account: { email: string; password: string }, campaign: number, registration: number) {
+export async function reviewCandidate(page: Page, candidate: Page, account: { email: string; password: string }, campaign: number, registration: number) {
   await login(page, account, 'CommissionMember')
   await expect(page).toHaveURL(/\/commission$/)
   await inspectWidths(page, 'commission-dashboard')
@@ -124,5 +143,21 @@ export async function approveCandidate(page: Page, account: { email: string; pas
   await expect(preview).toBeVisible()
   await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await inspectWidths(page, 'commission-document')
+  await page.getByRole('button', { name: 'Започни преглед' }).click()
+  await returnInWorkspace(page)
+  await candidate.reload()
+  await expect(candidate.getByText('Поправете името на предишното училище.')).toBeVisible()
+  await candidate.getByRole('link', { name: /1\s*Лични данни/ }).click()
+  await candidate.getByLabel('Предишно училище').fill('Коригирано синтетично училище')
+  await candidate.getByRole('button', { name: 'Запазване на данните' }).click()
+  await expect(candidate.getByRole('button', { name: 'Запазване на данните' })).toBeDisabled()
+  await candidate.getByRole('link', { name: /5\s*Преглед/ }).click()
+  await candidate.getByRole('button', { name: 'Изпращане на корекцията' }).click()
+  await candidate.getByRole('button', { name: 'Потвърждавам и изпращам' }).click()
+  await expect(candidate.getByText('Подадено', { exact: true })).toBeVisible()
+  await page.reload()
   await approveInWorkspace(page)
+  await page.getByRole('button', { name: 'История', exact: true }).click()
+  await expect(page.getByText('Подадена корекция', { exact: true })).toBeVisible()
+  await expect(page.getByText('Поправете името на предишното училище.')).toBeVisible()
 }
