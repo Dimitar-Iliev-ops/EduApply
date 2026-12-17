@@ -1,6 +1,6 @@
 # EduApply implementation progress
 
-Last updated: 2026-12-16 (Europe/Sofia). Stage 2 submission deadline: **2026-12-18**. This file records facts and outstanding work, not planned features as completed functionality.
+Last updated: 2026-12-17 (Europe/Sofia). Stage 2 submission deadline: **2026-12-18**. This file records facts and outstanding work, not planned features as completed functionality.
 
 ## Phase 00 baseline and inspection (historical)
 
@@ -36,6 +36,11 @@ Every row records status, actual features, evidence, decisions, unresolved issue
 | 13 — Administrator frontend | Complete | Dashboard, configuration, formula builder, users, reports, ranking and publication | 156 backend tests, 24 frontend tests, six foundation checks and one live administrator Chromium workflow passed | ADR-015/018/019/023 | Application file categories only within Administrator scope. Admission audit scope documented. | dfecd6a, 4bbff78, 202fe88. Completion subject: docs: record phase thirteen portal verification |
 | 14 — Integration and quality assurance | Complete for local development acceptance | Full real browser and correction coverage, ranking invariants, reproducible Compose startup, idempotent demo and restart verification, responsive fixes, chart lazy loading and localized ranking journal | 157 backend, 24 frontend, six foundation browser tests and two live role workflows passed. Eight healthy containers, three successful migration jobs, SQL permission and restart persistence checks passed. | ADR-013, ADR-014, ADR-019 and ADR-023 remain in force. | Deployment-specific limits and FirstStageOnly-v1 remain documented. | `72f2539`, `e767b4e`, `6a20b07`, `31e41e1`, `43d3450`, `a8b1c29`. Completion subject: `docs: record phase fourteen integration verification` |
 | 15 — Chapter 2 and final delivery | Complete for Stage 2 repository delivery | Bulgarian Chapter 2 with PDF/DOCX, source-backed ER and UML diagrams, consultation guide, README and delivery report | Clean Release build, 157 distinct backend checks after isolated readiness rerun, 24 frontend tests, six foundation and two live Chromium scenarios. Eight Compose services healthy, three migration jobs exited 0, owner SQL checks passed. | Existing ADRs retained, including the project comparator and FirstStageOnly-v1. | Supervisor consultation and formal submission are manual. Production and later-stage limitations are documented. | `da6155b`, `722642c`. Completion subject: `docs: record final stage two verification and traceability` |
+| 16 — Stabilization audit | Verified for Stage 2 demonstration | Seven fixes and expanded browser, ranking and database verification | 162 backend tests, 25 frontend tests, 14 Chromium scenarios. Eight healthy Compose services, three migration jobs, ten data invariants and restart persistence verified. | Existing business rules, database schemas and architecture retained. | Production operation and exhaustive manual control coverage remain outside the measured evidence. Consultation and submission are manual. | `a0a1099`, `150f85b`, `a2bbbab`, `6b29c02`, `5b8dc05`. Completion subject: `docs: record the final stabilization audit` |
+
+## Phase 16 stabilization audit (2026-12-16 to 2026-12-17)
+
+The [final stabilization audit](qa/FINAL_BUG_AUDIT.md) records each defect, its fix, fresh verification and the host resource interruption. The complete Docker browser run used one application from registration through correction and publication. Replaying a fresh Candidate login after a controlled restart confirmed persistence of the same application, review history, published result and document bytes. The school's Stage 2 requirements remain distinct from production operation and the student-managed consultation and submission.
 
 ## Phase 15 academic and repository delivery (2026-12-16)
 

@@ -77,7 +77,7 @@ npm --prefix src/frontend run e2e
 python tools/verify_documentation.py
 ```
 
-Set `EDUAPPLY_TEST_SQL_SERVER` to an isolated SQL Server test connection before the backend suite. The absent-upstream readiness check needs free default ports or unreachable test-only upstreams. [Testing environment and exact commands](docs/STAGE_2_DELIVERY_REPORT.md).
+Set `EDUAPPLY_TEST_SQL_SERVER` to an isolated SQL Server test connection before the backend suite. Readiness tests start their own upstream fixtures. [Stage 2 verification](docs/STAGE_2_DELIVERY_REPORT.md) · [Final stabilization audit](docs/qa/FINAL_BUG_AUDIT.md).
 
 ## Scoring and ranking
 
