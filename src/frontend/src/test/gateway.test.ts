@@ -1,8 +1,13 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { gateway } from '@/services/gateway'
+import { ApiError, errorMessage, gateway } from '@/services/gateway'
 
 afterEach(() => vi.unstubAllGlobals())
+
+it('explains authoritative submission and duplicate-application conflicts in Bulgarian', () => {
+  expect(errorMessage(new ApiError(409, { code: 'submission_period_closed' }))).toContain('статус или период')
+  expect(errorMessage(new ApiError(409, { code: 'duplicate_application' }))).toContain('Вече имате заявление')
+})
 
 it('uses same-origin cookies, schema validation and a cancellable request', async () => {
   const fetcher = vi.fn(async () => new Response(JSON.stringify({ value: 5 })))

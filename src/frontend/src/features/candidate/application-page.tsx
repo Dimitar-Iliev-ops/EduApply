@@ -22,7 +22,8 @@ function ApplicationWorkspace({ app, edit }: { app: Application; edit: boolean }
   const subject = useCandidateSubject()
   const client = useQueryClient()
   const [params] = useSearchParams()
-  const step = Math.min(4, Math.max(0, Number(params.get('step')) || 0))
+  const requestedStep = Number(params.get('step'))
+  const step = Number.isInteger(requestedStep) ? Math.min(steps.length - 1, Math.max(0, requestedStep)) : 0
   const id = app.application.id
   const profile = useQuery(ownProfile(subject))
   const campaign = useQuery({ queryKey: ['catalog', String(app.application.campaignId)], queryFn: ({ signal }) => getCampaign(app.application.campaignId, signal), refetchInterval: 30_000 })

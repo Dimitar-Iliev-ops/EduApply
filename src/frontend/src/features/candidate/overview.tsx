@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ArrowRight, FileText, GraduationCap, ListChecks } from 'lucide-react'
 import { PageHeader, SectionHeader } from '@/components/common/headers'
@@ -38,6 +38,7 @@ export function ApplicationsPage({ dashboard = false }: { dashboard?: boolean })
   const [params] = useSearchParams()
   const [selected, setSelected] = useState(params.get('campaign') ?? '')
   const navigate = useNavigate()
+  const client = useQueryClient()
   const applications = useQuery(ownApplications(subject, page))
   const campaigns = useQuery({ queryKey: ['catalog', 'all-campaigns'], queryFn: ({ signal }) => campaignList(signal), refetchInterval: 30_000 })
   const outcomes = useQuery({ ...ownOutcomes(subject), enabled: dashboard })
@@ -46,7 +47,13 @@ export function ApplicationsPage({ dashboard = false }: { dashboard?: boolean })
     const stage = campaign && stageToStart(campaign)
     if (!campaign || !stage) throw new Error('No available stage')
     return createApplication(campaign.id, stage.id)
-  }, onSuccess: data => navigate('/candidate/applications/' + data.application.id + '/edit') })
+  }, onSuccess: data => {
+    const id = data.application.id
+    client.setQueryData(ownApplication(subject, id).queryKey, data)
+    void client.invalidateQueries({ predicate: query => query.queryKey[0] === 'private' && query.queryKey[1] === subject &&
+      typeof query.queryKey[2] === 'string' && query.queryKey[2].startsWith('/applications/me?') })
+    navigate('/candidate/applications/' + id + '/edit')
+  } })
   const available = campaigns.data?.items.filter(item => stageToStart(item)) ?? []
   return <>
     <PageHeader title={dashboard ? 'Здравейте' + (account.kind === 'authenticated' ? ', ' + account.user.firstName : '') + '!' : 'Моите заявления'}

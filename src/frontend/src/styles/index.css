@@ -123,7 +123,7 @@ p { overflow-wrap: anywhere; }
 .drawer { position: fixed; inset: 0 auto 0 0; width: min(85vw, 21rem); padding: 1rem; }
 .drawer { overflow-y: auto; }
 .drawer .sidebar-nav { margin-top: 1rem; }
-.dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(calc(100% - 2rem), 28rem); padding: 1.4rem; }
+.dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(calc(100% - 2rem), 28rem); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.4rem; }
 .dialog p { margin-block: .7rem 1rem; }
 .dialog .actions { justify-content: end; }
 .profile-menu { min-width: 12rem; max-width: calc(100vw - 2rem); padding: .55rem; }

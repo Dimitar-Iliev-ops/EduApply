@@ -26,6 +26,8 @@ export function errorMessage(error: unknown) {
   if (!(error instanceof ApiError)) return 'Връзката е прекъсната. Опитайте отново.'
   if (error.code === 'registration_pending') return 'Профилът се подготвя. Опитайте отново със същите данни.'
   if (error.code === 'browser_security_required') return 'Отворете защитената версия на сайта в актуален браузър.'
+  if (error.code === 'submission_period_closed') return 'Заявлението не може да бъде изпратено в текущия статус или период. Презаредете го и проверете срока.'
+  if (error.code === 'duplicate_application') return 'Вече имате заявление за тази кампания. Отворете го от списъка със заявления.'
   if (['submission_closed', 'correction_closed', 'application_locked', 'submission_window_closed', 'correction_window_closed'].includes(error.code ?? '')) return 'Срокът за това действие е изтекъл. Презаредете заявлението.'
   switch (error.status) {
     case 400: return 'Проверете въведените данни.'
