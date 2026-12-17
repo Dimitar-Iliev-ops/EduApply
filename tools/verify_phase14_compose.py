@@ -36,13 +36,16 @@ def observe(candidate):
     path = "/api/applications/" + str(candidate["applicationId"])
     app = actor.send("GET", path)
     assert app["application"]["status"] == "Approved"
+    history = actor.send("GET", path + "/history")
+    reviews = actor.send("GET", path + "/reviews")
+    assert history[-1]["toStatus"] == "Approved" and reviews[-1]["decision"] == "Approved"
     # The protected document identifier is available in both the current and submitted snapshots.
     document = path + "/documents/" + candidate["documentId"] + "?preview=true"
     result = actor.send("GET", "/api/rankings/me?campaignId=" + str(candidate["campaignId"]))
     assert result["totalCount"] == 1 and result["items"][0]["runId"] == candidate["runId"]
     assert development_browser().send("GET", document)[0] == 401
     assert development_browser().send("GET", "/internal/v1/candidate-profiles/unknown")[0] == 404
-    return (app["application"]["rowVersion"], app["application"]["registrationNumber"], result, document_hash(actor, document))
+    return (app["application"]["rowVersion"], app["application"]["registrationNumber"], history, reviews, result, document_hash(actor, document))
 
 
 def main():
@@ -59,7 +62,7 @@ def main():
     ready()
     after = observe(record)
     assert before == after
-    print("Compose restart preserved user login, application version and registration, published result, and exact private file bytes.")
+    print("Compose restart preserved user login, application version and registration, both histories, published result, and exact private file bytes.")
 
 
 if __name__ == "__main__":
