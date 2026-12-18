@@ -99,4 +99,6 @@ The ranking policy is project-specific. `FirstStageOnly-v1` protects published p
 
 ## Git history
 
-The delivery is based on `0a2cea0`, the Phase 14 verified baseline. Relevant previous implementation commits include `72f2539` (container pins), `6a20b07` (SQL and ranking checks), `31e41e1` (live Chromium workflow) and `a8b1c29` (demo persistence). Final Phase 15 commit references appear in [implementation progress](IMPLEMENTATION_PROGRESS.md). The delivery branch is `codex/phase15-final-delivery`, based on the verified Phase 14 branch.
+The Phase 15 delivery was based on `0a2cea0`, the Phase 14 verified baseline. Relevant previous implementation commits include `72f2539` (container pins), `6a20b07` (SQL and ranking checks), `31e41e1` (live Chromium workflow) and `a8b1c29` (demo persistence). Final Phase 15 commit references appear in [implementation progress](IMPLEMENTATION_PROGRESS.md).
+
+On 2026-12-18 the complete stabilized Stage 2 implementation at `81d5cd5` was fast-forwarded into GitHub's [main branch](https://github.com/Dimitar-Iliev-ops/EduApply/tree/main). The website was rebuilt and started from `main`, and the startup, browser and SQL checks are recorded in [implementation progress](IMPLEMENTATION_PROGRESS.md#stage-2-main-branch-delivery-and-startup-verification-2026-12-18).
